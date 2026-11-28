@@ -144,8 +144,13 @@ final class TranslationTests: XCTestCase {
     XCTAssertTrue(Translations.canTranslate(from: "en", to: "it", languages: languages))
     XCTAssertFalse(Translations.canTranslate(from: "en", to: "es", languages: languages))
     XCTAssertFalse(Translations.canTranslate(from: "it", to: "it", languages: languages))
-    XCTAssertFalse(Translations.canTranslate(from: nil, to: "en", languages: languages))
     XCTAssertFalse(Translations.canTranslate(from: "de", to: "en", languages: languages))
+    // Unknown language: worth trying when the server translates into the reader's language.
+    XCTAssertTrue(Translations.canTranslate(from: nil, to: "en", languages: languages))
+    XCTAssertFalse(Translations.canTranslate(from: nil, to: "zh", languages: languages))
+    XCTAssertTrue(Translations.hasWords("<p>@bob buona notte</p>"))
+    XCTAssertTrue(Translations.hasWords("<p>你好</p>"))
+    XCTAssertFalse(Translations.hasWords("<p>@bob ✌️ https://x.org #ciao</p>"))
   }
 
   func testInstanceSaysWhetherTranslationIsOn() throws {

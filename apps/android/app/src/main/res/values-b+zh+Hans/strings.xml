@@ -324,4 +324,5 @@
   <string name="save_picture">保存图片</string>
   <string name="saving_picture">正在保存到 图片/Disbigle…</string>
   <string name="save_picture_failed">无法保存图片</string>
+  <string name="send_message_to">给 %1$s 发私信</string>
 </resources>

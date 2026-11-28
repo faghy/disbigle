@@ -105,6 +105,7 @@ import com.disbigle.kit.Visibility
 import com.disbigle.kit.act
 import com.disbigle.kit.delete
 import com.disbigle.kit.status
+import com.disbigle.kit.RichText
 import com.disbigle.kit.translate
 import com.disbigle.kit.vote
 import java.text.DateFormat
@@ -390,7 +391,13 @@ private fun HiddenPlaceholder(note: HiddenNote, modifier: Modifier, onUndo: () -
   }
 }
 
-/** "Translate", "Translating…", or where the translation comes from with the way back to the original. */
+/** The post has words to translate, besides mentions, hashtags, links and emoji. */
+internal fun hasWords(html: String): Boolean =
+  RichText.plain(html)
+    .replace(Regex("https?://\\S+"), " ")
+    .replace(Regex("[@#][\\p{L}\\p{N}_.@-]+"), " ")
+    .any { it.isLetter() }
+
 /** A post's translation: whether it can be translated, the shown translation and the action. */
 class Translator(
   val canTranslate: Boolean,
@@ -410,8 +417,14 @@ fun rememberTranslator(shown: Status, isMine: Boolean): Translator {
   val scope = rememberCoroutineScope()
   val appLocale = LocalConfiguration.current.locales[0]
   val source = shown.baseLanguage
-  val canTranslate = !isMine && source != null && source != appLocale.language &&
-    model.instance?.translationEnabled == true && model.translationLanguages?.get(source)?.contains(appLocale.language) == true
+  val target = appLocale.language
+  val languages = model.translationLanguages
+  // A post whose language is unknown can be tried too: the server recognises it, and says so
+  // when it is already the reader's. Nothing to translate without words (emoji, links, mentions).
+  val canTranslate = !isMine && model.instance?.translationEnabled == true && languages != null &&
+    hasWords(shown.content) &&
+    if (source == null) languages.values.any { target in it }
+    else source != target && languages[source]?.contains(target) == true
   val translation = model.translations[shown.id]?.takeIf { canTranslate && model.showingOriginal[shown.id] != true }
   var translating by remember(shown.id) { mutableStateOf(false) }
   var translateError by remember(shown.id) { mutableStateOf<String?>(null) }

@@ -26,16 +26,29 @@ public enum Translations {
 
   /**
    * A post in `source` can be translated into `target` when the languages differ and the
-   * server lists that pair (`GET /api/v1/instance/translation_languages`).
+   * server lists that pair (`GET /api/v1/instance/translation_languages`). A post whose
+   * language is unknown can be tried whenever the server translates into `target`: the
+   * server recognises the language itself, and says so if it is already the reader's.
    */
   public static func canTranslate(
     from source: String?, to target: String, languages: [String: [String]]
   ) -> Bool {
-    guard let source = baseLanguage(source), let target = baseLanguage(target), source != target
-    else { return false }
+    guard let target = baseLanguage(target) else { return false }
+    guard let source = baseLanguage(source) else {
+      return languages.values.contains { $0.contains { baseLanguage($0) == target } }
+    }
+    guard source != target else { return false }
     return languages.contains { key, targets in
       baseLanguage(key) == source && targets.contains { baseLanguage($0) == target }
     }
+  }
+
+  /** The post has words to translate, besides mentions, hashtags, links and emoji. */
+  public static func hasWords(_ html: String) -> Bool {
+    let text = RichText.plain(html)
+      .replacingOccurrences(of: #"https?://\S+"#, with: " ", options: .regularExpression)
+      .replacingOccurrences(of: #"[@#][\p{L}\p{N}_.@-]+"#, with: " ", options: .regularExpression)
+    return text.range(of: #"\p{L}"#, options: .regularExpression) != nil
   }
 }
 

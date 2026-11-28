@@ -171,6 +171,7 @@ struct ComposeView: View {
   private var title: LocalizedStringKey {
     switch target {
     case .new: "New post"
+    case .message: "New message"
     case .reply: "Reply"
     case .edit: "Edit post"
     }
@@ -293,6 +294,11 @@ struct ComposeView: View {
       visibility = model.preferences.defaultVisibility
       sensitive = model.preferences.sensitiveMedia
       aspects = (try? await client.aspects()) ?? []
+      textFocused = true
+    case .message(let account):
+      visibility = .direct
+      sensitive = model.preferences.sensitiveMedia
+      text = account.map { "@\($0.acct) " } ?? ""
       textFocused = true
     case .reply(let status):
       // Replies to private posts stay private; mention whoever is in the conversation.

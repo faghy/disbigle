@@ -244,7 +244,7 @@ struct ConversationsScreen: View {
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Button {
-          model.composing = .new
+          model.composing = .message(nil)
         } label: {
           Label("New message", systemImage: "square.and.pencil")
         }

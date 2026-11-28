@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import com.disbigle.app.ComposeTarget
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -222,7 +226,12 @@ fun ProfileScreen(nav: Nav, id: String, isMe: Boolean) {
     PullToRefreshBox(isRefreshing = shownList.loading && shownList.items.isNotEmpty(), onRefresh = { shownList.refresh() }, modifier = modifier.fillMaxSize()) {
       LazyColumn(Modifier.fillMaxSize()) {
         item {
-          ProfileHeader(shown, relationship.takeIf { !isMe }, busy) {
+          ProfileHeader(
+            shown,
+            relationship.takeIf { !isMe },
+            busy,
+            onMessage = { model.composing = ComposeTarget.Message(shown) },
+          ) {
             val current = relationship ?: return@ProfileHeader
             busy = true
             scope.launch {
@@ -291,7 +300,13 @@ fun ProfileScreen(nav: Nav, id: String, isMe: Boolean) {
 }
 
 @Composable
-private fun ProfileHeader(account: Account, relationship: Relationship?, busy: Boolean, onFollow: () -> Unit) {
+private fun ProfileHeader(
+  account: Account,
+  relationship: Relationship?,
+  busy: Boolean,
+  onMessage: () -> Unit,
+  onFollow: () -> Unit,
+) {
   val context = LocalContext.current
   val linkColor = MaterialTheme.colorScheme.primary
   Column {
@@ -315,6 +330,13 @@ private fun ProfileHeader(account: Account, relationship: Relationship?, busy: B
           Text("@${account.acct}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         relationship?.let {
+          // As on the web: a direct message to this person, written right away.
+          if (!it.blocking) {
+            OutlinedIconButton(onClick = onMessage) {
+              Icon(Icons.Outlined.Email, stringResource(R.string.send_message_to, account.name))
+            }
+            Spacer(Modifier.width(8.dp))
+          }
           val label = stringResource(
             when {
               it.following -> R.string.following_button

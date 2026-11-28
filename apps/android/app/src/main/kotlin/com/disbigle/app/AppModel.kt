@@ -29,6 +29,8 @@ data class StoredSession(val server: String, val token: String, val clientId: St
 /** What the compose screen is for. */
 sealed interface ComposeTarget {
   data object New : ComposeTarget
+  /** A direct message: to that person (a profile's "Message"), or to whoever is written. */
+  data class Message(val account: Account?) : ComposeTarget
   data class Reply(val status: Status) : ComposeTarget
   data class Edit(val status: Status) : ComposeTarget
 }

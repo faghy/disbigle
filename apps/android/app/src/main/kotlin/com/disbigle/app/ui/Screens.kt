@@ -424,7 +424,7 @@ fun ConversationsScreen(nav: Nav) {
   Screen(
     stringResource(R.string.tab_messages), nav, back = false,
     floating = {
-      FloatingActionButton(onClick = { model.composing = ComposeTarget.New }) { Icon(Icons.Filled.Edit, stringResource(R.string.new_message)) }
+      FloatingActionButton(onClick = { model.composing = ComposeTarget.Message(null) }) { Icon(Icons.Filled.Edit, stringResource(R.string.new_message)) }
     },
   ) { modifier ->
     PullToRefreshBox(isRefreshing = list.loading && list.items.isNotEmpty(), onRefresh = { list.refresh() }, modifier = modifier.fillMaxSize()) {

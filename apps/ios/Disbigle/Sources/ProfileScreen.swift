@@ -269,7 +269,22 @@ struct ProfileScreen: View {
             Text("@\(account.acct)").foregroundStyle(.secondary).textSelection(.enabled)
           }
           Spacer()
-          if !isOwn, let relationship { followButton(relationship) }
+          if !isOwn, let relationship {
+            HStack(spacing: 8) {
+              if !relationship.blocking {
+                // As on the web: a direct message to this person, written right away.
+                Button {
+                  model.composing = .message(account)
+                } label: {
+                  Label("Message", systemImage: "envelope")
+                    .labelStyle(.iconOnly)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityLabel(Text("Send a message to \(account.name)"))
+              }
+              followButton(relationship)
+            }
+          }
         }
         if !account.note.isEmpty {
           Text(RichText.attributed(account.note)).fixedSize(horizontal: false, vertical: true)

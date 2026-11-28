@@ -330,4 +330,5 @@
   <string name="save_picture">Bild speichern</string>
   <string name="saving_picture">Wird in Bilder/Disbigle gespeichert…</string>
   <string name="save_picture_failed">Bild konnte nicht gespeichert werden</string>
+  <string name="send_message_to">Nachricht an %1$s senden</string>
 </resources>

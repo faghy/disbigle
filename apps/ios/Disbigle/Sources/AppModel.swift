@@ -14,12 +14,15 @@ struct StoredSession: Codable, Equatable {
 /** What the compose sheet is for. */
 enum ComposeTarget: Identifiable {
   case new
+  /** A direct message: to that person (a profile's "Message"), or to whoever is written. */
+  case message(Account?)
   case reply(Status)
   case edit(Status)
 
   var id: String {
     switch self {
     case .new: "new"
+    case .message(let account): "message-\(account?.id ?? "")"
     case .reply(let status): "reply-\(status.id)"
     case .edit(let status): "edit-\(status.id)"
     }
@@ -142,7 +145,7 @@ final class AppModel {
   /** A post others wrote, in a language the server can translate into the reader's. */
   func canTranslate(_ status: Status) -> Bool {
     guard instance?.translationEnabled == true, let languages = translationLanguages,
-      status.account.id != me?.id
+      status.account.id != me?.id, Translations.hasWords(status.content)
     else { return false }
     return Translations.canTranslate(from: status.language, to: readerLanguage, languages: languages)
   }

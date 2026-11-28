@@ -159,6 +159,11 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
         sensitive = model.preferences.sensitiveMedia
         aspects = runCatching { client.aspects() }.getOrNull() ?: emptyList()
       }
+      is ComposeTarget.Message -> {
+        visibility = Visibility.DIRECT
+        sensitive = model.preferences.sensitiveMedia
+        text = target.account?.let { "@${it.acct} " } ?: ""
+      }
       is ComposeTarget.Reply -> {
         val status = target.status
         // Replies to private posts stay private; mention whoever is in the conversation.
@@ -248,6 +253,7 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
         title = {
           Text(stringResource(when (target) {
             ComposeTarget.New -> R.string.new_post
+            is ComposeTarget.Message -> R.string.new_message
             is ComposeTarget.Reply -> R.string.reply
             is ComposeTarget.Edit -> R.string.edit_post
           }))

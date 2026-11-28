@@ -336,4 +336,5 @@
   <string name="save_picture">Enregistrer l\'image</string>
   <string name="saving_picture">Enregistrement dans Images/Disbigle…</string>
   <string name="save_picture_failed">Impossible d\'enregistrer l\'image</string>
+  <string name="send_message_to">Envoyer un message à %1$s</string>
 </resources>

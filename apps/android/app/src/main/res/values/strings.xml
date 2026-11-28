@@ -332,4 +332,5 @@
   <string name="save_picture">Save picture</string>
   <string name="saving_picture">Saving to Pictures/Disbigle…</string>
   <string name="save_picture_failed">Couldn\'t save the picture</string>
+  <string name="send_message_to">Send a message to %1$s</string>
 </resources>
