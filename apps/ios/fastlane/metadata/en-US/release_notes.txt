@@ -1,4 +1,2 @@
-• Long posts are shortened, with “Show more”
-• Translate private messages too
-• The app is now in 6 languages: English, Italian, Spanish, French, Chinese and German
-• Reshare asks first and tells who will see the post
+• More compact link previews, with a small image next to the title
+• “Save picture” in the image viewer: save photos from posts and messages, including other people's

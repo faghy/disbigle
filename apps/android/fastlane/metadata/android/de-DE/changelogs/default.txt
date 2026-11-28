@@ -1,4 +1,2 @@
-• Lange Beiträge werden gekürzt, mit „Mehr anzeigen“
-• Auch private Nachrichten übersetzen
-• Die App gibt es jetzt in 6 Sprachen: Englisch, Italienisch, Spanisch, Französisch, Chinesisch und Deutsch
-• Die Formatierungsleiste passt auch auf kleine Bildschirme
+• Kompaktere Link-Vorschauen mit kleinem Bild neben dem Titel
+• „Bild speichern“ im Bildbetrachter: Fotos aus Beiträgen und Nachrichten speichern, auch die von anderen

@@ -1,4 +1,2 @@
-• I post lunghi si accorciano, con “Mostra di più”
-• Traduci anche i messaggi privati
-• L'app ora è in 6 lingue: inglese, italiano, spagnolo, francese, cinese e tedesco
-• Ricondividi chiede conferma e dice chi vedrà il post
+• Anteprime dei link più compatte, con l'immagine piccola accanto al titolo
+• “Salva immagine” nel visualizzatore: salva le foto di post e messaggi, anche quelle degli altri

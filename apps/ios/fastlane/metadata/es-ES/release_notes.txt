@@ -1,4 +1,2 @@
-• Las publicaciones largas se acortan, con «Mostrar más»
-• Traduce también los mensajes privados
-• La app ahora está en 6 idiomas: inglés, italiano, español, francés, chino y alemán
-• Compartir pide confirmación y dice quién verá la publicación
+• Vistas previas de enlaces más compactas, con la imagen pequeña junto al título
+• “Guardar imagen” en el visor: guarda las fotos de publicaciones y mensajes, también las de otras personas
