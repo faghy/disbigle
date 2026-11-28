@@ -31,8 +31,11 @@ describe('translation of posts', () => {
     });
     const post = (await bruno.client.post('/api/v1/statuses', { content: ITALIAN })).json();
     expect(post.language).toBe('it');
+    // Too short to guess: the language of the account, so "Translate" still shows.
     const short = (await bruno.client.post('/api/v1/statuses', { content: 'Ciao!' })).json();
-    expect(short.language).toBeNull();
+    expect(short.language).toBe('en');
+    const emoji = (await bruno.client.post('/api/v1/statuses', { content: '✌️' })).json();
+    expect(emoji.language).toBeNull();
   });
 
   it('translates into the reader language, keeping mentions, hashtags and links', async () => {

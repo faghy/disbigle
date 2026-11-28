@@ -1,4 +1,7 @@
+import { schema } from '@disbigle/db';
+import { inArray } from 'drizzle-orm';
 import type { eld as Eld } from 'eld/extrasmall';
+import type { CoreContext } from '../context.ts';
 
 /** Below this many letters a guess is not worth much ("ok", "grazie!"). */
 const MIN_LETTERS = 20;
@@ -63,4 +66,32 @@ export function guessLanguage(html: string, summary = ''): string | null {
   if (letters < MIN_LETTERS) return null;
   const result = detector.detect(text);
   return result.language && result.isReliable() ? result.language : null;
+}
+
+/**
+ * The language of a post: the one it was given, else the one guessed from its text, else, for
+ * a short text by someone of this server ("buona notte", "你好"), the language of their account,
+ * so it can still be translated. Null when there are no words (emoji, links, mentions only).
+ */
+export function postLanguage(
+  post: { language: string | null; contentHtml: string; summary: string },
+  authorLocale?: string | null,
+): string | null {
+  const known = baseLanguage(post.language) ?? guessLanguage(post.contentHtml, post.summary);
+  if (known || !authorLocale) return known;
+  const text = `${plainTextForLanguage(post.summary)} ${plainTextForLanguage(post.contentHtml)}`;
+  return /\p{L}/u.test(text) ? baseLanguage(authorLocale) : null;
+}
+
+/** The account language of the local people among `actorIds` (remote ones have none). */
+export async function authorLocales(
+  ctx: CoreContext,
+  actorIds: string[],
+): Promise<Map<string, string>> {
+  if (actorIds.length === 0) return new Map();
+  const rows = await ctx.db
+    .select({ actorId: schema.users.actorId, locale: schema.users.locale })
+    .from(schema.users)
+    .where(inArray(schema.users.actorId, [...new Set(actorIds)]));
+  return new Map(rows.map((row) => [row.actorId, row.locale]));
 }

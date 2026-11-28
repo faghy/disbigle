@@ -5,7 +5,7 @@ import { serializeAccount } from '../accounts/serialize.ts';
 import type { CoreContext } from '../context.ts';
 import { loadCards } from './cards.ts';
 import { groupSummaries } from './groups.ts';
-import { baseLanguage, guessLanguage, loadLanguageDetector } from './language.ts';
+import { authorLocales, loadLanguageDetector, postLanguage } from './language.ts';
 import { loadPolls } from './polls.ts';
 import { visibleTo } from './visibility.ts';
 
@@ -122,6 +122,10 @@ export async function hydrateStatuses(
   ]);
 
   const actorsById = new Map(actorRows.map((a) => [a.id, serializeAccount(a)]));
+  const locales = await authorLocales(
+    ctx,
+    actorRows.filter((a) => a.domain === null).map((a) => a.id),
+  );
   const [pollsByPost, cards] = await Promise.all([
     loadPolls(ctx, viewerActorId, postIds),
     loadCards(ctx, postIds),
@@ -163,7 +167,7 @@ export async function hydrateStatuses(
       sensitive: post.sensitive,
       visibility: post.visibility,
       // Few servers say which language a post is in: guessed from the text when missing.
-      language: baseLanguage(post.language) ?? guessLanguage(post.contentHtml, post.summary),
+      language: postLanguage(post, locales.get(post.actorId)),
       inReplyToId: post.inReplyToId,
       inReplyToAccountId: post.inReplyToActorId,
       inReplyToAccountAcct: post.inReplyToActorId

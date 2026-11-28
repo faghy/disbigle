@@ -5,7 +5,7 @@ import { and, eq } from 'drizzle-orm';
 import type { CoreContext } from '../context.ts';
 import { DomainError } from '../errors.ts';
 import { sanitizeRemoteHtml } from './content.ts';
-import { baseLanguage, guessLanguage, loadLanguageDetector } from './language.ts';
+import { authorLocales, baseLanguage, loadLanguageDetector, postLanguage } from './language.ts';
 import { getVisiblePost } from './posts.ts';
 
 const { postTranslations, posts } = schema;
@@ -134,7 +134,8 @@ export async function translatePost(
   }
 
   await loadLanguageDetector();
-  const known = baseLanguage(post.language) ?? guessLanguage(post.contentHtml, post.summary);
+  const locales = await authorLocales(ctx, [post.actorId]);
+  const known = postLanguage(post, locales.get(post.actorId));
   if (known === target) throw unavailable('The post is already in this language');
   const languages = await translationLanguages(ctx);
   if (known && !languages.get(known)?.has(target)) {

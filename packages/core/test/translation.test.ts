@@ -4,6 +4,7 @@ import {
   guessLanguage,
   loadLanguageDetector,
   plainTextForLanguage,
+  postLanguage,
 } from '../src/social/language.ts';
 import { protectForTranslation, restoreAfterTranslation } from '../src/social/translations.ts';
 
@@ -40,6 +41,23 @@ describe('language of posts', () => {
     expect(
       guessLanguage('<p>Oggi ho imparato a scrivere 你好 in cinese, che bello davvero</p>'),
     ).toBe('it');
+  });
+
+  it("takes a short text by someone of this server to be in their account's language", () => {
+    const post = (contentHtml: string, language: string | null = null) => ({
+      contentHtml,
+      summary: '',
+      language,
+    });
+    expect(postLanguage(post('<p>@wxy44867 buona notte</p>'), 'it')).toBe('it');
+    expect(postLanguage(post('<p>好的</p>'), 'zh')).toBe('zh');
+    // What was given or guessed comes first; without words there is nothing to translate.
+    expect(postLanguage(post('<p>Grazie!</p>', 'es'), 'it')).toBe('es');
+    expect(
+      postLanguage(post('<p>Quick reminder: the meetup moved to Thursday evening</p>'), 'it'),
+    ).toBe('en');
+    expect(postLanguage(post('<p>@alice ✌️ https://x.org</p>'), 'it')).toBeNull();
+    expect(postLanguage(post('<p>Grazie!</p>'))).toBeNull();
   });
 });
 
