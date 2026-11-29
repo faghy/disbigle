@@ -112,6 +112,8 @@ export function toCreateRequest(fields: FormObject): CreatePostRequest {
   // Disbigle extension: `visibility=limited` with `aspect_ids[]` shares with aspects (lists).
   const aspectIds = strings(fields.aspect_ids);
   if (aspectIds.length > 0) request.aspectIds = uuids(aspectIds, 'list');
+  // Disbigle extension: `indexable=true` with a public post is the "Internet" audience.
+  if (bool(fields.indexable)) request.indexable = true;
   const replyTo = str(fields.in_reply_to_id);
   if (replyTo) {
     if (!isUuid(replyTo)) throw new MastodonError(404, 'Record not found');

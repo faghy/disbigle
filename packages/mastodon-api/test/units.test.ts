@@ -45,6 +45,14 @@ describe('bracket-notation forms', () => {
       poll: { options: ['yes', 'no'], expiresIn: 300, multiple: true },
     });
     expect(() => toCreateRequest({ status: 'x', media_ids: ['nope'] })).toThrow(/media/);
+    // Disbigle extension: the "Internet" audience.
+    expect(toCreateRequest({ status: 'x', visibility: 'public', indexable: 'true' })).toMatchObject(
+      {
+        visibility: 'public',
+        indexable: true,
+      },
+    );
+    expect(toCreateRequest({ status: 'x' }).indexable).toBeUndefined();
   });
 });
 

@@ -148,7 +148,7 @@
   <string name="several_answers">Più risposte</string>
   <string name="poll_edit_note">Se cambi le opzioni o il tipo di sondaggio, i voti già dati vengono azzerati.</string>
   <string name="who_can_see">Chi può vederlo</string>
-  <string name="visibility_public">Tutti</string>
+  <string name="visibility_public">Fediverso</string>
   <string name="visibility_unlisted_long">Tutti, ma non nelle timeline</string>
   <string name="visibility_followers">Follower</string>
   <string name="visibility_direct">Solo le persone menzionate</string>
@@ -337,4 +337,8 @@
   <string name="saving_picture">Salvataggio in Immagini/Disbigle…</string>
   <string name="save_picture_failed">Impossibile salvare l\'immagine</string>
   <string name="send_message_to">Manda un messaggio a %1$s</string>
+  <string name="visibility_internet">Internet</string>
+  <string name="visibility_internet_note">Chiunque sul web, anche Google e gli altri motori di ricerca.</string>
+  <string name="visibility_fediverse_note">Tutto il fediverso; non compare sui motori di ricerca.</string>
+  <string name="visibility_internet_icon">Internet: anche i motori di ricerca</string>
 </resources>

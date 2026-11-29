@@ -40,6 +40,8 @@ data class PostDraft(
   val poll: PollDraft? = null,
   /** Aspects to share with (Disbigle extension; the visibility is then `limited`). */
   val aspectIds: List<String> = emptyList(),
+  /** "Internet": a public post search engines may index (Disbigle extension). */
+  val indexable: Boolean = false,
 ) {
   data class PollDraft(val options: List<String>, val expiresIn: Int, val multiple: Boolean)
 
@@ -55,6 +57,7 @@ data class PostDraft(
         put("visibility", "limited")
         put("aspect_ids", JsonArray(aspectIds.map(::JsonPrimitive)))
       }
+      if (indexable && aspectIds.isEmpty() && visibility == Visibility.PUBLIC) put("indexable", true)
       inReplyToId?.let { put("in_reply_to_id", it) }
     }
     poll?.let {

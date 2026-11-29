@@ -112,6 +112,12 @@ final class ClientTests: XCTestCase {
     let aspects = PostDraft(text: "Solo amici", aspectIds: ["a1"]).json
     XCTAssertEqual(aspects["visibility"].map(describe), "limited")
     XCTAssertEqual(aspects["aspect_ids"].map(describe), "[a1]")
+    XCTAssertNil(aspects["indexable"])
+    let internet = PostDraft(text: "Per tutti", visibility: .public, indexable: true).json
+    XCTAssertEqual(internet["visibility"].map(describe), "public")
+    XCTAssertEqual(internet["indexable"].map(describe), "true")
+    // Only public posts can be "Internet" posts.
+    XCTAssertNil(PostDraft(text: "x", visibility: .private, indexable: true).json["indexable"])
   }
 
   func testRequestsCarryTheTokenAndDecodeErrors() async throws {

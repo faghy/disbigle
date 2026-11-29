@@ -132,6 +132,8 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
   var composition by remember { mutableStateOf<androidx.compose.ui.text.TextRange?>(null) }
   var previewing by remember { mutableStateOf(false) }
   var visibility by remember { mutableStateOf(Visibility.PUBLIC) }
+  /** "Internet": public, and search engines may index it. */
+  var indexable by remember { mutableStateOf(false) }
   var aspectIds by remember { mutableStateOf(setOf<String>()) }
   var aspects by remember { mutableStateOf<List<AspectList>>(emptyList()) }
   var warning by remember { mutableStateOf("") }
@@ -180,6 +182,7 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
         warningOn = status.spoilerText.isNotEmpty()
         sensitive = status.sensitive
         visibility = status.visibility
+        indexable = status.indexable == true
         media.addAll(status.mediaAttachments.map { m -> Attachment().apply { uploaded = m; description = m.description ?: "" } })
         // The API wants the poll with every edit: the time left keeps the closing time where it is.
         status.poll?.let {
@@ -230,6 +233,7 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
           mediaIds = media.mapNotNull { it.uploaded?.id },
           poll = poll?.let { PostDraft.PollDraft(it.options.map(String::trim), it.expiresIn, it.multiple) },
           aspectIds = if (visibility == Visibility.DIRECT) emptyList() else aspectIds.toList(),
+          indexable = indexable && visibility == Visibility.PUBLIC && aspectIds.isEmpty(),
         )
         val saved = if (editing != null) client.edit(editing.id, draft) else client.publish(draft, idempotencyKey)
         model.saved(saved)
@@ -331,7 +335,7 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
         }
         poll?.let { PollEditor(it, editing?.poll != null) }
         if (editing == null && replyTo == null) {
-          AudiencePicker(visibility, { visibility = it }, aspects, aspectIds) { id, on -> aspectIds = if (on) aspectIds + id else aspectIds - id }
+          AudiencePicker(visibility, indexable, { v, i -> visibility = v; indexable = i }, aspects, aspectIds) { id, on -> aspectIds = if (on) aspectIds + id else aspectIds - id }
         }
         if (media.isNotEmpty()) {
           Row(verticalAlignment = Alignment.CenterVertically) {
@@ -411,7 +415,8 @@ private fun PollEditor(poll: PollState, wasPoll: Boolean) {
 @Composable
 private fun AudiencePicker(
   visibility: Visibility,
-  onVisibility: (Visibility) -> Unit,
+  indexable: Boolean,
+  onVisibility: (Visibility, Boolean) -> Unit,
   aspects: List<AspectList>,
   chosen: Set<String>,
   onAspect: (String, Boolean) -> Unit,
@@ -419,21 +424,32 @@ private fun AudiencePicker(
   Column {
     SectionTitle(stringResource(R.string.who_can_see))
     var open by remember { mutableStateOf(false) }
+    // "Public" comes in two: for the whole web (search engines too) or for the fediverse only.
     val options = listOf(
-      Visibility.PUBLIC to R.string.visibility_public,
-      Visibility.UNLISTED to R.string.visibility_unlisted_long,
-      Visibility.PRIVATE to R.string.visibility_followers,
-      Visibility.DIRECT to R.string.visibility_direct,
+      (Visibility.PUBLIC to true) to R.string.visibility_internet,
+      (Visibility.PUBLIC to false) to R.string.visibility_public,
+      (Visibility.UNLISTED to false) to R.string.visibility_unlisted_long,
+      (Visibility.PRIVATE to false) to R.string.visibility_followers,
+      (Visibility.DIRECT to false) to R.string.visibility_direct,
     )
+    val current = visibility to (indexable && visibility == Visibility.PUBLIC)
     ExposedDropdownMenuBox(open, { if (chosen.isEmpty()) open = it }) {
       OutlinedTextField(
-        stringResource(options.first { it.first == visibility }.second), {}, readOnly = true, enabled = chosen.isEmpty(),
+        stringResource(options.first { it.first == current }.second), {}, readOnly = true, enabled = chosen.isEmpty(),
         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
         modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
       )
       ExposedDropdownMenu(open, { open = false }) {
-        for ((value, name) in options) DropdownMenuItem(text = { Text(stringResource(name)) }, onClick = { onVisibility(value); open = false })
+        for ((value, name) in options) {
+          DropdownMenuItem(text = { Text(stringResource(name)) }, onClick = { onVisibility(value.first, value.second); open = false })
+        }
       }
+    }
+    if (chosen.isEmpty() && visibility == Visibility.PUBLIC) {
+      Text(
+        stringResource(if (indexable) R.string.visibility_internet_note else R.string.visibility_fediverse_note),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
     if (aspects.isNotEmpty() && visibility != Visibility.DIRECT) {
       for (aspect in aspects) {

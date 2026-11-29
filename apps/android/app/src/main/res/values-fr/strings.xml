@@ -148,7 +148,7 @@
   <string name="several_answers">Plusieurs réponses</string>
   <string name="poll_edit_note">Changer les options ou le type de sondage efface les votes déjà exprimés.</string>
   <string name="who_can_see">Qui peut la voir</string>
-  <string name="visibility_public">Tout le monde</string>
+  <string name="visibility_public">Fédivers</string>
   <string name="visibility_unlisted_long">Tout le monde, hors des fils</string>
   <string name="visibility_followers">Abonnés</string>
   <string name="visibility_direct">Seulement les personnes mentionnées</string>
@@ -337,4 +337,8 @@
   <string name="saving_picture">Enregistrement dans Images/Disbigle…</string>
   <string name="save_picture_failed">Impossible d\'enregistrer l\'image</string>
   <string name="send_message_to">Envoyer un message à %1$s</string>
+  <string name="visibility_internet">Internet</string>
+  <string name="visibility_internet_note">Tout le monde sur le web, y compris Google et les autres moteurs de recherche.</string>
+  <string name="visibility_fediverse_note">Tout le fédivers ; n\'apparaît pas dans les moteurs de recherche.</string>
+  <string name="visibility_internet_icon">Internet : aussi les moteurs de recherche</string>
 </resources>

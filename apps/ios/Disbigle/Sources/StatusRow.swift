@@ -144,7 +144,7 @@ struct StatusRow: View {
       Text(shown.account.name).font(.subheadline.bold()).lineLimit(1)
       Text("@\(shown.account.acct)").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
       Spacer(minLength: 4)
-      VisibilityIcon(visibility: shown.visibility)
+      VisibilityIcon(visibility: shown.visibility, indexable: shown.indexable == true)
       Text(shown.createdAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
         .font(.footnote)
         .foregroundStyle(.secondary)
@@ -493,10 +493,12 @@ struct ReactionsSheet: View {
 
 struct VisibilityIcon: View {
   let visibility: DisbigleKit.Visibility
+  var indexable = false
 
   var body: some View {
     switch visibility {
-    case .public: EmptyView()
+    case .public:
+      if indexable { icon("globe", "Internet: search engines too") } else { EmptyView() }
     case .unlisted: icon("lock.open", "Unlisted")
     case .private: icon("lock", "Followers or aspects only")
     case .direct: icon("at", "Direct message")

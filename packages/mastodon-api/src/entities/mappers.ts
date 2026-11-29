@@ -257,6 +257,7 @@ export function mapStatus(
       : null,
     language: status.language,
   };
+  if (status.indexable) result.indexable = true;
   if (options.signedIn) {
     result.favourited = status.liked;
     result.reblogged = status.reblogged;

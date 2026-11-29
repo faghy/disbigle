@@ -147,7 +147,7 @@
   <string name="several_answers">Several answers</string>
   <string name="poll_edit_note">Changing the options or the kind of poll clears the votes cast so far.</string>
   <string name="who_can_see">Who can see it</string>
-  <string name="visibility_public">Everyone</string>
+  <string name="visibility_public">Fediverse</string>
   <string name="visibility_unlisted_long">Everyone, not in timelines</string>
   <string name="visibility_followers">Followers</string>
   <string name="visibility_direct">Only people mentioned</string>
@@ -333,4 +333,8 @@
   <string name="saving_picture">Saving to Pictures/Disbigle…</string>
   <string name="save_picture_failed">Couldn\'t save the picture</string>
   <string name="send_message_to">Send a message to %1$s</string>
+  <string name="visibility_internet">Internet</string>
+  <string name="visibility_internet_note">Anyone on the web, Google and other search engines included.</string>
+  <string name="visibility_fediverse_note">The whole fediverse; not shown on search engines.</string>
+  <string name="visibility_internet_icon">Internet: search engines too</string>
 </resources>

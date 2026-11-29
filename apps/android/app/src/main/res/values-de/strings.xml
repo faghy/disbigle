@@ -145,7 +145,7 @@
   <string name="several_answers">Mehrere Antworten</string>
   <string name="poll_edit_note">Wenn du die Optionen oder die Art der Umfrage änderst, werden die bisherigen Stimmen gelöscht.</string>
   <string name="who_can_see">Wer es sehen kann</string>
-  <string name="visibility_public">Alle</string>
+  <string name="visibility_public">Fediverse</string>
   <string name="visibility_unlisted_long">Alle, nicht in Timelines</string>
   <string name="visibility_followers">Follower</string>
   <string name="visibility_direct">Nur Erwähnte</string>
@@ -331,4 +331,8 @@
   <string name="saving_picture">Wird in Bilder/Disbigle gespeichert…</string>
   <string name="save_picture_failed">Bild konnte nicht gespeichert werden</string>
   <string name="send_message_to">Nachricht an %1$s senden</string>
+  <string name="visibility_internet">Internet</string>
+  <string name="visibility_internet_note">Alle im Web, auch Google und andere Suchmaschinen.</string>
+  <string name="visibility_fediverse_note">Das ganze Fediverse; nicht in Suchmaschinen.</string>
+  <string name="visibility_internet_icon">Internet: auch Suchmaschinen</string>
 </resources>

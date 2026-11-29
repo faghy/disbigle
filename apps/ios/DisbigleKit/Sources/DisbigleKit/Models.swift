@@ -171,6 +171,8 @@ public final class Status: Codable, Hashable, Identifiable, Sendable {
   /** Preview of the first link (title, description, image stored on the server). */
   public let card: Card?
   public let language: String?
+  /** An "Internet" post: public, and search engines may index it (Disbigle extension). */
+  public let indexable: Bool?
   public let favourited: Bool?
   public let reblogged: Bool?
   public let bookmarked: Bool?

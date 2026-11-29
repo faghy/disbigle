@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.outlined.AlternateEmail
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Delete
@@ -224,7 +225,7 @@ fun StatusRow(
           Text(shown.account.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
           Text("@${shown.account.acct}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
           Spacer(Modifier.weight(0.01f))
-          VisibilityIcon(shown.visibility)
+          VisibilityIcon(shown.visibility, shown.indexable == true)
           Text(relative(shown.created), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
         if (shown.spoilerText.isNotEmpty()) {
@@ -612,9 +613,9 @@ fun ActionButton(
 }
 
 @Composable
-fun VisibilityIcon(visibility: Visibility) {
+fun VisibilityIcon(visibility: Visibility, indexable: Boolean = false) {
   val (icon, label) = when (visibility) {
-    Visibility.PUBLIC -> return
+    Visibility.PUBLIC -> if (indexable) Icons.Outlined.Public to R.string.visibility_internet_icon else return
     Visibility.UNLISTED -> Icons.Outlined.LockOpen to R.string.visibility_unlisted
     Visibility.PRIVATE -> Icons.Outlined.Lock to R.string.visibility_private_icon
     Visibility.DIRECT -> Icons.Outlined.AlternateEmail to R.string.visibility_direct_icon

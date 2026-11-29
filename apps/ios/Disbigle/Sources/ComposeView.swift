@@ -13,6 +13,8 @@ struct ComposeView: View {
   @State private var selection = NSRange(location: 0, length: 0)
   @State private var previewing = false
   @State private var visibility: DisbigleKit.Visibility = .public
+  /** "Internet": public, and search engines may index it. */
+  @State private var indexable = false
   @State private var aspectIds: Set<String> = []
   @State private var aspects: [AspectList] = []
   @State private var warning = ""
@@ -177,6 +179,32 @@ struct ComposeView: View {
     }
   }
 
+  /** Who a post is for, as offered here: the visibilities, with "public" split in two. */
+  enum Audience: Hashable {
+    case internet, fediverse, unlisted, followers, direct
+  }
+
+  private var audience: Binding<Audience> {
+    Binding(
+      get: {
+        switch visibility {
+        case .public: indexable ? .internet : .fediverse
+        case .unlisted: .unlisted
+        case .private: .followers
+        case .direct: .direct
+        }
+      },
+      set: { choice in
+        indexable = choice == .internet
+        switch choice {
+        case .internet, .fediverse: visibility = .public
+        case .unlisted: visibility = .unlisted
+        case .followers: visibility = .private
+        case .direct: visibility = .direct
+        }
+      })
+  }
+
   private var placeholder: LocalizedStringKey {
     visibility == .direct
       ? "Write @name@server to choose who gets the message" : "What's on your mind?"
@@ -261,13 +289,23 @@ struct ComposeView: View {
 
   private var audienceSection: some View {
     Section("Who can see it") {
-      Picker("Visibility", selection: $visibility) {
-        Label("Everyone", systemImage: "globe").tag(DisbigleKit.Visibility.public)
-        Label("Everyone, not in timelines", systemImage: "lock.open").tag(DisbigleKit.Visibility.unlisted)
-        Label("Followers", systemImage: "lock").tag(DisbigleKit.Visibility.private)
-        Label("Only people mentioned", systemImage: "at").tag(DisbigleKit.Visibility.direct)
+      Picker("Visibility", selection: audience) {
+        Label("Internet", systemImage: "globe").tag(Audience.internet)
+        Label("Fediverse", systemImage: "point.3.connected.trianglepath.dotted").tag(Audience.fediverse)
+        Label("Everyone, not in timelines", systemImage: "lock.open").tag(Audience.unlisted)
+        Label("Followers", systemImage: "lock").tag(Audience.followers)
+        Label("Only people mentioned", systemImage: "at").tag(Audience.direct)
       }
-      .disabled(!aspectIds.isEmpty)
+      .disabled(!aspectIds.isEmpty || editing != nil)
+      if aspectIds.isEmpty && visibility == .public {
+        Text(
+          indexable
+            ? "Anyone on the web, Google and other search engines included."
+            : "The whole fediverse; not shown on search engines."
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+      }
       if !aspects.isEmpty && visibility != .direct {
         ForEach(aspects) { aspect in
           Toggle(
@@ -315,6 +353,7 @@ struct ComposeView: View {
       warningOn = !status.spoilerText.isEmpty
       sensitive = status.sensitive
       visibility = status.visibility
+      indexable = status.indexable == true
       media = status.mediaAttachments.map {
         Attachment(uploaded: $0, description: $0.description ?? "")
       }
@@ -376,7 +415,8 @@ struct ComposeView: View {
         inReplyToId: replyTo?.id,
         mediaIds: media.compactMap { $0.uploaded?.id },
         poll: poll.map { .init(options: $0.options.map { $0.trimmingCharacters(in: .whitespaces) }, expiresIn: $0.expiresIn, multiple: $0.multiple) },
-        aspectIds: visibility == .direct ? [] : Array(aspectIds))
+        aspectIds: visibility == .direct ? [] : Array(aspectIds),
+        indexable: indexable && visibility == .public && aspectIds.isEmpty)
       let saved =
         if let editing {
           try await client.edit(editing.id, draft)

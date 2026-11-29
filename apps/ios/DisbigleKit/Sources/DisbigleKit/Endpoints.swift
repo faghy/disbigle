@@ -35,11 +35,13 @@ public struct PostDraft: Sendable {
   public var poll: PollDraft?
   /** Aspects to share with (Disbigle extension; the visibility is then `private`). */
   public var aspectIds: [String]
+  /** "Internet": a public post search engines may index (Disbigle extension). */
+  public var indexable: Bool
 
   public init(
     text: String = "", visibility: Visibility = .public, spoilerText: String = "",
     sensitive: Bool = false, inReplyToId: String? = nil, mediaIds: [String] = [],
-    poll: PollDraft? = nil, aspectIds: [String] = []
+    poll: PollDraft? = nil, aspectIds: [String] = [], indexable: Bool = false
   ) {
     self.text = text
     self.visibility = visibility
@@ -49,6 +51,7 @@ public struct PostDraft: Sendable {
     self.mediaIds = mediaIds
     self.poll = poll
     self.aspectIds = aspectIds
+    self.indexable = indexable
   }
 
   public struct PollDraft: Sendable, Equatable {
@@ -76,6 +79,7 @@ public struct PostDraft: Sendable {
       body["visibility"] = "limited"
       body["aspect_ids"] = .array(aspectIds.map(JSONValue.string))
     }
+    if indexable && aspectIds.isEmpty && visibility == .public { body["indexable"] = .bool(true) }
     if let inReplyToId { body["in_reply_to_id"] = .string(inReplyToId) }
     if let poll {
       body["poll"] = .object([

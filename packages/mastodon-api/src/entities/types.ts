@@ -137,6 +137,8 @@ export interface MStatus {
   poll: MPoll | null;
   card: MCard | null;
   language: string | null;
+  /** Disbigle extension: an "Internet" post, public and open to search engines. */
+  indexable?: boolean;
   text?: string | null;
   favourited?: boolean;
   reblogged?: boolean;

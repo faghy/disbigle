@@ -99,6 +99,11 @@ class ClientTest {
     assertEquals("a1", (aspects["aspect_ids"] as JsonArray)[0].jsonPrimitive.content)
     val edit = PostDraft(text = "Nuovo", inReplyToId = "42", aspectIds = listOf("a1")).json(forEdit = true)
     assertFalse(edit.containsKey("visibility") || edit.containsKey("in_reply_to_id") || edit.containsKey("aspect_ids"))
+    // "Internet": public posts only.
+    val internet = PostDraft(text = "Per tutti", indexable = true).json()
+    assertEquals("true", internet["indexable"]!!.jsonPrimitive.content)
+    assertFalse(PostDraft(text = "x", visibility = Visibility.PRIVATE, indexable = true).json().containsKey("indexable"))
+    assertFalse(aspects.containsKey("indexable"))
   }
 
   @Test fun requestsCarryTheTokenAndDecodeErrors() = runTest {

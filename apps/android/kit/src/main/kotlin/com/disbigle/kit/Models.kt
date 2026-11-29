@@ -166,6 +166,8 @@ data class Status(
   /** Preview of the first link (title, description, image stored on the server). */
   val card: Card? = null,
   val language: String? = null,
+  /** An "Internet" post: public, and search engines may index it (Disbigle extension). */
+  val indexable: Boolean? = null,
   val favourited: Boolean? = null,
   val reblogged: Boolean? = null,
   val bookmarked: Boolean? = null,

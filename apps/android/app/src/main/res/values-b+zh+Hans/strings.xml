@@ -142,7 +142,7 @@
   <string name="several_answers">多选</string>
   <string name="poll_edit_note">更改选项或投票类型会清除目前已投的票。</string>
   <string name="who_can_see">谁可以看到</string>
-  <string name="visibility_public">所有人</string>
+  <string name="visibility_public">联邦宇宙</string>
   <string name="visibility_unlisted_long">所有人，但不出现在时间线中</string>
   <string name="visibility_followers">关注者</string>
   <string name="visibility_direct">仅提及的人</string>
@@ -325,4 +325,8 @@
   <string name="saving_picture">正在保存到 图片/Disbigle…</string>
   <string name="save_picture_failed">无法保存图片</string>
   <string name="send_message_to">给 %1$s 发私信</string>
+  <string name="visibility_internet">互联网</string>
+  <string name="visibility_internet_note">网上所有人可见，包括 Google 等搜索引擎。</string>
+  <string name="visibility_fediverse_note">整个联邦宇宙可见；不会出现在搜索引擎中。</string>
+  <string name="visibility_internet_icon">互联网：搜索引擎也可见</string>
 </resources>
