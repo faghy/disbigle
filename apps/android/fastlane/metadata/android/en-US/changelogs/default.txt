@@ -1,2 +1,2 @@
-• More compact link previews, with a small image next to the title
-• “Save picture” in the image viewer: save photos from posts and messages, including other people's
+• “Message” button on people's profiles, as on the web
+• “Translate” shows on every post and message in another language, short ones too

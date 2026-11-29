@@ -1,2 +1,2 @@
-• Vistas previas de enlaces más compactas, con la imagen pequeña junto al título
-• “Guardar imagen” en el visor: guarda las fotos de publicaciones y mensajes, también las de otras personas
+• Botón “Mensaje” en el perfil de las personas, como en la web
+• “Traducir” aparece en todas las publicaciones y mensajes en otro idioma, también en los cortos

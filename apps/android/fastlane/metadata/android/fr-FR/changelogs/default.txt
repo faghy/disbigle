@@ -1,2 +1,2 @@
-• Aperçus de liens plus compacts, avec une petite image à côté du titre
-• « Enregistrer l'image » dans la visionneuse : enregistrez les photos des publications et des messages, y compris celles des autres
+• Bouton « Message » sur le profil des personnes, comme sur le web
+• « Traduire » apparaît sur toutes les publications et tous les messages dans une autre langue, même les courts

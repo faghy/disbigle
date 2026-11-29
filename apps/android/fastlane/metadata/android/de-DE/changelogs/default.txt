@@ -1,2 +1,2 @@
-• Kompaktere Link-Vorschauen mit kleinem Bild neben dem Titel
-• „Bild speichern“ im Bildbetrachter: Fotos aus Beiträgen und Nachrichten speichern, auch die von anderen
+• Schaltfläche „Nachricht“ im Profil, wie im Web
+• „Übersetzen“ erscheint bei allen Beiträgen und Nachrichten in einer anderen Sprache, auch bei kurzen
