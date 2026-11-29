@@ -59,3 +59,4 @@ export * from './social/tags.ts';
 export * from './social/timelines.ts';
 export * from './social/translations.ts';
 export * from './social/visibility.ts';
+export * from './social/webpage.ts';

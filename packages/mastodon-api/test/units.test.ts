@@ -143,6 +143,7 @@ describe('entity mapping', () => {
       id: '01920000-0000-7000-8000-000000000002',
       uri: 'https://disbigle.test/users/alice/statuses/2',
       url: 'https://disbigle.test/@alice/2',
+      indexable: false,
       createdAt: '2026-10-11T00:00:00.000Z',
       editedAt: null,
       account,

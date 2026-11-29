@@ -253,6 +253,13 @@
       "when": 1795467818666,
       "tag": "0035_scheduled_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795938496835,
+      "tag": "0036_post_indexable",
+      "breakpoints": true
     }
   ]
 }

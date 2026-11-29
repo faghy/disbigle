@@ -23,7 +23,7 @@ import { social } from '../api/social.ts';
 import { useAspects, useHidePost, useHideTag, useUnhideTag } from '../api/socialQueries.ts';
 import { useDismiss } from '../lib/dismiss.ts';
 import { fullDateTime, relativeTime } from '../lib/time.ts';
-import { canReshare, visibilityIcons } from '../lib/visibility.tsx';
+import { audienceIcons, audienceOf, canReshare } from '../lib/visibility.tsx';
 import { firstYouTubeLink } from '../lib/youtube.ts';
 import { Avatar } from './Avatar.tsx';
 import { Composer } from './Composer.tsx';
@@ -191,8 +191,9 @@ function VisibilityBadge({ status, isAuthor }: { status: Status; isAuthor: boole
   const aspects = useAspects();
   // A group decides who reads its posts; the group line says which.
   if (status.group) return null;
-  const Icon = visibilityIcons[status.visibility];
-  const label = t(`visibility.${status.visibility}.label`);
+  const audience = audienceOf(status);
+  const Icon = audienceIcons[audience];
+  const label = t(`visibility.${audience}.label`);
   let detail: string | null = null;
   if (status.visibility === 'limited') {
     const names =

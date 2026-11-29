@@ -1,0 +1,1 @@
+ALTER TABLE "posts" ADD COLUMN "indexable" boolean DEFAULT false NOT NULL;

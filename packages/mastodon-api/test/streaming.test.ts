@@ -24,6 +24,7 @@ const status = (id: string, author: Account, media = false): Status => ({
   id,
   uri: null,
   url: null,
+  indexable: false,
   createdAt: '2026-10-11T00:00:00.000Z',
   editedAt: null,
   account: author,

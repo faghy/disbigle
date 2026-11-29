@@ -34,6 +34,11 @@ export const createPostRequestSchema = z
     poll: pollRequestSchema.optional(),
     /** Posts in a group; the group decides who reads it, so `visibility` is ignored. */
     groupId: z.uuid().optional(),
+    /**
+     * "Internet": a public post that also gets a web page search engines may index. Only for
+     * public posts outside groups; for the fediverse it stays an ordinary public post.
+     */
+    indexable: z.boolean().default(false),
   })
   .refine((p) => p.content.trim().length > 0 || p.mediaIds.length > 0 || p.poll !== undefined, {
     message: 'A post needs text, media or a poll',
@@ -212,6 +217,8 @@ export interface Status {
   summary: string;
   sensitive: boolean;
   visibility: Visibility;
+  /** "Internet": public, and search engines may index it (its web page carries the text). */
+  indexable: boolean;
   language: string | null;
   inReplyToId: string | null;
   inReplyToAccountId: string | null;

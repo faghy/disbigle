@@ -209,6 +209,7 @@ export async function createPost(
     threadRootId: parent ? (parent.threadRootId ?? parent.id) : id,
     groupId: group?.group.id ?? null,
     pendingApproval: pending,
+    indexable: input.indexable === true && visibility === 'public' && !group,
     apUri: `${author.apUri}/statuses/${id}`,
     apUrl: `${base}/@${author.username}/${id}`,
     diasporaGuid: randomBytes(16).toString('hex'),

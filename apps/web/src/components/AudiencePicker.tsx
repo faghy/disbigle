@@ -3,13 +3,15 @@ import { Link } from '@tanstack/react-router';
 import { useCallback, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDismiss } from '../lib/dismiss.ts';
-import { visibilityIcons, visibilityOrder } from '../lib/visibility.tsx';
+import { type Audience, audienceIcons, audienceOf, visibilityOrder } from '../lib/visibility.tsx';
 import { ChevronDownIcon, CloseIcon } from './icons.tsx';
 import { cx } from './ui.tsx';
 
 export interface AudienceValue {
   visibility: Visibility;
   aspectIds: string[];
+  /** "Internet": a public post search engines may index. */
+  indexable?: boolean;
 }
 
 /** "Family, Friends" for the chosen aspects, in the order the user arranged them. */
@@ -44,14 +46,15 @@ export function AudiencePicker({
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, close, containerRef, buttonRef);
 
-  const Icon = visibilityIcons[value.visibility];
+  const current = audienceOf(value);
+  const Icon = audienceIcons[current];
   const chosen = aspectNames(aspects, value.aspectIds);
   const summary =
     value.visibility === 'limited'
       ? chosen.length > 0
         ? chosen.join(', ')
         : t('composer.audience.chooseAspects')
-      : t(`visibility.${value.visibility}.label`);
+      : t(`visibility.${current}.label`);
 
   const toggleAspect = (id: string, checked: boolean) => {
     const ids = checked
@@ -98,12 +101,13 @@ export function AudiencePicker({
       >
         <fieldset>
           <legend className="sr-only">{t('composer.audience.legend')}</legend>
-          {visibilityOrder.map((visibility) => {
-            const OptionIcon = visibilityIcons[visibility];
-            const checked = value.visibility === visibility;
+          {visibilityOrder.map((audience: Audience) => {
+            const OptionIcon = audienceIcons[audience];
+            const checked = current === audience;
+            const visibility: Visibility = audience === 'internet' ? 'public' : audience;
             return (
               <label
-                key={visibility}
+                key={audience}
                 className={cx(
                   'flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-surface-muted',
                   'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent',
@@ -113,12 +117,13 @@ export function AudiencePicker({
                 <input
                   type="radio"
                   name={groupName}
-                  value={visibility}
+                  value={audience}
                   checked={checked}
                   onChange={() =>
                     onChange({
                       visibility,
                       aspectIds: visibility === 'limited' ? value.aspectIds : [],
+                      indexable: audience === 'internet',
                     })
                   }
                   className="sr-only"
@@ -126,10 +131,10 @@ export function AudiencePicker({
                 <OptionIcon size={20} className={cx('mt-0.5 shrink-0', checked && 'text-accent')} />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">
-                    {t(`visibility.${visibility}.label`)}
+                    {t(`visibility.${audience}.label`)}
                   </span>
                   <span className="block text-xs text-fg-muted">
-                    {t(`visibility.${visibility}.description`)}
+                    {t(`visibility.${audience}.description`)}
                   </span>
                 </span>
               </label>

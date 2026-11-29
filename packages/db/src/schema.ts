@@ -435,6 +435,8 @@ export const posts = pgTable(
     editedAt: timestamp('edited_at', { withTimezone: true }),
     /** In a group with post approval: seen only by its author and the moderators until approved. */
     pendingApproval: boolean('pending_approval').notNull().default(false),
+    /** "Internet": a public post search engines may index, with its own web page. */
+    indexable: boolean('indexable').notNull().default(false),
   },
   (t) => [
     index('posts_actor_idx').on(t.actorId, t.id),

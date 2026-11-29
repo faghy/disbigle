@@ -384,9 +384,13 @@
     "retry": "Try again"
   },
   "visibility": {
+    "internet": {
+      "label": "Internet",
+      "description": "Anyone on the web, Google and other search engines included"
+    },
     "public": {
-      "label": "Public",
-      "description": "Anyone, on any server"
+      "label": "Fediverse",
+      "description": "The whole fediverse; not shown on search engines"
     },
     "unlisted": {
       "label": "Unlisted",

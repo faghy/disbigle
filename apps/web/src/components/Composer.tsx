@@ -217,6 +217,9 @@ export function Composer({
       content,
       visibility: lockedAudience && replyTo ? replyTo.visibility : audience.visibility,
       aspectIds: !lockedAudience && audience.visibility === 'limited' ? audience.aspectIds : [],
+      ...(!lockedAudience && !group && audience.visibility === 'public' && audience.indexable
+        ? { indexable: true }
+        : {}),
       summary: warningOpen ? summary.trim() : '',
       sensitive: ready.length > 0 && sensitive,
       mediaIds: ready.map((item) => item.attachment.id),

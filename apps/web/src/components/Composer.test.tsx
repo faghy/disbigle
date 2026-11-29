@@ -142,6 +142,34 @@ describe('composer', () => {
     expect(screen.queryByText('Choose at least one aspect.')).not.toBeInTheDocument();
   });
 
+  it('publishes for the fediverse by default, and for the whole web when asked', async () => {
+    const fetchMock = signedInApi({
+      'POST /statuses': (body) => ({ status: 201, body: makeStatus(body as object) }),
+    });
+    renderApp('/');
+    const user = userEvent.setup();
+    const box = await screen.findByRole('textbox', { name: 'New post' });
+    expect(screen.getByRole('button', { name: /Share with/ })).toHaveTextContent('Fediverse');
+    await user.type(box, 'Fediverse only');
+    await user.click(screen.getByRole('button', { name: 'Post' }));
+    await waitFor(() => expect(postCalls(fetchMock)).toHaveLength(1));
+    const first = JSON.parse(String(postCalls(fetchMock)[0]?.[1]?.body));
+    expect(first).toMatchObject({ visibility: 'public' });
+    expect(first.indexable).toBeUndefined();
+
+    await user.type(await screen.findByRole('textbox', { name: 'New post' }), 'For everyone');
+    await user.click(screen.getByRole('button', { name: /Share with/ }));
+    await user.click(screen.getByRole('radio', { name: /^Internet/ }));
+    expect(screen.getByRole('button', { name: /Share with/ })).toHaveTextContent('Internet');
+    await user.click(screen.getByRole('button', { name: 'Post' }));
+    await waitFor(() => expect(postCalls(fetchMock)).toHaveLength(2));
+    expect(JSON.parse(String(postCalls(fetchMock)[1]?.[1]?.body))).toMatchObject({
+      content: 'For everyone',
+      visibility: 'public',
+      indexable: true,
+    });
+  });
+
   it('uploads media and saves its description before posting', async () => {
     const mediaId = nextId();
     const uploads: FormData[] = [];

@@ -15,7 +15,7 @@ import { FeedHeader } from '../components/FeedSection.tsx';
 import { ClockIcon, PollIcon, WarningIcon } from '../components/icons.tsx';
 import { Alert, Button, Card, LoadingState } from '../components/ui.tsx';
 import { fullDateTime, relativeTime } from '../lib/time.ts';
-import { visibilityIcons } from '../lib/visibility.tsx';
+import { audienceIcons, audienceOf } from '../lib/visibility.tsx';
 
 /**
  * Your scheduled posts (issue #28): the next first, each with its time, which can be changed,
@@ -63,7 +63,8 @@ function ScheduledItem({ post }: { post: ScheduledPost }) {
   const [confirming, setConfirming] = useState(false);
   const whenId = useId();
   const { params } = post;
-  const Visibility = visibilityIcons[params.visibility];
+  const audience = audienceOf(params);
+  const Visibility = audienceIcons[audience];
   const bounds = scheduleBounds();
 
   const failure =
@@ -81,7 +82,7 @@ function ScheduledItem({ post }: { post: ScheduledPost }) {
         )}
         <span className="inline-flex items-center gap-1 text-fg-muted">
           <Visibility size={14} />
-          {t(`visibility.${params.visibility}.label`)}
+          {t(`visibility.${audience}.label`)}
         </span>
         {params.inReplyToId && <span className="text-fg-muted">{t('scheduled.reply')}</span>}
       </div>

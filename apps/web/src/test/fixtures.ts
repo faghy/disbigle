@@ -50,6 +50,7 @@ export function makeStatus(overrides: Partial<Status> = {}): Status {
     id,
     uri: null,
     url: null,
+    indexable: false,
     createdAt: new Date().toISOString(),
     editedAt: null,
     poll: null,

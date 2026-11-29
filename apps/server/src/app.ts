@@ -52,6 +52,7 @@ import { statusRoutes } from './routes/statuses.ts';
 import { streamingRoutes } from './routes/streaming.ts';
 import { tagRoutes } from './routes/tags.ts';
 import { timelineRoutes } from './routes/timelines.ts';
+import { webPageRoutes } from './routes/webpages.ts';
 import { youtubeRoutes } from './routes/youtube.ts';
 import type { StreamingHub } from './streaming.ts';
 
@@ -250,6 +251,7 @@ export async function buildApp(options: AppOptions) {
 
   app.get('/health', async () => ({ status: 'ok' }));
   await app.register(legacyDiasporaRoutes, { ctx });
+  await app.register(webPageRoutes, { ctx });
 
   await app.register(
     async (api) => {

@@ -18,6 +18,7 @@ const scheduled = (over: Partial<ScheduledPost> = {}): ScheduledPost => ({
   params: {
     content: 'Più tardi',
     visibility: 'public',
+    indexable: false,
     aspectIds: [],
     summary: '',
     sensitive: false,

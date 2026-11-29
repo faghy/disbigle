@@ -390,9 +390,13 @@
     "retry": "Reintentar"
   },
   "visibility": {
+    "internet": {
+      "label": "Internet",
+      "description": "Cualquiera en la web, también Google y otros buscadores"
+    },
     "public": {
-      "label": "Pública",
-      "description": "Cualquiera, en cualquier servidor"
+      "label": "Fediverso",
+      "description": "Todo el fediverso; no aparece en los buscadores"
     },
     "unlisted": {
       "label": "No listada",

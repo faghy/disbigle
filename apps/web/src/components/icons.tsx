@@ -29,6 +29,20 @@ export const GlobeIcon = (p: IconProps) => (
     <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
   </Icon>
 );
+/** Five servers linked to each other: the fediverse. */
+export const FediverseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path
+      d="M12 4.5 19.1 9.7 16.4 18H7.6L4.9 9.7Z M12 4.5 16.4 18 4.9 9.7H19.1L7.6 18Z"
+      strokeWidth={1.2}
+    />
+    <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+    <circle cx="19.1" cy="9.7" r="2" fill="currentColor" />
+    <circle cx="16.4" cy="18" r="2" fill="currentColor" />
+    <circle cx="7.6" cy="18" r="2" fill="currentColor" />
+    <circle cx="4.9" cy="9.7" r="2" fill="currentColor" />
+  </Icon>
+);
 export const UnlistedIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="4" y="11" width="16" height="10" rx="2" />

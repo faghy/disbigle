@@ -166,6 +166,7 @@ export async function hydrateStatuses(
       summary: post.summary,
       sensitive: post.sensitive,
       visibility: post.visibility,
+      indexable: post.indexable,
       // Few servers say which language a post is in: guessed from the text when missing.
       language: postLanguage(post, locales.get(post.actorId)),
       inReplyToId: post.inReplyToId,

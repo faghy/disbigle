@@ -376,9 +376,13 @@
     "retry": "重试"
   },
   "visibility": {
+    "internet": {
+      "label": "互联网",
+      "description": "网上所有人可见，包括 Google 等搜索引擎"
+    },
     "public": {
-      "label": "公开",
-      "description": "任何服务器上的任何人"
+      "label": "联邦宇宙",
+      "description": "整个联邦宇宙可见；不会出现在搜索引擎中"
     },
     "unlisted": {
       "label": "不公开列出",

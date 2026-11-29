@@ -391,9 +391,13 @@
     "retry": "Réessayer"
   },
   "visibility": {
+    "internet": {
+      "label": "Internet",
+      "description": "Tout le monde sur le web, y compris Google et les autres moteurs de recherche"
+    },
     "public": {
-      "label": "Public",
-      "description": "Tout le monde, sur n'importe quel serveur"
+      "label": "Fédivers",
+      "description": "Tout le fédivers ; n'apparaît pas dans les moteurs de recherche"
     },
     "unlisted": {
       "label": "Non répertorié",
