@@ -1,2 +1,3 @@
+• New “Internet” audience: the post shows on Google too; “Fediverse” stays in the fediverse
 • “Message” button on people's profiles, as on the web
 • “Translate” shows on every post and message in another language, short ones too

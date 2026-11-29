@@ -1,2 +1,3 @@
+• Neue Auswahl „Internet“: Der Beitrag erscheint auch bei Google; „Fediverse“ bleibt im Fediverse
 • Schaltfläche „Nachricht“ im Profil, wie im Web
 • „Übersetzen“ erscheint bei allen Beiträgen und Nachrichten in einer anderen Sprache, auch bei kurzen

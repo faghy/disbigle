@@ -1,3 +1,4 @@
+• Nuova scelta “Internet”: il post compare anche su Google; “Fediverso” resta solo nel fediverso
 • Pulsante “Messaggio” sul profilo delle persone, come sul web
 • “Traduci” compare su tutti i post e i messaggi in un'altra lingua, anche quelli brevi
 • Anteprime dei link più compatte, con l'immagine piccola accanto al titolo

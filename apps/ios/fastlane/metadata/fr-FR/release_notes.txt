@@ -1,3 +1,4 @@
+• Nouveau choix « Internet » : la publication apparaît aussi sur Google ; « Fédivers » reste dans le fédivers
 • Bouton « Message » sur le profil des personnes, comme sur le web
 • « Traduire » apparaît sur toutes les publications et tous les messages dans une autre langue, même les courts
 • Aperçus de liens plus compacts, avec une petite image à côté du titre

@@ -1,3 +1,4 @@
+• Nueva opción “Internet”: la publicación aparece también en Google; “Fediverso” se queda en el fediverso
 • Botón “Mensaje” en el perfil de las personas, como en la web
 • “Traducir” aparece en todas las publicaciones y mensajes en otro idioma, también en los cortos
 • Vistas previas de enlaces más compactas, con la imagen pequeña junto al título
