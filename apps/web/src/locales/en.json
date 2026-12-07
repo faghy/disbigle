@@ -910,6 +910,10 @@
       "descriptionHint": "Shown on the landing and about pages.",
       "contactEmail": "Contact email",
       "contactHint": "Shown on the about page. Leave empty to hide it.",
+      "donationLinks": "Donation links",
+      "donationLinksHint": "One page per line (https), up to {{max}}: for example Liberapay and PayPal. They show as “Donate” buttons on the about page and in the side panel.",
+      "donationLinksTooMany": "At most {{max}} links.",
+      "donationLinksInvalid": "Each line must be an https address.",
       "registration": "Registrations",
       "modes": {
         "open": {
@@ -1803,5 +1807,11 @@
       "tooSoon": "Choose a time at least 5 minutes from now.",
       "tooLate": "Choose a time within 90 days."
     }
+  },
+  "donate": {
+    "button": "Donate",
+    "with": "Donate with {{service}}",
+    "title": "Support this server",
+    "text": "Disbigle is free and has no ads: it runs on donations from the people who use it. Thank you if you'd like to help."
   }
 }

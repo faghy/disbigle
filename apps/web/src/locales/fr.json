@@ -930,6 +930,10 @@
       "descriptionHint": "Affichée sur la page d'accueil et la page « À propos ».",
       "contactEmail": "E-mail de contact",
       "contactHint": "Affiché sur la page « À propos ». Laisse vide pour le masquer.",
+      "donationLinks": "Liens pour les dons",
+      "donationLinksHint": "Une page par ligne (https), jusqu'à {{max}} : par exemple Liberapay et PayPal. Ils apparaissent comme boutons « Faire un don » sur la page d'informations et dans le panneau latéral.",
+      "donationLinksTooMany": "{{max}} liens au maximum.",
+      "donationLinksInvalid": "Chaque ligne doit être une adresse https.",
       "registration": "Inscriptions",
       "modes": {
         "open": {
@@ -1840,5 +1844,11 @@
       "tooSoon": "Choisissez une heure dans au moins 5 minutes.",
       "tooLate": "Choisissez une heure dans les 90 jours."
     }
+  },
+  "donate": {
+    "button": "Faire un don",
+    "with": "Faire un don avec {{service}}",
+    "title": "Soutenir ce serveur",
+    "text": "Disbigle est gratuit et sans publicité : il vit des dons de celles et ceux qui l'utilisent. Merci si vous souhaitez aider."
   }
 }

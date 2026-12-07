@@ -26,6 +26,7 @@ import { Avatar } from './Avatar.tsx';
 import { BackToTop } from './BackToTop.tsx';
 import { ComposeButton } from './ComposeSheet.tsx';
 import { useFocusTrap } from './Dialog.tsx';
+import { DonateButtons } from './Donate.tsx';
 import {
   ActivityIcon,
   AspectsIcon,
@@ -434,6 +435,7 @@ function SidePanel({ user }: { user: CurrentUser | null }) {
                 </Link>
               )}
             </div>
+            <DonateButtons links={instance.donationLinks} small className="mt-2" />
           </section>
         )}
         {user && <FollowedTagsCard />}

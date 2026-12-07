@@ -996,6 +996,8 @@ export type InstanceSettingsData = {
   registrationMode?: 'open' | 'approval' | 'invite' | 'closed';
   rules?: string[];
   contactEmail?: string;
+  /** Donation pages (https), shown as buttons. */
+  donationLinks?: string[];
   welcomeAccount?: string;
   welcomeAspect?: string;
   welcomeMessage?: string;

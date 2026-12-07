@@ -81,6 +81,15 @@ const withKey = (text: string) => {
   return { key: ruleKey, text };
 };
 
+/** Donation pages the instance can list; the server checks the same. */
+const MAX_DONATION_LINKS = 4;
+const HTTPS_URL = /^https:\/\/[^\s/]+\.[^\s]+$/i;
+const linesOf = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
 function SettingsForm({ initial }: { initial: InstanceSettings }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -91,6 +100,7 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
   const [registrationMode, setMode] = useState<RegistrationMode>(initial.registrationMode);
   const [rules, setRules] = useState(() => initial.rules.map(withKey));
   const [contactEmail, setContactEmail] = useState(initial.contactEmail);
+  const [donationLinks, setDonationLinks] = useState((initial.donationLinks ?? []).join('\n'));
   const [welcomeAccount, setWelcomeAccount] = useState(initial.welcomeAccount ?? '');
   const [welcomeAspect, setWelcomeAspect] = useState(initial.welcomeAspect ?? '');
   const [welcomeMessage, setWelcomeMessage] = useState(initial.welcomeMessage ?? '');
@@ -120,6 +130,11 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
     if (!title.trim()) found.title = t('validation.required');
     if (contactEmail.trim() && !EMAIL.test(contactEmail.trim()))
       found.contactEmail = t('validation.fields.email');
+    const links = linesOf(donationLinks);
+    if (links.length > MAX_DONATION_LINKS)
+      found.donationLinks = t('admin.instance.donationLinksTooMany', { max: MAX_DONATION_LINKS });
+    else if (links.some((link) => !HTTPS_URL.test(link)))
+      found.donationLinks = t('admin.instance.donationLinksInvalid');
     setClientErrors(found);
     if (Object.keys(found).length > 0) {
       save.reset();
@@ -132,6 +147,7 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
       // Empty rules are dropped rather than rejected.
       rules: rules.map((rule) => rule.text.trim()).filter(Boolean),
       contactEmail: contactEmail.trim(),
+      donationLinks: linesOf(donationLinks),
       welcomeAccount: welcomeAccount.trim().replace(/^@/, ''),
       welcomeAspect: welcomeAspect.trim(),
       welcomeMessage: welcomeMessage.trim(),
@@ -183,6 +199,17 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
           value={contactEmail}
           onChange={(event) => setContactEmail(event.target.value)}
           error={errors.contactEmail}
+        />
+        <TextAreaField
+          label={t('admin.instance.donationLinks')}
+          hint={t('admin.instance.donationLinksHint', { max: MAX_DONATION_LINKS })}
+          rows={2}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="https://liberapay.com/…"
+          value={donationLinks}
+          onChange={(event) => setDonationLinks(event.target.value)}
+          error={errors.donationLinks}
         />
       </Card>
 

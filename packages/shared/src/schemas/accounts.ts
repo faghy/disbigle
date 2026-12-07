@@ -84,6 +84,8 @@ export interface InstanceInfo {
   /** Instance rules shown at registration. */
   rules: string[];
   contactEmail: string;
+  /** Pages where people can donate to the server: a "Donate" button for each. */
+  donationLinks: string[];
   /** Effective mode: a brand-new instance reports `open` so its first user can sign up as admin. */
   registrationMode: 'open' | 'approval' | 'invite' | 'closed';
   version: string;

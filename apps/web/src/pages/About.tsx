@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api/client.ts';
 import { errorMessage } from '../api/errors.ts';
 import { useCurrentUser, useInstance } from '../api/queries.ts';
+import { DonateButtons } from '../components/Donate.tsx';
 import { InstanceRules } from '../components/InstanceRules.tsx';
 import { Alert, buttonClass, Card, LoadingState } from '../components/ui.tsx';
 
@@ -48,6 +49,16 @@ export function AboutPage() {
           <p className="mt-2 text-sm text-fg-muted">{t('about.noRules')}</p>
         )}
       </Card>
+
+      {info.donationLinks && info.donationLinks.length > 0 && (
+        <Card aria-labelledby="about-support">
+          <h2 id="about-support" className="font-semibold">
+            {t('donate.title')}
+          </h2>
+          <p className="mt-1 text-sm text-fg-muted">{t('donate.text')}</p>
+          <DonateButtons links={info.donationLinks} className="mt-3" />
+        </Card>
+      )}
 
       <BlockedServers />
 

@@ -31,6 +31,7 @@ export async function publicRoutes(app: FastifyInstance, { ctx }: { ctx: CoreCon
       description: settings.description,
       rules: settings.rules,
       contactEmail: settings.contactEmail,
+      donationLinks: settings.donationLinks,
       registrationMode: anyUser ? settings.registrationMode : 'open',
       version: VERSION,
       ...(ctx.config.MATOMO_URL && ctx.config.MATOMO_SITE_ID

@@ -35,6 +35,33 @@ describe('about and rules', () => {
       within(screen.getByRole('main')).getByRole('link', { name: 'Disbigle' }),
     ).toHaveAttribute('href', 'https://github.com/faghy/disbigle');
     expect(screen.getByText(/ActivityPub and diaspora\*/)).toBeInTheDocument();
+    // No donation links: no "Support this server".
+    expect(screen.queryByRole('heading', { name: 'Support this server' })).not.toBeInTheDocument();
+  });
+
+  it('shows a donate button for each donation page', async () => {
+    const info = withRules();
+    mockApi({
+      'GET /me': signedOut,
+      'GET /instance': {
+        body: {
+          ...info.body,
+          donationLinks: ['https://liberapay.com/disbigle', 'https://www.paypal.me/disbigle'],
+        },
+      },
+    });
+    renderApp('/about');
+    const support = (await screen.findByRole('heading', { name: 'Support this server' })).closest(
+      'section',
+    ) as HTMLElement;
+    expect(within(support).getByRole('link', { name: 'Donate with Liberapay' })).toHaveAttribute(
+      'href',
+      'https://liberapay.com/disbigle',
+    );
+    expect(within(support).getByRole('link', { name: 'Donate with PayPal' })).toHaveAttribute(
+      'href',
+      'https://www.paypal.me/disbigle',
+    );
   });
 
   it('shows the rules above the agreement at registration', async () => {

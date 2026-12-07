@@ -889,6 +889,10 @@
       "descriptionHint": "显示在首页和关于页面上。",
       "contactEmail": "联系邮箱",
       "contactHint": "显示在关于页面上。留空则隐藏。",
+      "donationLinks": "捐赠链接",
+      "donationLinksHint": "每行一个页面（https），最多 {{max}} 个，例如 Liberapay 和 PayPal。它们会以“捐赠”按钮显示在关于页面和侧边栏中。",
+      "donationLinksTooMany": "最多 {{max}} 个链接。",
+      "donationLinksInvalid": "每行必须是 https 地址。",
       "registration": "注册",
       "modes": {
         "open": {
@@ -1762,5 +1766,11 @@
       "tooSoon": "请选择至少 5 分钟之后的时间。",
       "tooLate": "请选择 90 天之内的时间。"
     }
+  },
+  "donate": {
+    "button": "捐赠",
+    "with": "通过 {{service}} 捐赠",
+    "title": "支持本服务器",
+    "text": "Disbigle 免费且没有广告，靠用户的捐赠运行。感谢你的帮助。"
   }
 }

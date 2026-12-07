@@ -10,6 +10,7 @@ const settings = {
   registrationMode: 'open',
   rules: ['Be kind', 'No spam'],
   contactEmail: 'admin@example.com',
+  donationLinks: [],
   welcomeAccount: '',
   welcomeAspect: '',
   welcomeMessage: '',
@@ -41,6 +42,15 @@ describe('instance settings', () => {
     await user.click(screen.getByRole('button', { name: 'Add rule' }));
     await user.type(screen.getByRole('textbox', { name: 'Rule 3' }), 'Use content warnings');
     await user.click(screen.getByRole('button', { name: 'Add rule' }));
+    const donations = screen.getByRole('textbox', { name: 'Donation links' });
+    await user.type(donations, 'liberapay.com/disbigle');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Each line must be an https address.')).toBeInTheDocument();
+    await user.clear(donations);
+    await user.type(
+      donations,
+      ' https://liberapay.com/disbigle {enter}{enter}https://www.paypal.me/disbigle',
+    );
     await user.type(screen.getByRole('textbox', { name: 'Welcome account' }), '@faghy');
     await user.type(screen.getByRole('textbox', { name: 'Aspect' }), 'Fediverso');
     await user.type(screen.getByRole('textbox', { name: 'Welcome message' }), 'Benvenuto!');
@@ -60,6 +70,7 @@ describe('instance settings', () => {
       registrationMode: 'invite',
       rules: ['No spam', 'Be kind', 'Use content warnings'],
       contactEmail: 'admin@example.com',
+      donationLinks: ['https://liberapay.com/disbigle', 'https://www.paypal.me/disbigle'],
       welcomeAccount: 'faghy',
       welcomeAspect: 'Fediverso',
       welcomeMessage: 'Benvenuto!',

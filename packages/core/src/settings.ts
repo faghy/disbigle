@@ -7,12 +7,19 @@ import { logAdminAction } from './moderation.ts';
 
 export type { InstanceSettings };
 
+/** Donation pages an instance can list (e.g. Liberapay and PayPal). */
+export const MAX_DONATION_LINKS = 4;
+
 export const instanceSettingsPatchSchema = z.object({
   title: z.string().trim().min(1).max(100).optional(),
   description: z.string().trim().max(2000).optional(),
   registrationMode: z.enum(['open', 'approval', 'invite', 'closed']).optional(),
   rules: z.array(z.string().trim().min(1).max(500)).max(30).optional(),
   contactEmail: z.union([z.email().max(320), z.literal('')]).optional(),
+  donationLinks: z
+    .array(z.url({ protocol: /^https$/ }).max(500))
+    .max(MAX_DONATION_LINKS)
+    .optional(),
   welcomeAccount: z
     .string()
     .trim()
@@ -41,6 +48,7 @@ export async function getInstanceSettings(ctx: CoreContext): Promise<InstanceSet
     registrationMode: data.registrationMode ?? ctx.config.REGISTRATION_MODE,
     rules: data.rules ?? [],
     contactEmail: data.contactEmail ?? '',
+    donationLinks: data.donationLinks ?? [],
     welcomeAccount: data.welcomeAccount ?? '',
     welcomeAspect: data.welcomeAspect ?? '',
     welcomeMessage: data.welcomeMessage ?? '',

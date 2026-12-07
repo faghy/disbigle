@@ -9,6 +9,8 @@ export interface InstanceSettings {
   registrationMode: 'open' | 'approval' | 'invite' | 'closed';
   rules: string[];
   contactEmail: string;
+  /** Pages where people can donate to the server (Liberapay, PayPal…), shown as buttons. */
+  donationLinks: string[];
   /** Local username that welcomes new accounts ('' = nobody). */
   welcomeAccount: string;
   /** Aspect of the welcome account where newcomers are put ('' = none). */

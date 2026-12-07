@@ -106,7 +106,20 @@ describe('moderation', () => {
       title: 'Diaspoverso',
       rules: ['Sii gentile', 'Niente spam'],
       registrationMode: 'closed',
+      donationLinks: [],
     });
+    // Donation pages: https only, listed on the public instance info.
+    const notHttps = await admin.request('PUT', '/api/v1/admin/settings', {
+      donationLinks: ['http://liberapay.com/disbigle'],
+    });
+    expect(notHttps.statusCode).toBe(422);
+    await admin.request('PUT', '/api/v1/admin/settings', {
+      donationLinks: ['https://liberapay.com/disbigle', 'https://www.paypal.me/disbigle'],
+    });
+    expect((await new Client(app).get('/api/v1/instance')).json().donationLinks).toEqual([
+      'https://liberapay.com/disbigle',
+      'https://www.paypal.me/disbigle',
+    ]);
     const refused = await new Client(app).post('/api/v1/auth/register', {
       ...newUser(),
       reason: 'x',
