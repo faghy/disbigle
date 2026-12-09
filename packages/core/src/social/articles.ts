@@ -1,6 +1,6 @@
 import { isLocalDomain } from '@disbigle/config';
 import { schema } from '@disbigle/db';
-import { type Locale, type Status, supportedLocales } from '@disbigle/shared';
+import { isHashtagName, type Locale, type Status, supportedLocales } from '@disbigle/shared';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { CoreContext } from '../context.ts';
@@ -38,15 +38,7 @@ export const publishArticleSchema = z.object({
     .max(20)
     .default([]),
   /** Hashtags, without #. */
-  tags: z
-    .array(
-      z
-        .string()
-        .trim()
-        .regex(/^[\p{L}\p{N}_]{1,100}$/u),
-    )
-    .max(10)
-    .default([]),
+  tags: z.array(z.string().trim().refine(isHashtagName, 'Invalid hashtag')).max(10).default([]),
 });
 export type PublishArticleRequest = z.input<typeof publishArticleSchema>;
 

@@ -333,6 +333,17 @@ describe('accounts and notifications', () => {
     expect((await client.get(`/api/v1/tags/${stem}segreta`)).json().postsCount).toBe(0);
   });
 
+  it('keeps hyphenated hashtags whole, like #k-pop on diaspora* (#35)', async () => {
+    const { client } = await signedIn();
+    const stem = `k${Date.now().toString(36)}`;
+    await client.post('/api/v1/statuses', { content: `Ascolto #${stem}-pop` });
+    const tag = (await client.get(`/api/v1/tags/${stem}-pop`)).json();
+    expect(tag).toMatchObject({ name: `${stem}-pop`, postsCount: 1 });
+    expect((await client.get(`/api/v1/tags/${stem}`)).json().postsCount).toBe(0);
+    const found = (await new Client(app).get(`/api/v1/search/tags?q=%23${stem}-`)).json();
+    expect(found.map((t: { name: string }) => t.name)).toEqual([`${stem}-pop`]);
+  });
+
   it('finds diaspora*-only people when ActivityPub has no answer', async () => {
     const { upsertRemoteActor } = await import('@disbigle/core');
     const { client } = await signedIn();

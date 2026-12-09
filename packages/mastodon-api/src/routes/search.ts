@@ -6,7 +6,7 @@ import {
   visibleTo,
 } from '@disbigle/core';
 import { schema } from '@disbigle/db';
-import type { Status } from '@disbigle/shared';
+import { isHashtagPrefix, type Status } from '@disbigle/shared';
 import { and, eq, gt, ilike, inArray, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { optionalUser } from '../auth.ts';
@@ -60,7 +60,7 @@ export async function searchRoutes(app: FastifyInstance, deps: Deps) {
       let hashtags: MTag[] = [];
       if (wants('hashtags')) {
         const term = q.replace(/^#/, '').toLowerCase();
-        if (/^[\p{L}\p{N}_]+$/u.test(term)) {
+        if (isHashtagPrefix(term)) {
           const rows = await ctx.db
             .select({ name: tags.name, id: tags.id })
             .from(tags)

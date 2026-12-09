@@ -16,7 +16,7 @@ const REQUEST_TIMEOUT_MS = 30_000;
 
 /** Links, mentions and hashtags: kept as they are, not given to the translator. */
 const UNTRANSLATED =
-  /<a\b[^>]*>[\s\S]*?<\/a>|(?<![\w/@])@[\w.-]+(?:@[\w.-]+)?|(?<![\w/&#])#[\p{L}\p{N}_]+/giu;
+  /<a\b[^>]*>[\s\S]*?<\/a>|(?<![\w/@])@[\w.-]+(?:@[\w.-]+)?|(?<![\w/&#])#[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/giu;
 const PLACEHOLDER = /<span data-k="(\d+)">[^<]*<\/span>/g;
 
 let languagesCache: { url: string; at: number; targets: Map<string, Set<string>> } | null = null;

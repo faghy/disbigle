@@ -8,7 +8,7 @@ import {
   streamableTo,
 } from '@disbigle/core';
 import { schema } from '@disbigle/db';
-import type { StreamEvent } from '@disbigle/shared';
+import { isHashtagName, type StreamEvent } from '@disbigle/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
 
@@ -31,7 +31,7 @@ export function isValidStream(stream: string, signedIn: boolean): boolean {
   return (
     stream === 'public' ||
     stream === 'public:local' ||
-    /^hashtag:[\p{L}\p{N}_]{1,100}$/u.test(stream)
+    (stream.startsWith('hashtag:') && isHashtagName(stream.slice('hashtag:'.length)))
   );
 }
 

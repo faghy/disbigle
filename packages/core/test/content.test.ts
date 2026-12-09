@@ -21,6 +21,17 @@ describe('content', () => {
     expect(extractTags(source)).toEqual(['disbigle', 'ok_1']);
   });
 
+  it('keeps hyphens inside hashtags, as diaspora* does (#35)', () => {
+    const source =
+      'Amo il #K-pop e il #lo-fi-hip-hop. #tag- #-no #2026-12 #a--b https://x.org/p#sec-2';
+    expect(extractTags(source)).toEqual(['k-pop', 'lo-fi-hip-hop', 'tag', 'a']);
+    const html = renderMarkdown('Amo il #K-pop e #tag-.', options);
+    expect(html).toContain('href="https://d.test/tags/k-pop"');
+    expect(html).toContain('#<span>K-pop</span></a>');
+    expect(html).toContain('href="https://d.test/tags/tag"');
+    expect(html).toContain('</a>-.');
+  });
+
   it('renders markdown with links for known mentions and hashtags', () => {
     const html = renderMarkdown('**Ciao** @alice e @carol #Fediverso', options);
     expect(html).toContain('<strong>Ciao</strong>');

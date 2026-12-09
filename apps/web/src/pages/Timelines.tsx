@@ -1,3 +1,4 @@
+import { isHashtagName } from '@disbigle/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -71,7 +72,7 @@ export function TagTimelinePage() {
   const { t } = useTranslation();
   const { tag } = useParams({ from: '/tags/$tag' });
   const name = tag.replace(/^#/, '').toLowerCase();
-  const valid = /^[\p{L}\p{N}_]{1,100}$/u.test(name);
+  const valid = isHashtagName(name);
   if (!valid) return <NotFoundPage />;
   return (
     <>

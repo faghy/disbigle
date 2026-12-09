@@ -1,11 +1,13 @@
+import { HASHTAG_NAME, isHashtagName } from '@disbigle/shared';
 import { Marked, type TokenizerAndRendererExtension } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 
 /** `@user` or `@user@domain`, not preceded by a word character (so emails don't match). */
 const MENTION_RE =
   /(?<![\w/@])@([a-zA-Z0-9_]{1,30})(?:@([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?::\d{1,5})?|localhost(?::\d{1,5})?))?/g;
-/** `#tag`: letters, digits and underscores, at least one non-digit. */
-const TAG_RE = /(?<![\w/&#])#([\p{L}\p{N}_]*[\p{L}_][\p{L}\p{N}_]*)/gu;
+/** `#tag` or `#k-pop` (see HASHTAG_NAME); names made only of digits are not tags. */
+const TAG_RE = new RegExp(String.raw`(?<![\w/&#])#(${HASHTAG_NAME})`, 'gu');
+const TAG_AT_START_RE = new RegExp(`^#(${HASHTAG_NAME})`, 'u');
 
 export interface ParsedMention {
   username: string;
@@ -29,7 +31,7 @@ export function extractTags(source: string): string[] {
   const tags = new Set<string>();
   for (const match of stripCode(source).matchAll(TAG_RE)) {
     const name = (match[1] ?? '').toLowerCase();
-    if (name.length <= 100) tags.add(name);
+    if (isHashtagName(name)) tags.add(name);
   }
   return [...tags];
 }
@@ -106,8 +108,8 @@ export function renderMarkdown(source: string, options: RenderOptions): string {
     level: 'inline',
     start: (src) => src.match(/(?<![\w/&#])#[\p{L}\p{N}_]/u)?.index,
     tokenizer(src) {
-      const match = /^#([\p{L}\p{N}_]*[\p{L}_][\p{L}\p{N}_]*)/u.exec(src);
-      if (!match) return undefined;
+      const match = TAG_AT_START_RE.exec(src);
+      if (!match || !isHashtagName(match[1] ?? '')) return undefined;
       return { type: 'hashtag', raw: match[0], tag: match[1] };
     },
     renderer(token) {

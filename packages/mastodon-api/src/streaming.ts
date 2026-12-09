@@ -1,4 +1,4 @@
-import type { StreamEvent } from '@disbigle/shared';
+import { isHashtagName, type StreamEvent } from '@disbigle/shared';
 import { type MapContext, mapNotification, mapStatus } from './entities/mappers.ts';
 
 /**
@@ -19,8 +19,6 @@ export interface Subscription {
 }
 
 export type SubscriptionRequest = { stream: string; tag?: string; list?: string };
-
-const TAG_RE = /^[\p{L}\p{N}_]{1,100}$/u;
 
 /**
  * Turns a Mastodon subscription request into a subscription, or an error message. `listMembers`
@@ -70,7 +68,7 @@ export async function toSubscription(
     case 'hashtag':
     case 'hashtag:local': {
       const tag = (input.tag ?? '').replace(/^#/, '').toLowerCase();
-      if (!TAG_RE.test(tag)) return { error: 'No such hashtag', status: 400 };
+      if (!isHashtagName(tag)) return { error: 'No such hashtag', status: 400 };
       return {
         name: stream,
         param: tag,

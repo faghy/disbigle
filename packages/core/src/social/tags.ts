@@ -1,4 +1,5 @@
 import { schema, uuidv7 } from '@disbigle/db';
+import { isHashtagName, isHashtagPrefix } from '@disbigle/shared';
 import { and, eq, isNull, type SQL, sql } from 'drizzle-orm';
 import type { CoreContext } from '../context.ts';
 import { DomainError } from '../errors.ts';
@@ -24,7 +25,7 @@ export interface TagInfo {
 
 export const normalizeTag = (name: string) => {
   const tag = name.replace(/^#/, '').toLowerCase();
-  if (!/^[\p{L}\p{N}_]{1,100}$/u.test(tag) || /^\d+$/.test(tag)) {
+  if (!isHashtagName(tag)) {
     throw new DomainError('validation_failed', 'Invalid hashtag', [
       { path: 'name', message: 'Invalid hashtag' },
     ]);
@@ -111,7 +112,7 @@ export async function searchTags(
   limit = 20,
 ): Promise<TagInfo[]> {
   const term = prefix.replace(/^#/, '').toLowerCase();
-  if (!/^[\p{L}\p{N}_]{1,100}$/u.test(term)) return [];
+  if (!isHashtagPrefix(term)) return [];
   const rows = await ctx.db
     .select({
       id: tags.id,
