@@ -50,6 +50,7 @@ import { scheduledRoutes } from './routes/scheduled.ts';
 import { searchRoutes } from './routes/search.ts';
 import { statusRoutes } from './routes/statuses.ts';
 import { streamingRoutes } from './routes/streaming.ts';
+import { suggestionRoutes } from './routes/suggestions.ts';
 import { tagRoutes } from './routes/tags.ts';
 import { timelineRoutes } from './routes/timelines.ts';
 import { webPageRoutes } from './routes/webpages.ts';
@@ -284,6 +285,7 @@ export async function buildApp(options: AppOptions) {
       await api.register(inviteRoutes, { ctx, prefix: '/invites' });
       await api.register(filterRoutes, { ctx, prefix: '/filters' });
       await api.register(hiddenTagRoutes, { ctx, prefix: '/hidden_tags' });
+      await api.register(suggestionRoutes, { ctx, prefix: '/suggestions' });
       await api.register(adminRoutes, {
         ctx,
         redis,

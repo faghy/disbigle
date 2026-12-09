@@ -55,6 +55,7 @@ export * from './social/presence.ts';
 export * from './social/relationships.ts';
 export * from './social/scheduled.ts';
 export * from './social/statuses.ts';
+export * from './social/suggestions.ts';
 export * from './social/tags.ts';
 export * from './social/timelines.ts';
 export * from './social/translations.ts';

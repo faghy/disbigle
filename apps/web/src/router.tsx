@@ -45,6 +45,7 @@ import { ScheduledPage } from './pages/Scheduled.tsx';
 import { isSearchType, SearchPage, type SearchType } from './pages/Search.tsx';
 import { SharePage } from './pages/Share.tsx';
 import { StatusPage } from './pages/StatusPage.tsx';
+import { SuggestionsPage } from './pages/Suggestions.tsx';
 import { AccountSettingsPage } from './pages/settings/AccountSettings.tsx';
 import { AppearanceSettingsPage } from './pages/settings/AppearanceSettings.tsx';
 import { AuthorizedAppsPage } from './pages/settings/AuthorizedApps.tsx';
@@ -274,6 +275,13 @@ const activityRoute = createRoute({
   path: '/activity',
   beforeLoad: signedInOnly,
   component: ActivityPage,
+});
+
+const suggestionsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/suggestions',
+  beforeLoad: signedInOnly,
+  component: SuggestionsPage,
 });
 
 const bookmarksRoute = createRoute({
@@ -574,6 +582,7 @@ export const routeTree = rootRoute.addChildren([
   activityRoute,
   shareRoute,
   bookmarksRoute,
+  suggestionsRoute,
   scheduledRoute,
   notificationsRoute,
   groupsRoute,

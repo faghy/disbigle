@@ -22,6 +22,7 @@ const defaultRoutes: Record<string, Handler | MockResponse> = {
   'GET /aspects': { body: [] },
   'GET /notifications/unread_count': { body: { count: 0 } },
   'GET /scheduled_statuses': { body: [] },
+  'GET /suggestions': { body: [] },
 };
 
 export function mockApi(routes: Record<string, Handler | MockResponse>) {

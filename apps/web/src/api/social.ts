@@ -10,6 +10,7 @@ import type {
   ConversationDetail,
   CreatePostRequest,
   EditPostRequest,
+  FollowSuggestion,
   HiddenTag,
   MediaAttachment,
   Notification,
@@ -144,6 +145,9 @@ export const social = {
       : api.delete<Ok>(`/albums/${id(albumId)}/media/${id(mediaId)}`),
 
   // Accounts
+  /** "Who to follow" for the signed-in user. */
+  followSuggestions: (limit = 20) =>
+    api.get<FollowSuggestion[]>(`/suggestions${queryString({ limit })}`),
   relationships: (ids: string[]) =>
     api.get<Relationship[]>(`/accounts/relationships${queryString({ 'id[]': ids })}`),
   accountAction: (accountId: string, action: AccountAction) =>

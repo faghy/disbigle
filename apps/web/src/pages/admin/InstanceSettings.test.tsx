@@ -11,6 +11,7 @@ const settings = {
   rules: ['Be kind', 'No spam'],
   contactEmail: 'admin@example.com',
   donationLinks: [],
+  suggestedAccounts: [],
   welcomeAccount: '',
   welcomeAspect: '',
   welcomeMessage: '',
@@ -51,6 +52,14 @@ describe('instance settings', () => {
       donations,
       ' https://liberapay.com/disbigle {enter}{enter}https://www.paypal.me/disbigle',
     );
+    const suggested = screen.getByRole('textbox', { name: 'Who to follow' });
+    await user.type(suggested, 'alice@mastodon.social klingon');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(
+      await screen.findByText(/Each line must be an address \(alice or alice@server.org\)/),
+    ).toBeInTheDocument();
+    await user.clear(suggested);
+    await user.type(suggested, '@alice@mastodon.social it en{enter}bruno');
     await user.type(screen.getByRole('textbox', { name: 'Welcome account' }), '@faghy');
     await user.type(screen.getByRole('textbox', { name: 'Aspect' }), 'Fediverso');
     await user.type(screen.getByRole('textbox', { name: 'Welcome message' }), 'Benvenuto!');
@@ -71,6 +80,10 @@ describe('instance settings', () => {
       rules: ['No spam', 'Be kind', 'Use content warnings'],
       contactEmail: 'admin@example.com',
       donationLinks: ['https://liberapay.com/disbigle', 'https://www.paypal.me/disbigle'],
+      suggestedAccounts: [
+        { acct: 'alice@mastodon.social', languages: ['it', 'en'] },
+        { acct: 'bruno', languages: [] },
+      ],
       welcomeAccount: 'faghy',
       welcomeAspect: 'Fediverso',
       welcomeMessage: 'Benvenuto!',

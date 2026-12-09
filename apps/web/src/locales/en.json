@@ -914,6 +914,10 @@
       "donationLinksHint": "One page per line (https), up to {{max}}: for example Liberapay and PayPal. They show as “Donate” buttons on the about page and in the side panel.",
       "donationLinksTooMany": "At most {{max}} links.",
       "donationLinksInvalid": "Each line must be an https address.",
+      "suggestedAccounts": "Who to follow",
+      "suggestedAccountsHint": "Accounts suggested to new people, one per line: the address, then the languages it is for (it en es fr de zh; none: everyone). For example: alice@mastodon.social it en. Active accounts of this server follow.",
+      "suggestedAccountsInvalid": "Each line must be an address (alice or alice@server.org), optionally followed by languages among it, en, es, fr, de, zh.",
+      "suggestedAccountsTooMany": "At most 50 accounts.",
       "registration": "Registrations",
       "modes": {
         "open": {
@@ -1813,5 +1817,12 @@
     "with": "Donate with {{service}}",
     "title": "Support this server",
     "text": "Disbigle is free and has no ads: it runs on donations from the people who use it. Thank you if you'd like to help."
+  },
+  "suggestions": {
+    "title": "Who to follow",
+    "intro": "People worth following to get started: from Disbigle and from other networks.",
+    "empty": "No suggestions right now. Try searching for people you know.",
+    "more": "Show more",
+    "dismiss": "Close suggestions"
   }
 }

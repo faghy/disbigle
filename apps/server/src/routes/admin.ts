@@ -27,6 +27,7 @@ import {
   resendConfirmationByAdmin,
   resetTwoFactorByAdmin,
   resolveReport,
+  resolveSuggestedAccounts,
   sendPasswordResetByAdmin,
   setUserRole,
   suspendAccountWithReasons,
@@ -254,13 +255,17 @@ export async function adminRoutes(
     requireAdmin(request);
     return getInstanceSettings(ctx);
   });
-  app.put('/settings', async (request) =>
-    updateInstanceSettings(
-      ctx,
-      requireAdmin(request).userId,
-      parse(instanceSettingsPatchSchema, request.body),
-    ),
-  );
+  app.put('/settings', async (request) => {
+    const patch = parse(instanceSettingsPatchSchema, request.body);
+    const saved = await updateInstanceSettings(ctx, requireAdmin(request).userId, patch);
+    // Suggested accounts from other servers are looked up in the background, so they can be shown.
+    if (patch.suggestedAccounts) {
+      resolveSuggestedAccounts(ctx).catch((error) =>
+        request.log.warn({ err: error }, 'resolving suggested accounts failed'),
+      );
+    }
+    return saved;
+  });
 
   app.get('/instances', async (request) => {
     requireModerator(request);

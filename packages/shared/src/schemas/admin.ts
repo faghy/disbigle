@@ -2,6 +2,14 @@ import type { Account, CurrentUser } from './accounts.ts';
 import type { Locale } from './auth.ts';
 import type { Status } from './social.ts';
 
+/** An account the admins suggest following to newcomers, from this server or any other. */
+export interface SuggestedAccountSetting {
+  /** `alice` (local) or `alice@mastodon.social`. */
+  acct: string;
+  /** Interface languages it is suggested to; empty: everyone. */
+  languages: Locale[];
+}
+
 /** Settings an administrator can change at run time. */
 export interface InstanceSettings {
   title: string;
@@ -11,6 +19,8 @@ export interface InstanceSettings {
   contactEmail: string;
   /** Pages where people can donate to the server (Liberapay, PayPal…), shown as buttons. */
   donationLinks: string[];
+  /** Accounts suggested in "Who to follow", before the active local ones. */
+  suggestedAccounts: SuggestedAccountSetting[];
   /** Local username that welcomes new accounts ('' = nobody). */
   welcomeAccount: string;
   /** Aspect of the welcome account where newcomers are put ('' = none). */

@@ -13,6 +13,7 @@ import { HomeIcon } from '../components/icons.tsx';
 import { LogoMark } from '../components/Logo.tsx';
 import { Timeline } from '../components/Timeline.tsx';
 import { buttonClass, LoadingState } from '../components/ui.tsx';
+import { WhoToFollowCard } from '../components/WhoToFollow.tsx';
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -60,6 +61,7 @@ function HomeTimeline() {
       <div className="hidden md:block">
         <Composer />
       </div>
+      <WhoToFollowCard />
       <FeedSection>
         <Timeline
           queryKey={socialKeys.timeline('home')}
@@ -81,7 +83,10 @@ function HomeTimeline() {
                 </Link>
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Link to="/search" className={buttonClass('primary')}>
+                <Link to="/suggestions" className={buttonClass('primary')}>
+                  {t('suggestions.title')}
+                </Link>
+                <Link to="/search" className={buttonClass('secondary')}>
                   {t('timeline.home.findButton')}
                 </Link>
                 <Link to="/public/local" className={buttonClass('secondary')}>

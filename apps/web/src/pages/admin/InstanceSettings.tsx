@@ -1,3 +1,4 @@
+import type { SuggestedAccountSetting } from '@disbigle/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -90,6 +91,21 @@ const linesOf = (text: string) =>
     .map((line) => line.trim())
     .filter(Boolean);
 
+/** "Who to follow" suggestions the admins can set; the server checks the same. */
+const MAX_SUGGESTED_ACCOUNTS = 50;
+const ACCT = /^@?[A-Za-z0-9_.-]+(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})?$/;
+
+/** `alice@mastodon.social it en` → the address and its languages; null when not valid. */
+function parseSuggestion(line: string): SuggestedAccountSetting | null {
+  const [acct = '', ...rest] = line.split(/[\s,]+/).filter(Boolean);
+  if (!ACCT.test(acct)) return null;
+  const wanted = rest.map((word) => word.toLowerCase());
+  if (wanted.some((word) => !(languages as readonly string[]).includes(word))) return null;
+  return { acct: acct.replace(/^@/, ''), languages: [...new Set(wanted)] as Language[] };
+}
+
+const suggestionLine = (s: SuggestedAccountSetting) => [s.acct, ...s.languages].join(' ');
+
 function SettingsForm({ initial }: { initial: InstanceSettings }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -101,6 +117,9 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
   const [rules, setRules] = useState(() => initial.rules.map(withKey));
   const [contactEmail, setContactEmail] = useState(initial.contactEmail);
   const [donationLinks, setDonationLinks] = useState((initial.donationLinks ?? []).join('\n'));
+  const [suggestedAccounts, setSuggestedAccounts] = useState(
+    (initial.suggestedAccounts ?? []).map(suggestionLine).join('\n'),
+  );
   const [welcomeAccount, setWelcomeAccount] = useState(initial.welcomeAccount ?? '');
   const [welcomeAspect, setWelcomeAspect] = useState(initial.welcomeAspect ?? '');
   const [welcomeMessage, setWelcomeMessage] = useState(initial.welcomeMessage ?? '');
@@ -135,6 +154,11 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
       found.donationLinks = t('admin.instance.donationLinksTooMany', { max: MAX_DONATION_LINKS });
     else if (links.some((link) => !HTTPS_URL.test(link)))
       found.donationLinks = t('admin.instance.donationLinksInvalid');
+    const suggestions = linesOf(suggestedAccounts).map(parseSuggestion);
+    if (suggestions.length > MAX_SUGGESTED_ACCOUNTS)
+      found.suggestedAccounts = t('admin.instance.suggestedAccountsTooMany');
+    else if (suggestions.some((s) => s === null))
+      found.suggestedAccounts = t('admin.instance.suggestedAccountsInvalid');
     setClientErrors(found);
     if (Object.keys(found).length > 0) {
       save.reset();
@@ -148,6 +172,7 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
       rules: rules.map((rule) => rule.text.trim()).filter(Boolean),
       contactEmail: contactEmail.trim(),
       donationLinks: linesOf(donationLinks),
+      suggestedAccounts: suggestions.filter((s) => s !== null),
       welcomeAccount: welcomeAccount.trim().replace(/^@/, ''),
       welcomeAspect: welcomeAspect.trim(),
       welcomeMessage: welcomeMessage.trim(),
@@ -324,6 +349,17 @@ function SettingsForm({ initial }: { initial: InstanceSettings }) {
             else setWelcomeMessage(text);
           }}
           error={errors.welcomeMessage}
+        />
+        <TextAreaField
+          label={t('admin.instance.suggestedAccounts')}
+          hint={t('admin.instance.suggestedAccountsHint')}
+          rows={4}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="alice@mastodon.social it en"
+          value={suggestedAccounts}
+          onChange={(event) => setSuggestedAccounts(event.target.value)}
+          error={errors.suggestedAccounts}
         />
       </Card>
 

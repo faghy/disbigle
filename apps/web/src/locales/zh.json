@@ -893,6 +893,10 @@
       "donationLinksHint": "每行一个页面（https），最多 {{max}} 个，例如 Liberapay 和 PayPal。它们会以“捐赠”按钮显示在关于页面和侧边栏中。",
       "donationLinksTooMany": "最多 {{max}} 个链接。",
       "donationLinksInvalid": "每行必须是 https 地址。",
+      "suggestedAccounts": "推荐关注",
+      "suggestedAccountsHint": "向新用户推荐的账号，每行一个：先写地址，再写适用的语言（it en es fr de zh；不写则推荐给所有人）。例如：alice@mastodon.social it en。之后是本服务器的活跃账号。",
+      "suggestedAccountsInvalid": "每行必须是一个地址（alice 或 alice@server.org），后面可以加上 it、en、es、fr、de、zh 中的语言。",
+      "suggestedAccountsTooMany": "最多 50 个账号。",
       "registration": "注册",
       "modes": {
         "open": {
@@ -1772,5 +1776,12 @@
     "with": "通过 {{service}} 捐赠",
     "title": "支持本服务器",
     "text": "Disbigle 免费且没有广告，靠用户的捐赠运行。感谢你的帮助。"
+  },
+  "suggestions": {
+    "title": "推荐关注",
+    "intro": "开始时值得关注的人：来自 Disbigle 和其他网络。",
+    "empty": "暂时没有推荐。试试搜索你认识的人。",
+    "more": "显示更多",
+    "dismiss": "关闭推荐"
   }
 }

@@ -5,6 +5,7 @@ import {
   findActorByHandle,
   findLocalActorByUsername,
   follow,
+  followSuggestions,
   followTag,
   getAccountWithCounts,
   getCurrentUser,
@@ -29,6 +30,7 @@ import {
 import { schema } from '@disbigle/db';
 import { and, eq, exists, ilike, inArray, isNull, or, type SQL, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { z } from 'zod';
 import { optionalUser, requireUser, viewerId } from '../auth.ts';
 import { mapList, mapTag, mapVisibility } from '../entities/mappers.ts';
 import { Presenter } from '../entities/presenter.ts';
@@ -423,20 +425,36 @@ export async function accountRoutes(app: FastifyInstance, deps: Deps) {
     return sendAccountPage(request, reply, deps, result, page);
   });
 
-  for (const path of [
-    '/api/v1/suggestions',
-    '/api/v1/endorsements',
-    '/api/v1/featured_tags',
-    '/api/v1/domain_blocks',
-  ]) {
+  for (const path of ['/api/v1/endorsements', '/api/v1/featured_tags', '/api/v1/domain_blocks']) {
     app.get(path, async (request) => {
       requireUser(request, 'read');
       return [];
     });
   }
-  app.get('/api/v2/suggestions', { config: { anyFlavour: true } }, async (request) => {
+  // Who to follow: the admins' choices for the user's language, then active local accounts.
+  const suggestions = async (request: FastifyRequest) => {
+    const user = requireUser(request, 'read');
+    const { limit } = z
+      .object({ limit: z.coerce.number().int().min(1).max(80).default(40) })
+      .parse(parseQuery(request));
+    const found = await followSuggestions(ctx, user.actorId, limit);
+    const accounts = await new Presenter(ctx, user.actorId).accounts(found.map((s) => s.account));
+    return found.map((s, i) => ({ suggestion: s, account: accounts[i] }));
+  };
+  app.get('/api/v1/suggestions', async (request) =>
+    (await suggestions(request)).map((s) => s.account),
+  );
+  app.get('/api/v2/suggestions', { config: { anyFlavour: true } }, async (request) =>
+    (await suggestions(request)).map(({ suggestion, account }) => ({
+      source: suggestion.source === 'staff' ? 'staff' : 'global',
+      sources: [suggestion.source === 'staff' ? 'featured' : 'most_interactions'],
+      account,
+    })),
+  );
+  // Dismissing a suggestion: accepted, nothing is stored.
+  app.delete('/api/v1/suggestions/:id', async (request) => {
     requireUser(request, 'read');
-    return [];
+    return {};
   });
 
   // --- Hashtags ---

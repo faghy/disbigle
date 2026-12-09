@@ -998,6 +998,7 @@ export type InstanceSettingsData = {
   contactEmail?: string;
   /** Donation pages (https), shown as buttons. */
   donationLinks?: string[];
+  suggestedAccounts?: { acct: string; languages: string[] }[];
   welcomeAccount?: string;
   welcomeAspect?: string;
   welcomeMessage?: string;

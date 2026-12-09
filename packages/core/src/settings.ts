@@ -1,5 +1,5 @@
 import { schema } from '@disbigle/db';
-import { type InstanceSettings, supportedLocales } from '@disbigle/shared';
+import { type InstanceSettings, type Locale, supportedLocales } from '@disbigle/shared';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { CoreContext } from './context.ts';
@@ -10,6 +10,9 @@ export type { InstanceSettings };
 /** Donation pages an instance can list (e.g. Liberapay and PayPal). */
 export const MAX_DONATION_LINKS = 4;
 
+/** Accounts the admins can suggest to newcomers. */
+export const MAX_SUGGESTED_ACCOUNTS = 50;
+
 export const instanceSettingsPatchSchema = z.object({
   title: z.string().trim().min(1).max(100).optional(),
   description: z.string().trim().max(2000).optional(),
@@ -19,6 +22,19 @@ export const instanceSettingsPatchSchema = z.object({
   donationLinks: z
     .array(z.url({ protocol: /^https$/ }).max(500))
     .max(MAX_DONATION_LINKS)
+    .optional(),
+  suggestedAccounts: z
+    .array(
+      z.object({
+        acct: z
+          .string()
+          .trim()
+          .max(200)
+          .regex(/^@?[A-Za-z0-9_.-]+(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})?$/),
+        languages: z.array(z.enum(supportedLocales)).max(supportedLocales.length),
+      }),
+    )
+    .max(MAX_SUGGESTED_ACCOUNTS)
     .optional(),
   welcomeAccount: z
     .string()
@@ -49,6 +65,12 @@ export async function getInstanceSettings(ctx: CoreContext): Promise<InstanceSet
     rules: data.rules ?? [],
     contactEmail: data.contactEmail ?? '',
     donationLinks: data.donationLinks ?? [],
+    suggestedAccounts: (data.suggestedAccounts ?? []).map((s) => ({
+      acct: s.acct,
+      languages: s.languages.filter((l): l is Locale =>
+        (supportedLocales as readonly string[]).includes(l),
+      ),
+    })),
     welcomeAccount: data.welcomeAccount ?? '',
     welcomeAspect: data.welcomeAspect ?? '',
     welcomeMessage: data.welcomeMessage ?? '',

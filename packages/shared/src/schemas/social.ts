@@ -433,3 +433,10 @@ export interface ActivityPage {
   /** Cursor of the next (older) page, null at the end. */
   next: string | null;
 }
+
+/** An account suggested in "Who to follow". */
+export interface FollowSuggestion {
+  account: Account;
+  /** `staff`: chosen by the admins; `active`: a local account that posts often. */
+  source: 'staff' | 'active';
+}
