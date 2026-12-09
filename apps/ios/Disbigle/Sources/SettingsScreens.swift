@@ -7,7 +7,7 @@ import UserNotifications
 /** The pages of the settings, as navigation routes. */
 enum SettingsPage: Hashable {
   case root, profile, notifications, posting, appearance, followRequests, blocks, mutes, bookmarks, favourites
-  case aspects, hiddenTags
+  case aspects, hiddenTags, mutedWords, scheduled
   case aspect(AspectList)
 }
 
@@ -26,6 +26,8 @@ extension SettingsPage {
     case .favourites: SavedPostsScreen(bookmarks: false)
     case .aspects: AspectsScreen()
     case .hiddenTags: HiddenTagsScreen()
+    case .mutedWords: MutedWordsScreen()
+    case .scheduled: ScheduledPostsScreen()
     case .aspect(let aspect): AspectMembersScreen(aspect: aspect)
     }
   }
@@ -79,11 +81,13 @@ struct SettingsScreen: View {
         link("Muted", systemImage: "speaker.slash", page: .mutes)
         link("Aspects", systemImage: "person.2", page: .aspects)
         link("Hidden hashtags", systemImage: "eye.slash", page: .hiddenTags)
+        link("Muted words", systemImage: "text.badge.xmark", page: .mutedWords)
       }
 
       Section("Saved") {
         link("Bookmarks", systemImage: "bookmark", page: .bookmarks)
         link("Liked posts", systemImage: "heart", page: .favourites)
+        link("Scheduled posts", systemImage: "clock", page: .scheduled)
       }
 
       Section {

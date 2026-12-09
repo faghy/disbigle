@@ -351,8 +351,22 @@ struct SearchScreen: View {
       } else if let error {
         Text(error).foregroundStyle(.secondary)
       } else {
-        Text("Search people (also on other servers: name@server), hashtags and posts.")
-          .foregroundStyle(.secondary)
+        Section {
+          Text("Search people (also on other servers: name@server), hashtags and posts.")
+            .foregroundStyle(.secondary)
+        }
+        Section("Explore") {
+          Button {
+            router.go(.suggestions)
+          } label: {
+            Label("Who to follow", systemImage: "person.badge.plus")
+          }
+          Button {
+            router.go(.groups)
+          } label: {
+            Label("Groups", systemImage: "person.3")
+          }
+        }
       }
     }
     .listStyle(.plain)

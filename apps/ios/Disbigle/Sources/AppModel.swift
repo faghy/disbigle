@@ -18,6 +18,8 @@ enum ComposeTarget: Identifiable {
   case message(Account?)
   case reply(Status)
   case edit(Status)
+  /** A post in a group. */
+  case group(SocialGroup)
 
   var id: String {
     switch self {
@@ -25,6 +27,7 @@ enum ComposeTarget: Identifiable {
     case .message(let account): "message-\(account?.id ?? "")"
     case .reply(let status): "reply-\(status.id)"
     case .edit(let status): "edit-\(status.id)"
+    case .group(let group): "group-\(group.id)"
     }
   }
 }
@@ -43,6 +46,8 @@ final class AppModel {
   var pendingRoute: Route?
   /** The last post published or edited from this app, for lists to show at once. */
   private(set) var lastSaved: Status?
+  /** The last post scheduled from this app, for the list of scheduled posts. */
+  private(set) var lastScheduled: ScheduledStatus?
   /** Source language → languages the server can translate it into (nil: no translation). */
   private(set) var translationLanguages: [String: [String]]?
   /** Translations already asked for, by post id (kept until the app closes). */
@@ -168,6 +173,10 @@ final class AppModel {
 
   func saved(_ status: Status) {
     lastSaved = status
+  }
+
+  func scheduled(_ post: ScheduledStatus) {
+    lastScheduled = post
   }
 
   enum SignInError: LocalizedError {

@@ -1,5 +1,6 @@
-• Neue Auswahl „Internet“: Der Beitrag erscheint auch bei Google; „Fediverse“ bleibt im Fediverse
-• Schaltfläche „Nachricht“ im Profil, wie im Web
-• „Übersetzen“ erscheint bei allen Beiträgen und Nachrichten in einer anderen Sprache, auch bei kurzen
-• Kompaktere Link-Vorschauen mit kleinem Bild neben dem Titel
-• „Bild speichern“ im Bildbetrachter: Fotos aus Beiträgen und Nachrichten speichern, auch die von anderen
+• Gruppen: finden, beitreten oder um Aufnahme bitten, lesen und darin posten; Moderatoren beantworten Beitrittsanfragen
+• „Wem folgen“: Leute zum Folgen für den Anfang, über die Suche und die leere Startseite
+• Stummgeschaltete Wörter: Beiträge mit Wörtern oder Sätzen ausblenden, die du nicht sehen willst (Einstellungen → Stummgeschaltete Wörter)
+• Geplante Beiträge: jetzt schreiben, später veröffentlichen, und die wartenden in den Einstellungen sehen
+• Vorschau von Links und YouTube-Videos beim Schreiben
+• „Konto erstellen“ bringt dich jetzt angemeldet zurück in die App

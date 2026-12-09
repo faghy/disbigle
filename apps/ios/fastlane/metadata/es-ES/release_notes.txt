@@ -1,5 +1,6 @@
-• Nueva opción “Internet”: la publicación aparece también en Google; “Fediverso” se queda en el fediverso
-• Botón “Mensaje” en el perfil de las personas, como en la web
-• “Traducir” aparece en todas las publicaciones y mensajes en otro idioma, también en los cortos
-• Vistas previas de enlaces más compactas, con la imagen pequeña junto al título
-• “Guardar imagen” en el visor: guarda las fotos de publicaciones y mensajes, también las de otras personas
+• Grupos: encuéntralos, únete o pide unirte, lee y publica en ellos; los moderadores responden a las solicitudes
+• “A quién seguir”: personas a las que seguir para empezar, desde Buscar y desde el inicio vacío
+• Palabras silenciadas: oculta las publicaciones con palabras o frases que no quieres ver (Ajustes → Palabras silenciadas)
+• Publicaciones programadas: escribe ahora, publica más tarde, y ve las que esperan en Ajustes
+• Vista previa de enlaces y vídeos de YouTube mientras escribes
+• “Crear una cuenta” ahora te devuelve a la app, con la sesión iniciada

@@ -30,6 +30,11 @@ struct ComposeView: View {
   @FocusState private var textFocused: Bool
   /** Sent with every attempt, so a retry after a lost answer does not post twice. */
   @State private var idempotencyKey = UUID().uuidString
+  /** Publish later, at `scheduledAt`. */
+  @State private var scheduling = false
+  @State private var scheduledAt = Date.now.addingTimeInterval(3600)
+  /** The preview of the first link in the text. */
+  @State private var linkCard: Card?
 
   /** An attachment being uploaded, or uploaded. */
   struct Attachment: Identifiable {
@@ -51,6 +56,23 @@ struct ComposeView: View {
     if case .reply(let status) = target { return status }
     return nil
   }
+  private var group: SocialGroup? {
+    if case .group(let group) = target { return group }
+    return nil
+  }
+  /** New posts (in a group too) can wait to be published. */
+  private var canSchedule: Bool {
+    switch target {
+    case .new, .group: true
+    default: false
+    }
+  }
+  private var firstLink: String? { firstURL(in: text) }
+  private var youtube: YouTubeLink? { firstLink.flatMap { YouTubeLink(url: $0) } }
+  /** From 5 minutes to 90 days from now, as the server accepts. */
+  private var scheduleRange: ClosedRange<Date> {
+    Date.now.addingTimeInterval(6 * 60)...Date.now.addingTimeInterval(90 * 86_400)
+  }
   private var canSend: Bool {
     let hasContent =
       !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !media.isEmpty || poll != nil
@@ -62,6 +84,18 @@ struct ComposeView: View {
   var body: some View {
     NavigationStack {
       Form {
+        if let group {
+          Section {
+            HStack(spacing: 10) {
+              GroupAvatar(name: group.name, url: group.avatarUrl, size: 28)
+              Text("In \(group.name)").font(.subheadline.weight(.semibold))
+            }
+          } footer: {
+            if group.postApproval && !group.canModerate {
+              Text("A moderator approves posts before they appear in the group.")
+            }
+          }
+        }
         if let replyTo {
           Section {
             Text(RichText.plain(replyTo.content))
@@ -104,9 +138,11 @@ struct ComposeView: View {
               .accessibilityLabel(Text("\(maxCharacters - text.count) characters left"))
           }
         }
+        if media.isEmpty && poll == nil && !previewing { linkPreview }
         if !media.isEmpty { mediaSection }
         if poll != nil { pollSection }
-        if editing == nil && replyTo == nil { audienceSection }
+        if editing == nil && replyTo == nil && group == nil { audienceSection }
+        if canSchedule { scheduleSection }
         Section {
           Toggle("Content warning", isOn: $warningOn.animation())
           if !media.isEmpty { Toggle("Sensitive media", isOn: $sensitive) }
@@ -125,7 +161,7 @@ struct ComposeView: View {
           if sending {
             ProgressView()
           } else {
-            Button(editing == nil ? LocalizedStringKey("Post") : "Save") { Task { await send() } }
+            Button(sendLabel) { Task { await send() } }
               .disabled(!canSend)
           }
         }
@@ -141,6 +177,14 @@ struct ComposeView: View {
         for item in items { Task { await upload(item) } }
       }
       .task { await prepare() }
+      // The preview of the first link, a moment after typing stops (YouTube gets its own card).
+      .task(id: firstLink) {
+        linkCard = nil
+        guard let url = firstLink, youtube == nil, let client = model.client else { return }
+        try? await Task.sleep(for: .milliseconds(800))
+        guard !Task.isCancelled else { return }
+        linkCard = try? await client.linkPreview(url)
+      }
       .interactiveDismissDisabled(!text.isEmpty || !media.isEmpty)
     }
   }
@@ -170,9 +214,37 @@ struct ComposeView: View {
     .font(.title3)
   }
 
+  private var sendLabel: LocalizedStringKey {
+    if editing != nil { return "Save" }
+    return scheduling && canSchedule ? "Schedule" : "Post"
+  }
+
+  @ViewBuilder private var linkPreview: some View {
+    if let youtube, let client = model.client {
+      Section {
+        YouTubeCardView(link: youtube, thumbnail: client.youtubeThumbnail(youtube.videoId))
+      }
+    } else if let linkCard {
+      Section { LinkCardView(card: linkCard) }
+    }
+  }
+
+  private var scheduleSection: some View {
+    Section {
+      Toggle("Publish later", isOn: $scheduling.animation())
+      if scheduling {
+        DatePicker("Publish on", selection: $scheduledAt, in: scheduleRange)
+      }
+    } footer: {
+      if scheduling {
+        Text("From 5 minutes to 90 days from now. Scheduled posts are in Settings → Scheduled posts.")
+      }
+    }
+  }
+
   private var title: LocalizedStringKey {
     switch target {
-    case .new: "New post"
+    case .new, .group: "New post"
     case .message: "New message"
     case .reply: "Reply"
     case .edit: "Edit post"
@@ -328,6 +400,9 @@ struct ComposeView: View {
   private func prepare() async {
     guard let client = model.client else { return }
     switch target {
+    case .group:
+      sensitive = model.preferences.sensitiveMedia
+      textFocused = true
     case .new:
       visibility = model.preferences.defaultVisibility
       sensitive = model.preferences.sensitiveMedia
@@ -416,7 +491,14 @@ struct ComposeView: View {
         mediaIds: media.compactMap { $0.uploaded?.id },
         poll: poll.map { .init(options: $0.options.map { $0.trimmingCharacters(in: .whitespaces) }, expiresIn: $0.expiresIn, multiple: $0.multiple) },
         aspectIds: visibility == .direct ? [] : Array(aspectIds),
-        indexable: indexable && visibility == .public && aspectIds.isEmpty)
+        indexable: indexable && visibility == .public && aspectIds.isEmpty && group == nil,
+        groupId: group?.id)
+      if scheduling && canSchedule {
+        let post = try await client.schedule(draft, at: scheduledAt, idempotencyKey: idempotencyKey)
+        model.scheduled(post)
+        dismiss()
+        return
+      }
       let saved =
         if let editing {
           try await client.edit(editing.id, draft)

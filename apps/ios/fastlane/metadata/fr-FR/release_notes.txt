@@ -1,5 +1,6 @@
-• Nouveau choix « Internet » : la publication apparaît aussi sur Google ; « Fédivers » reste dans le fédivers
-• Bouton « Message » sur le profil des personnes, comme sur le web
-• « Traduire » apparaît sur toutes les publications et tous les messages dans une autre langue, même les courts
-• Aperçus de liens plus compacts, avec une petite image à côté du titre
-• « Enregistrer l'image » dans la visionneuse : enregistrez les photos des publications et des messages, y compris celles des autres
+• Groupes : trouvez-les, rejoignez-les ou demandez à y entrer, lisez et publiez ; les modérateurs répondent aux demandes
+• « Qui suivre » : des personnes à suivre pour commencer, depuis Rechercher et depuis un accueil vide
+• Mots masqués : cachez les publications avec des mots ou des phrases que vous ne voulez pas voir (Réglages → Mots masqués)
+• Publications programmées : écrivez maintenant, publiez plus tard, et retrouvez celles en attente dans les Réglages
+• Aperçu des liens et des vidéos YouTube pendant que vous écrivez
+• « Créer un compte » vous ramène maintenant dans l'app, connecté

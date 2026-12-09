@@ -173,6 +173,10 @@ public final class Status: Codable, Hashable, Identifiable, Sendable {
   public let language: String?
   /** An "Internet" post: public, and search engines may index it (Disbigle extension). */
   public let indexable: Bool?
+  /** The group the post was written in (Disbigle extension). */
+  public let group: GroupSummary?
+  /** In a group that approves posts: waiting for a moderator (Disbigle extension). */
+  public let pendingApproval: Bool?
   public let favourited: Bool?
   public let reblogged: Bool?
   public let bookmarked: Bool?

@@ -14,6 +14,10 @@ enum Route: Hashable {
   case chat(String)
   /** A photo album, loaded on arrival. */
   case album(String)
+  /** A group, by id or handle, loaded on arrival. */
+  case group(String)
+  case groups
+  case suggestions
   case settings(SettingsPage)
 }
 
@@ -44,6 +48,9 @@ struct TabStack<Root: View>: View {
           case .tag(let name): TagScreen(name: name)
           case .chat(let id): ChatScreen(id: id)
           case .album(let id): AlbumScreen(id: id)
+          case .group(let id): GroupScreen(id: id)
+          case .groups: GroupsScreen()
+          case .suggestions: SuggestionsScreen()
           case .settings(let page): page.screen
           }
         }
@@ -120,6 +127,8 @@ final class PagedList<Item: Identifiable & Sendable> where Item.ID == String {
 struct StatusListView: View {
   let list: PagedList<Status>
   var emptyText: LocalizedStringKey = "Nothing here yet."
+  /** Offered under an empty list (an empty home: who to follow). */
+  var emptyAction: (label: LocalizedStringKey, run: () -> Void)?
 
   var body: some View {
     List {
@@ -129,6 +138,12 @@ struct StatusListView: View {
       }
       ListFooter(loading: list.loading, error: list.error, empty: list.items.isEmpty, emptyText: emptyText) {
         Task { await list.loadMore() }
+      }
+      if let emptyAction, list.items.isEmpty, !list.loading, list.error == nil {
+        Button(emptyAction.label, action: emptyAction.run)
+          .buttonStyle(.borderedProminent)
+          .frame(maxWidth: .infinity)
+          .listRowSeparator(.hidden)
       }
     }
     .listStyle(.plain)
@@ -166,12 +181,18 @@ struct ListFooter: View {
 
 struct TimelineScreen: View {
   @Environment(AppModel.self) private var model
+  @Environment(Router.self) private var router
   @State private var timeline: Timeline = .home
   @State private var cache = ListCache()
   @State private var aspects: [AspectList] = []
 
   var body: some View {
-    StatusListView(list: list(for: timeline))
+    StatusListView(
+      list: list(for: timeline),
+      emptyText: timeline == .home
+        ? "Your home shows the posts of the people you follow." : "Nothing here yet.",
+      emptyAction: homeAction
+    )
       .id(timeline)
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
@@ -189,6 +210,17 @@ struct TimelineScreen: View {
                   }
                 }
               }
+            }
+            Divider()
+            Button {
+              router.go(.groups)
+            } label: {
+              Label("Groups", systemImage: "person.3")
+            }
+            Button {
+              router.go(.suggestions)
+            } label: {
+              Label("Who to follow", systemImage: "person.badge.plus")
             }
           } label: {
             Label("Timeline", systemImage: "line.3.horizontal.decrease.circle")
@@ -211,6 +243,13 @@ struct TimelineScreen: View {
           cache.lists[.home]?.replace(saved)
         }
       }
+  }
+
+  /** Under an empty home: people to follow. */
+  private var homeAction: (label: LocalizedStringKey, run: () -> Void)? {
+    guard timeline == .home else { return nil }
+    let router = router
+    return (label: "Find people to follow", run: { router.go(.suggestions) })
   }
 
   private var title: String {

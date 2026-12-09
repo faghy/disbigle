@@ -1,5 +1,6 @@
-• New “Internet” audience: the post shows on Google too; “Fediverse” stays in the fediverse
-• “Message” button on people's profiles, as on the web
-• “Translate” shows on every post and message in another language, short ones too
-• More compact link previews, with a small image next to the title
-• “Save picture” in the image viewer: save photos from posts and messages, including other people's
+• Groups: find them, join or ask to join, read and post in them; moderators answer join requests
+• “Who to follow”: people to follow to get started, from Search and from an empty home
+• Muted words: hide posts with words or phrases you don't want to see (Settings → Muted words)
+• Scheduled posts: write now, publish later, and see what's waiting in Settings
+• Link and YouTube previews while you write
+• “Create an account” now brings you back to the app, signed in

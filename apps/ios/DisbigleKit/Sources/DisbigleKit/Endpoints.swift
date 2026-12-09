@@ -37,12 +37,16 @@ public struct PostDraft: Sendable {
   public var aspectIds: [String]
   /** "Internet": a public post search engines may index (Disbigle extension). */
   public var indexable: Bool
+  /** A post in a group, which decides who reads it (Disbigle extension). */
+  public var groupId: String?
 
   public init(
     text: String = "", visibility: Visibility = .public, spoilerText: String = "",
     sensitive: Bool = false, inReplyToId: String? = nil, mediaIds: [String] = [],
-    poll: PollDraft? = nil, aspectIds: [String] = [], indexable: Bool = false
+    poll: PollDraft? = nil, aspectIds: [String] = [], indexable: Bool = false,
+    groupId: String? = nil
   ) {
+    self.groupId = groupId
     self.text = text
     self.visibility = visibility
     self.spoilerText = spoilerText
@@ -79,7 +83,14 @@ public struct PostDraft: Sendable {
       body["visibility"] = "limited"
       body["aspect_ids"] = .array(aspectIds.map(JSONValue.string))
     }
-    if indexable && aspectIds.isEmpty && visibility == .public { body["indexable"] = .bool(true) }
+    if let groupId {
+      // The group decides who reads it: no audience of its own.
+      body["group_id"] = .string(groupId)
+      body["visibility"] = "public"
+      body.removeValue(forKey: "aspect_ids")
+    } else if indexable && aspectIds.isEmpty && visibility == .public {
+      body["indexable"] = .bool(true)
+    }
     if let inReplyToId { body["in_reply_to_id"] = .string(inReplyToId) }
     if let poll {
       body["poll"] = .object([
@@ -147,6 +158,7 @@ extension Client {
     body.removeValue(forKey: "visibility")
     body.removeValue(forKey: "in_reply_to_id")
     body.removeValue(forKey: "aspect_ids")
+    body.removeValue(forKey: "group_id")
     return try await call("PUT", "api/v1/statuses/\(id)", body: .json(body))
   }
 

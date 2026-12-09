@@ -272,3 +272,39 @@ struct LinkCardView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
+
+/** A YouTube video: its thumbnail (through the server) with a play symbol, opening the video. */
+struct YouTubeCardView: View {
+  @Environment(\.openURL) private var openURL
+  let link: YouTubeLink
+  let thumbnail: URL
+
+  var body: some View {
+    Button {
+      if let url = URL(string: link.url) { openURL(url) }
+    } label: {
+      VStack(alignment: .leading, spacing: 0) {
+        ZStack {
+          Color.black
+          AsyncImage(url: thumbnail) { $0.resizable().scaledToFill() } placeholder: { Color.black }
+          Image(systemName: "play.circle.fill")
+            .font(.system(size: 48))
+            .foregroundStyle(.white)
+            .shadow(radius: 4)
+        }
+        .aspectRatio(16 / 9, contentMode: .fit)
+        .clipped()
+        Text(verbatim: "YouTube")
+          .font(.caption2)
+          .foregroundStyle(.secondary)
+          .padding(.horizontal, 12)
+          .padding(.vertical, 8)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
+      .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Text("Play the video on YouTube"))
+  }
+}

@@ -67,6 +67,25 @@ struct StatusRow: View {
 
   private var post: some View {
     VStack(alignment: .leading, spacing: 8) {
+      if let group = shown.group {
+        Button {
+          router.go(.group(group.id))
+        } label: {
+          Label {
+            Text("In \(group.name)")
+          } icon: {
+            Image(systemName: "person.3")
+          }
+          .font(.footnote.weight(.semibold))
+          .foregroundStyle(Color.brand)
+        }
+        .buttonStyle(.borderless)
+      }
+      if shown.pendingApproval == true {
+        Label("Waiting for a moderator", systemImage: "hourglass")
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+      }
       if status.reblog != nil {
         Label {
           Text("\(status.account.name) reshared")
@@ -91,8 +110,13 @@ struct StatusRow: View {
           if !shown.mediaAttachments.isEmpty {
             MediaGrid(media: shown.mediaAttachments, sensitive: shown.sensitive)
           }
-          if let card = shown.card, shown.mediaAttachments.isEmpty, shown.poll == nil {
-            LinkCardView(card: card)
+          if shown.mediaAttachments.isEmpty, shown.poll == nil {
+            if let card = shown.card {
+              LinkCardView(card: card)
+            } else if let youtube = firstYouTubeLink(in: shown.content), let client = model.client {
+              // YouTube links get no server card (the web plays them in place): a thumbnail with ▶︎.
+              YouTubeCardView(link: youtube, thumbnail: client.youtubeThumbnail(youtube.videoId))
+            }
           }
           if let poll = shown.poll {
             PollView(poll: poll) { updated in
