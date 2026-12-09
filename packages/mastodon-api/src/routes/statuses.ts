@@ -114,6 +114,12 @@ export function toCreateRequest(fields: FormObject): CreatePostRequest {
   if (aspectIds.length > 0) request.aspectIds = uuids(aspectIds, 'list');
   // Disbigle extension: `indexable=true` with a public post is the "Internet" audience.
   if (bool(fields.indexable)) request.indexable = true;
+  // Disbigle extension: `group_id` posts in a group, which decides who reads it.
+  const groupId = str(fields.group_id);
+  if (groupId) {
+    if (!isUuid(groupId)) throw new MastodonError(404, 'Record not found');
+    request.groupId = groupId.toLowerCase();
+  }
   const replyTo = str(fields.in_reply_to_id);
   if (replyTo) {
     if (!isUuid(replyTo)) throw new MastodonError(404, 'Record not found');

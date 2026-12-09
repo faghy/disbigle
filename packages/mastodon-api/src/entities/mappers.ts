@@ -258,6 +258,16 @@ export function mapStatus(
     language: status.language,
   };
   if (status.indexable) result.indexable = true;
+  if (status.group) {
+    result.group = {
+      id: status.group.id,
+      handle: status.group.handle,
+      name: status.group.name,
+      privacy: status.group.privacy,
+      avatar_url: status.group.avatarUrl,
+    };
+  }
+  if (status.pendingApproval) result.pending_approval = true;
   if (options.signedIn) {
     result.favourited = status.liked;
     result.reblogged = status.reblogged;

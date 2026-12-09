@@ -139,6 +139,16 @@ export interface MStatus {
   language: string | null;
   /** Disbigle extension: an "Internet" post, public and open to search engines. */
   indexable?: boolean;
+  /** Disbigle extension: the group the post was written in. */
+  group?: {
+    id: string;
+    handle: string;
+    name: string;
+    privacy: string;
+    avatar_url: string | null;
+  };
+  /** Disbigle extension: in a group, waiting for a moderator. */
+  pending_approval?: boolean;
   text?: string | null;
   favourited?: boolean;
   reblogged?: boolean;
