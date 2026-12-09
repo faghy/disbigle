@@ -33,6 +33,8 @@ sealed interface ComposeTarget {
   data class Message(val account: Account?) : ComposeTarget
   data class Reply(val status: Status) : ComposeTarget
   data class Edit(val status: Status) : ComposeTarget
+  /** A post in a group, which decides who reads it. */
+  data class InGroup(val groupId: String, val groupName: String) : ComposeTarget
 }
 
 /** Where a tap on a system notification leads. */
@@ -54,6 +56,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
   /** The last post published or edited from this app, for lists to show at once. */
   var lastSaved by mutableStateOf<Status?>(null)
     private set
+  /** The last post scheduled from this app, for the scheduled list to reload. */
+  var lastScheduled by mutableStateOf<com.disbigle.kit.ScheduledStatus?>(null)
   /** A sign-in waiting for the browser to come back with the code (kept on disk: Android may stop the app meanwhile). */
   private var signingIn: SignIn?
     get() = SessionStore.loadPending(getApplication())
@@ -65,6 +69,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
   /** Posts and people already loaded, so a pushed screen shows them at once. */
   val statuses = mutableMapOf<String, Status>()
   val accounts = mutableMapOf<String, Account>()
+  val groups = mutableMapOf<String, com.disbigle.kit.Group>()
 
   /** What the server translates: source language → target languages (null until known, or when it doesn't). */
   var translationLanguages by mutableStateOf<Map<String, List<String>>?>(null)
@@ -161,6 +166,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     showingOriginal.clear()
     statuses.clear()
     accounts.clear()
+    groups.clear()
   }
 }
 

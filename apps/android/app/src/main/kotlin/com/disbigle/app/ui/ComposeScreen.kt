@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -89,6 +90,7 @@ import com.disbigle.kit.aspects
 import com.disbigle.kit.describeMedia
 import com.disbigle.kit.edit
 import com.disbigle.kit.publish
+import com.disbigle.kit.schedule
 import com.disbigle.kit.source
 import com.disbigle.kit.linkPreview
 import com.disbigle.kit.upload
@@ -121,6 +123,9 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
   val client = model.client
   val editing = (target as? ComposeTarget.Edit)?.status
   val replyTo = (target as? ComposeTarget.Reply)?.status
+  val inGroup = target as? ComposeTarget.InGroup
+  // New posts (also in groups) can wait and go out later.
+  val canSchedule = target == ComposeTarget.New || inGroup != null
   val maxCharacters = model.instance?.maxCharacters ?: 5000
   val maxMedia = model.instance?.maxMediaAttachments ?: 4
 
@@ -145,6 +150,8 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
   var loadingSource by remember { mutableStateOf(false) }
   var error by remember { mutableStateOf<String?>(null) }
   var confirmDiscard by remember { mutableStateOf(false) }
+  /** When the post goes out, if not now. */
+  var scheduleAt by remember { mutableStateOf<Instant?>(null) }
   // Sent with every attempt, so a retry after a lost answer does not post twice.
   val idempotencyKey = remember { Client.newIdempotencyKey() }
   val focus = remember { FocusRequester() }
@@ -160,6 +167,9 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
         visibility = model.preferences.defaultVisibility
         sensitive = model.preferences.sensitiveMedia
         aspects = runCatching { client.aspects() }.getOrNull() ?: emptyList()
+      }
+      is ComposeTarget.InGroup -> {
+        sensitive = model.preferences.sensitiveMedia
       }
       is ComposeTarget.Message -> {
         visibility = Visibility.DIRECT
@@ -232,9 +242,17 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
           inReplyToId = replyTo?.id,
           mediaIds = media.mapNotNull { it.uploaded?.id },
           poll = poll?.let { PostDraft.PollDraft(it.options.map(String::trim), it.expiresIn, it.multiple) },
-          aspectIds = if (visibility == Visibility.DIRECT) emptyList() else aspectIds.toList(),
-          indexable = indexable && visibility == Visibility.PUBLIC && aspectIds.isEmpty(),
+          aspectIds = if (visibility == Visibility.DIRECT || inGroup != null) emptyList() else aspectIds.toList(),
+          indexable = inGroup == null && indexable && visibility == Visibility.PUBLIC && aspectIds.isEmpty(),
+          groupId = inGroup?.groupId,
         )
+        val at = scheduleAt
+        if (at != null && editing == null) {
+          model.lastScheduled = client.schedule(draft, at, idempotencyKey)
+          android.widget.Toast.makeText(context, context.getString(R.string.scheduled_for, formatWhen(at)), android.widget.Toast.LENGTH_LONG).show()
+          onClose()
+          return@launch
+        }
         val saved = if (editing != null) client.edit(editing.id, draft) else client.publish(draft, idempotencyKey)
         model.saved(saved)
         onClose()
@@ -255,12 +273,16 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
       TopAppBar(
         title = {
-          Text(stringResource(when (target) {
-            ComposeTarget.New -> R.string.new_post
-            is ComposeTarget.Message -> R.string.new_message
-            is ComposeTarget.Reply -> R.string.reply
-            is ComposeTarget.Edit -> R.string.edit_post
-          }))
+          Text(
+            when (target) {
+              ComposeTarget.New -> stringResource(R.string.new_post)
+              is ComposeTarget.Message -> stringResource(R.string.new_message)
+              is ComposeTarget.Reply -> stringResource(R.string.reply)
+              is ComposeTarget.Edit -> stringResource(R.string.edit_post)
+              is ComposeTarget.InGroup -> stringResource(R.string.post_in_group, target.groupName)
+            },
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+          )
         },
         navigationIcon = { IconButton(onClick = { close() }) { Icon(Icons.Filled.Close, stringResource(R.string.cancel)) } },
         actions = {
@@ -268,7 +290,7 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
             CircularProgressIndicator(Modifier.size(24.dp).padding(end = 4.dp), strokeWidth = 2.dp)
           } else {
             Button(onClick = { send() }, enabled = canSend, modifier = Modifier.padding(end = 8.dp)) {
-              Text(stringResource(if (editing == null) R.string.post else R.string.save))
+              Text(stringResource(if (editing != null) R.string.save else if (scheduleAt != null) R.string.schedule else R.string.post))
             }
           }
         },
@@ -334,7 +356,19 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
           }
         }
         poll?.let { PollEditor(it, editing?.poll != null) }
-        if (editing == null && replyTo == null) {
+        if (inGroup != null) {
+          Text(stringResource(R.string.group_post_note, inGroup.groupName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        scheduleAt?.let { at ->
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Schedule, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.scheduled_for, formatWhen(at)), Modifier.weight(1f).padding(start = 8.dp))
+            TextButton(onClick = { pickWhen(context, at) { scheduleAt = it } }) { Text(stringResource(R.string.change)) }
+            IconButton(onClick = { scheduleAt = null }) { Icon(Icons.Filled.Close, stringResource(R.string.post_now)) }
+          }
+          Text(stringResource(R.string.schedule_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (editing == null && replyTo == null && inGroup == null) {
           AudiencePicker(visibility, indexable, { v, i -> visibility = v; indexable = i }, aspects, aspectIds) { id, on -> aspectIds = if (on) aspectIds + id else aspectIds - id }
         }
         if (media.isNotEmpty()) {
@@ -356,6 +390,12 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
         }
         IconToggleButton(checked = warningOn, onCheckedChange = { warningOn = it }) {
           Icon(Icons.Outlined.Warning, stringResource(R.string.content_warning))
+        }
+        if (canSchedule) {
+          IconToggleButton(
+            checked = scheduleAt != null,
+            onCheckedChange = { on -> if (on) pickWhen(context, scheduleAt) { scheduleAt = it } else scheduleAt = null },
+          ) { Icon(Icons.Outlined.Schedule, stringResource(R.string.schedule_post)) }
         }
       }
     }
@@ -563,4 +603,37 @@ private fun LinkPreviewWhileWriting(text: String) {
     youtube != null -> YouTubeCard(youtube) { openInBrowser(context, youtube.url) }
     card != null -> card?.let { LinkCard(it) { openInBrowser(context, it.url) } }
   }
+}
+
+/** A date and time, as the phone shows them. */
+fun formatWhen(instant: Instant): String =
+  java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM, java.time.format.FormatStyle.SHORT)
+    .withZone(java.time.ZoneId.systemDefault()).format(instant)
+
+/**
+ * Asks for a day, then a time, for a scheduled post (from 5 minutes to 90 days ahead, as the
+ * server wants; a time too soon moves to the earliest allowed).
+ */
+fun pickWhen(context: Context, current: Instant?, onPicked: (Instant) -> Unit) {
+  val zone = java.time.ZoneId.systemDefault()
+  val now = java.time.ZonedDateTime.now(zone)
+  val start = current?.atZone(zone) ?: now.plusHours(1).withMinute(0).withSecond(0).withNano(0)
+  val dates = android.app.DatePickerDialog(
+    context,
+    { _, year, month, day ->
+      android.app.TimePickerDialog(
+        context,
+        { _, hour, minute ->
+          val chosen = java.time.ZonedDateTime.of(year, month + 1, day, hour, minute, 0, 0, zone).toInstant()
+          val earliest = Instant.now().plusSeconds(6 * 60)
+          onPicked(if (chosen.isBefore(earliest)) earliest else chosen)
+        },
+        start.hour, start.minute, android.text.format.DateFormat.is24HourFormat(context),
+      ).show()
+    },
+    start.year, start.monthValue - 1, start.dayOfMonth,
+  )
+  dates.datePicker.minDate = now.toInstant().toEpochMilli()
+  dates.datePicker.maxDate = now.plusDays(90).toInstant().toEpochMilli()
+  dates.show()
 }

@@ -27,6 +27,8 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.GroupWork
+import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Public
@@ -37,7 +39,9 @@ import androidx.compose.material.icons.outlined.Apartment
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -132,6 +136,8 @@ fun StatusList(
   modifier: Modifier = Modifier,
   state: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
   header: LazyListScope.() -> Unit = {},
+  /** Shown under the empty message when there is nothing (e.g. people to follow on an empty home). */
+  emptyExtra: (@Composable () -> Unit)? = null,
 ) {
   LaunchedEffect(list) { if (!list.loaded && !list.loading) list.refresh() }
   PullToRefreshBox(isRefreshing = list.loading && list.items.isNotEmpty(), onRefresh = { list.refresh() }, modifier = modifier.fillMaxSize()) {
@@ -144,6 +150,9 @@ fun StatusList(
       }
       item {
         ListFooter(list.loading && list.items.isEmpty() || (list.loading && list.loaded), list.error, list.loaded && list.items.isEmpty(), emptyText) { list.loadMore().also { if (list.items.isEmpty()) list.refresh() } }
+      }
+      if (emptyExtra != null && list.loaded && !list.loading && list.error == null && list.items.isEmpty()) {
+        item { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { emptyExtra() } }
       }
     }
   }
@@ -207,7 +216,13 @@ fun TimelineScreen(nav: Nav) {
     floating = {
       FloatingActionButton(onClick = { model.composing = ComposeTarget.New }) { Icon(Icons.Filled.Edit, stringResource(R.string.new_post)) }
     },
-  ) { modifier -> StatusList(list, nav, stringResource(R.string.nothing_here), modifier, listState) }
+  ) { modifier ->
+    StatusList(
+      list, nav, stringResource(R.string.nothing_here), modifier, listState,
+      // A new account's home is empty: people to follow fill it.
+      emptyExtra = if (timeline == Timeline.Home) ({ FilledTonalButton(onClick = { nav.suggestions() }) { Text(stringResource(R.string.find_people)) } }) else null,
+    )
+  }
 }
 
 /** Saves the chosen timeline across configuration changes. */
@@ -548,7 +563,25 @@ fun SearchScreen(nav: Nav) {
         }
         searching -> item { ListFooter(true, null, false, "") {} }
         error != null -> item { Hint(error!!) }
-        else -> item { Hint(stringResource(R.string.search_hint)) }
+        else -> {
+          item { Hint(stringResource(R.string.search_hint)) }
+          item {
+            ListItem(
+              headlineContent = { Text(stringResource(R.string.who_to_follow)) },
+              supportingContent = { Text(stringResource(R.string.who_to_follow_short)) },
+              leadingContent = { Icon(Icons.Outlined.PersonSearch, null) },
+              modifier = Modifier.clickable { nav.suggestions() },
+            )
+          }
+          item {
+            ListItem(
+              headlineContent = { Text(stringResource(R.string.groups)) },
+              supportingContent = { Text(stringResource(R.string.groups_short)) },
+              leadingContent = { Icon(Icons.Outlined.GroupWork, null) },
+              modifier = Modifier.clickable { nav.groups() },
+            )
+          }
+        }
       }
     }
   }

@@ -1,3 +1,5 @@
-• New “Internet” audience: the post shows on Google too; “Fediverse” stays in the fediverse
-• “Message” button on people's profiles, as on the web
-• “Translate” shows on every post and message in another language, short ones too
+• Groups: find them, join or ask to join, read and post in them; moderators answer join requests
+• “Who to follow”: people the server suggests and accounts active lately
+• Muted words, as on the web
+• Scheduled posts: choose when a post goes out, and cancel it from Settings
+• “Create an account” now brings you back to the app when you're done

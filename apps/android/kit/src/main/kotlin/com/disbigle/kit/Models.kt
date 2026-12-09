@@ -168,6 +168,10 @@ data class Status(
   val language: String? = null,
   /** An "Internet" post: public, and search engines may index it (Disbigle extension). */
   val indexable: Boolean? = null,
+  /** The group the post was written in (Disbigle extension). */
+  val group: GroupRef? = null,
+  /** In a group with post approval: waiting for a moderator (Disbigle extension). */
+  val pendingApproval: Boolean? = null,
   val favourited: Boolean? = null,
   val reblogged: Boolean? = null,
   val bookmarked: Boolean? = null,

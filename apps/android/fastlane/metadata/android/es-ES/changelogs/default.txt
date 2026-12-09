@@ -1,3 +1,5 @@
-• Nueva opción “Internet”: la publicación aparece también en Google; “Fediverso” se queda en el fediverso
-• Botón “Mensaje” en el perfil de las personas, como en la web
-• “Traducir” aparece en todas las publicaciones y mensajes en otro idioma, también en los cortos
+• Grupos: encuéntralos, únete o pide unirte, lee y publica; los moderadores responden a las solicitudes
+• “A quién seguir”: personas que sugiere el servidor y cuentas activas hace poco
+• Palabras silenciadas, como en la web
+• Publicaciones programadas: elige cuándo sale una publicación y cancélala desde Ajustes
+• “Crear una cuenta” ahora te devuelve a la app al terminar

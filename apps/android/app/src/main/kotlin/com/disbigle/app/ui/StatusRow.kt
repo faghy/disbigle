@@ -228,6 +228,7 @@ fun StatusRow(
           VisibilityIcon(shown.visibility, shown.indexable == true)
           Text(relative(shown.created), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
+        GroupLabel(shown, nav)
         if (shown.spoilerText.isNotEmpty()) {
           Text(translation?.spoilerText?.takeIf { it.isNotEmpty() } ?: shown.spoilerText, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
           OutlinedButton(onClick = { revealed = !revealed }) {

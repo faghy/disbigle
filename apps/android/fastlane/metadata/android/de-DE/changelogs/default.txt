@@ -1,3 +1,5 @@
-• Neue Auswahl „Internet“: Der Beitrag erscheint auch bei Google; „Fediverse“ bleibt im Fediverse
-• Schaltfläche „Nachricht“ im Profil, wie im Web
-• „Übersetzen“ erscheint bei allen Beiträgen und Nachrichten in einer anderen Sprache, auch bei kurzen
+• Gruppen: finden, beitreten oder Beitritt anfragen, lesen und posten; die Moderation beantwortet Anfragen
+• „Wem folgen“: vom Server empfohlene Leute und kürzlich aktive Konten
+• Stummgeschaltete Wörter, wie im Web
+• Geplante Beiträge: wähle, wann ein Beitrag erscheint, und lösche ihn in den Einstellungen
+• „Konto erstellen“ bringt dich danach direkt zurück in die App

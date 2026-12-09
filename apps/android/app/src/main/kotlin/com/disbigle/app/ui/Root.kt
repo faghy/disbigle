@@ -83,6 +83,21 @@ class Nav(val controller: NavHostController, private val model: AppModel) {
 
   fun tag(name: String) = controller.navigate("tag/${android.net.Uri.encode(name)}")
 
+  fun group(group: com.disbigle.kit.Group) {
+    model.groups[group.id] = group
+    controller.navigate("group/${group.id}")
+  }
+
+  fun groupId(id: String) = controller.navigate("group/$id")
+
+  fun groupRequests(group: com.disbigle.kit.Group) = controller.navigate("group/${group.id}/requests")
+
+  fun groups() = controller.navigate("groups")
+
+  fun newGroup() = controller.navigate("groups/new")
+
+  fun suggestions() = controller.navigate("suggestions")
+
   fun settings(page: String = "") = controller.navigate(if (page.isEmpty()) "settings" else "settings/$page")
 
   fun aspect(aspect: AspectList) = controller.navigate("settings/aspect/${aspect.id}/${android.net.Uri.encode(aspect.title)}")
@@ -168,6 +183,8 @@ fun MainScreen(model: AppModel) {
       "settings" -> { select("me"); nav.settings() }
       "settings-notifications" -> { select("me"); nav.settings(); nav.settings("notifications") }
       "settings-profile" -> { select("me"); nav.settings(); nav.settings("profile") }
+      "groups" -> { select("search"); nav.groups() }
+      "suggestions" -> { select("search"); nav.suggestions() }
       else -> select(screen)
     }
   }
@@ -223,6 +240,11 @@ fun MainScreen(model: AppModel) {
       }
       composable("album/{id}") { AlbumScreen(nav, it.arguments?.getString("id")!!) }
       composable("tag/{name}") { TagScreen(nav, it.arguments?.getString("name")!!) }
+      composable("groups") { GroupsScreen(nav) }
+      composable("groups/new") { NewGroupScreen(nav) }
+      composable("group/{id}") { GroupScreen(nav, it.arguments?.getString("id")!!) }
+      composable("group/{id}/requests") { GroupRequestsScreen(nav, it.arguments?.getString("id")!!) }
+      composable("suggestions") { SuggestionsScreen(nav) }
       composable("compose") {
         val target = model.composing
         if (target != null) {
@@ -246,6 +268,8 @@ fun MainScreen(model: AppModel) {
       composable("settings/favourites") { SavedPostsScreen(nav, bookmarks = false) }
       composable("settings/aspects") { AspectsScreen(nav) }
       composable("settings/hidden_tags") { HiddenTagsScreen(nav) }
+      composable("settings/muted_words") { MutedWordsScreen(nav) }
+      composable("settings/scheduled") { ScheduledPostsScreen(nav) }
       composable("settings/aspect/{id}/{title}") {
         AspectMembersScreen(nav, AspectList(it.arguments?.getString("id")!!, it.arguments?.getString("title")!!))
       }

@@ -33,6 +33,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.CommentsDisabled
+import androidx.compose.material.icons.outlined.GroupWork
+import androidx.compose.material.icons.outlined.PersonSearch
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -164,9 +168,13 @@ fun SettingsScreen(nav: Nav) {
       Row(stringResource(R.string.muted), Icons.Outlined.VolumeOff) { nav.settings("mutes") }
       Row(stringResource(R.string.aspects), Icons.Outlined.Groups) { nav.settings("aspects") }
       Row(stringResource(R.string.hidden_tags), Icons.Outlined.VisibilityOff) { nav.settings("hidden_tags") }
+      Row(stringResource(R.string.muted_words), Icons.Outlined.CommentsDisabled) { nav.settings("muted_words") }
+      Row(stringResource(R.string.groups), Icons.Outlined.GroupWork) { nav.groups() }
+      Row(stringResource(R.string.who_to_follow), Icons.Outlined.PersonSearch) { nav.suggestions() }
       SectionTitle(stringResource(R.string.saved))
       Row(stringResource(R.string.bookmarks), Icons.Outlined.BookmarkBorder) { nav.settings("bookmarks") }
       Row(stringResource(R.string.liked_posts), Icons.Outlined.FavoriteBorder) { nav.settings("favourites") }
+      Row(stringResource(R.string.scheduled_posts), Icons.Outlined.Schedule) { nav.settings("scheduled") }
       SectionTitle(stringResource(R.string.security_and_account))
       Row(stringResource(R.string.security), Icons.Outlined.Security, external = true) { openInBrowser(context, "$server/settings/security") }
       Row(stringResource(R.string.apps_with_access), Icons.Outlined.Apps, external = true) { openInBrowser(context, "$server/settings/apps") }

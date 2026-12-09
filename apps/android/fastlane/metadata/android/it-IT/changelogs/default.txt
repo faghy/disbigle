@@ -1,3 +1,5 @@
-• Nuova scelta “Internet”: il post compare anche su Google; “Fediverso” resta solo nel fediverso
-• Pulsante “Messaggio” sul profilo delle persone, come sul web
-• “Traduci” compare su tutti i post e i messaggi in un'altra lingua, anche quelli brevi
+• Gruppi: trovali, iscriviti o chiedi di entrare, leggi e scrivi; i moderatori rispondono alle richieste
+• “Chi seguire”: persone consigliate dal server e account attivi di recente
+• Parole silenziate, come sul web
+• Post programmati: scegli quando esce un post e annullalo da Impostazioni
+• “Crea un account” ora ti riporta nell'app quando hai finito

@@ -42,6 +42,8 @@ data class PostDraft(
   val aspectIds: List<String> = emptyList(),
   /** "Internet": a public post search engines may index (Disbigle extension). */
   val indexable: Boolean = false,
+  /** Posts in a group, which decides who reads it (Disbigle extension; `visibility` is then ignored). */
+  val groupId: String? = null,
 ) {
   data class PollDraft(val options: List<String>, val expiresIn: Int, val multiple: Boolean)
 
@@ -51,13 +53,16 @@ data class PostDraft(
     put("sensitive", sensitive)
     put("media_ids", JsonArray(mediaIds.map(::JsonPrimitive)))
     if (!forEdit) {
-      if (aspectIds.isEmpty()) {
+      if (groupId != null) {
+        put("group_id", groupId)
+        put("visibility", Visibility.PUBLIC.raw)
+      } else if (aspectIds.isEmpty()) {
         put("visibility", visibility.raw)
       } else {
         put("visibility", "limited")
         put("aspect_ids", JsonArray(aspectIds.map(::JsonPrimitive)))
       }
-      if (indexable && aspectIds.isEmpty() && visibility == Visibility.PUBLIC) put("indexable", true)
+      if (indexable && groupId == null && aspectIds.isEmpty() && visibility == Visibility.PUBLIC) put("indexable", true)
       inReplyToId?.let { put("in_reply_to_id", it) }
     }
     poll?.let {
