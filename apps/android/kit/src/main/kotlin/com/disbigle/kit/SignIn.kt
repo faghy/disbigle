@@ -13,7 +13,14 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  */
 data class SignIn(val server: String, val app: RegisteredApp, val verifier: String, val state: String) {
   val authorizeUrl: String
-    get() = "${server.trimEnd('/')}/oauth/authorize".toHttpUrl().newBuilder()
+    get() = authorizeUrl(signUp = false)
+
+  /**
+   * The authorization page. With [signUp], someone without an account gets the sign-up form
+   * first (a Disbigle extension, ignored by other servers) and comes back connected.
+   */
+  fun authorizeUrl(signUp: Boolean): String =
+    "${server.trimEnd('/')}/oauth/authorize".toHttpUrl().newBuilder()
       .addQueryParameter("response_type", "code")
       .addQueryParameter("client_id", app.clientId)
       .addQueryParameter("redirect_uri", REDIRECT_URI)
@@ -21,6 +28,7 @@ data class SignIn(val server: String, val app: RegisteredApp, val verifier: Stri
       .addQueryParameter("state", state)
       .addQueryParameter("code_challenge", challenge(verifier))
       .addQueryParameter("code_challenge_method", "S256")
+      .apply { if (signUp) addQueryParameter("signup", "1") }
       .build().toString()
 
   sealed class Failure(message: String) : Exception(message) {

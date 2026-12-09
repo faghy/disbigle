@@ -100,10 +100,12 @@ final class AppModel {
   }
 
   /** Runs the OAuth sign-in in a web session; `authenticate` opens the page and returns the callback. */
-  func signIn(server input: String, authenticate: (URL) async throws -> URL) async throws {
+  func signIn(
+    server input: String, signUp: Bool = false, authenticate: (URL) async throws -> URL
+  ) async throws {
     guard let server = SignIn.serverURL(from: input) else { throw SignInError.badAddress }
     let signIn = try await SignIn.start(on: server)
-    let callback = try await authenticate(signIn.authorizeURL)
+    let callback = try await authenticate(signIn.authorizeURL(signUp: signUp))
     let token = try await signIn.exchange(code: try signIn.code(from: callback))
     let stored = StoredSession(
       server: server, token: token.accessToken, clientId: signIn.app.clientId,

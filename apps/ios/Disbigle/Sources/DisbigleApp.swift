@@ -139,20 +139,24 @@ struct SignInView: View {
             }
           }
           .disabled(working || server.trimmingCharacters(in: .whitespaces).isEmpty)
-          Link("Create an account", destination: URL(string: "https://\(AppModel.defaultServer)/register")!)
+          // Signing up happens in the same web sheet as signing in, so it ends back here, connected.
+          Button("Create an account") {
+            Task { await signIn(signUp: true) }
+          }
+          .disabled(working)
         }
       }
       .navigationTitle("Disbigle")
     }
   }
 
-  private func signIn() async {
+  private func signIn(signUp: Bool = false) async {
     guard !working else { return }
     working = true
     error = nil
     defer { working = false }
     do {
-      try await model.signIn(server: server) { url in
+      try await model.signIn(server: signUp ? AppModel.defaultServer : server, signUp: signUp) { url in
         try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: "disbigle")
       }
     } catch let failure as ASWebAuthenticationSessionError where failure.code == .canceledLogin {

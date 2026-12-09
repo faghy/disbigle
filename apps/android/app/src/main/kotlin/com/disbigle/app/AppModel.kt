@@ -106,11 +106,11 @@ class AppModel(application: Application) : AndroidViewModel(application) {
   }
 
   /** First half of the sign-in: registers the app and returns the page to open in the browser. */
-  suspend fun startSignIn(input: String): String {
+  suspend fun startSignIn(input: String, signUp: Boolean = false): String {
     val server = SignIn.serverUrl(input) ?: throw IllegalArgumentException(getApplication<Application>().getString(R.string.bad_server_address))
     val signIn = SignIn.start(server)
     signingIn = signIn
-    return signIn.authorizeUrl
+    return signIn.authorizeUrl(signUp)
   }
 
   /** Second half: the browser came back to `disbigle://oauth`. */

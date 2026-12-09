@@ -46,6 +46,8 @@ class SignInTest {
     assertEquals("disbigle://oauth", url.queryParameter("redirect_uri"))
     assertEquals("S256", url.queryParameter("code_challenge_method"))
     assertEquals(SignIn.challenge("v"), url.queryParameter("code_challenge"))
+    assertNull(url.queryParameter("signup"))
+    assertEquals("1", url.resolve(signIn.authorizeUrl(signUp = true))!!.queryParameter("signup"))
   }
 }
 

@@ -52,6 +52,8 @@ export interface MastodonApiOptions {
   sessionCookie?: string;
   /** Web sign-in page; `?redirect=` carries the authorize URL. Default `/login`. */
   loginPath?: string;
+  /** Web sign-up page, for `/oauth/authorize?…&signup=1`; `?redirect=` as above. Default `/register`. */
+  registerPath?: string;
   /** Disbigle version, reported inside the Mastodon-compatible version string. */
   softwareVersion?: string;
 }
@@ -63,6 +65,7 @@ export interface Deps {
   options: MastodonApiOptions & {
     sessionCookie: string;
     loginPath: string;
+    registerPath: string;
     softwareVersion: string;
   };
   baseUrl: string;

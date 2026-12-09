@@ -62,6 +62,10 @@ final class SignInTests: XCTestCase {
     XCTAssertEqual(value("redirect_uri"), "disbigle://oauth")
     XCTAssertEqual(value("code_challenge_method"), "S256")
     XCTAssertEqual(value("code_challenge"), SignIn.challenge(for: "v"))
+    XCTAssertNil(value("signup"))
+    let signUp = URLComponents(url: signIn.authorizeURL(signUp: true), resolvingAgainstBaseURL: false)?
+      .queryItems
+    XCTAssertEqual(signUp?.first { $0.name == "signup" }?.value, "1")
   }
 }
 

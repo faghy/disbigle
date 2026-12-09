@@ -1,10 +1,12 @@
 import { isLocalDomain } from '@disbigle/config';
 import { schema, uuidv7 } from '@disbigle/db';
 import { and, desc, eq, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { sendApprovalEmail } from './accounts/approval-mail.ts';
 import { serializeAccount } from './accounts/serialize.ts';
 import { welcomeNewAccount } from './accounts/welcome.ts';
 import type { CoreContext } from './context.ts';
 import { DomainError } from './errors.ts';
+import type { Mailer } from './mail.ts';
 import { hydrateStatuses } from './social/statuses.ts';
 
 const {
@@ -60,7 +62,7 @@ export async function listPendingUsers(ctx: CoreContext) {
 }
 
 export async function approveUser(
-  ctx: CoreContext,
+  ctx: CoreContext & { mailer?: Mailer | undefined },
   moderatorUserId: string,
   userId: string,
 ): Promise<void> {
@@ -73,6 +75,11 @@ export async function approveUser(
   if (!approved) throw new DomainError('not_found', 'Pending account not found');
   await logAdminAction(ctx, moderatorUserId, 'approve_user', { type: 'user', id: userId });
   await welcomeNewAccount(ctx, approved.actorId);
+  const { mailer } = ctx;
+  if (mailer) {
+    // Not delivering the news must not undo the approval.
+    await sendApprovalEmail({ ...ctx, mailer }, userId).catch(() => undefined);
+  }
 }
 
 /** Rejecting a pending registration deletes it entirely. */

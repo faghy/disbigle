@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Client, newUser, useTestApp } from './helpers.ts';
+import { Client, newUser, testMailer, useTestApp } from './helpers.ts';
 
 const app = useTestApp({ REGISTRATION_MODE: 'approval' });
 
@@ -34,6 +34,11 @@ describe('moderation', () => {
       account: { username: pending.user.username },
     });
     await admin.post(`/api/v1/admin/pending/${queue[0].userId}/approve`);
+    // The person hears about it, with how to sign in.
+    const news = testMailer.sent.filter((m) => m.to === pending.user.email);
+    expect(news.at(-1)).toMatchObject({ subject: 'Your account has been approved' });
+    expect(news.at(-1)?.text).toContain(`@${pending.user.username}`);
+    expect(news.at(-1)?.text).toContain('/login');
     expect(
       (
         await pendingClient.post('/api/v1/auth/login', {

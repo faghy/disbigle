@@ -237,10 +237,10 @@ export async function oauthRoutes(app: FastifyInstance, deps: Deps) {
 
     const session = await sessionOf(request);
     if (!session) {
-      return reply.redirect(
-        `${options.loginPath}?redirect=${encodeURIComponent(request.url)}`,
-        302,
-      );
+      // `signup=1` (a Disbigle extension, used by our apps' "Create an account"): the sign-up
+      // form instead of sign-in, then back here and to the app, already connected.
+      const page = str(params.signup) === '1' ? options.registerPath : options.loginPath;
+      return reply.redirect(`${page}?redirect=${encodeURIComponent(request.url)}`, 302);
     }
     const [actor] = await ctx.db
       .select({ username: schema.actors.username })

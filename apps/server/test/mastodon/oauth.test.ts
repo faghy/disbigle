@@ -46,6 +46,14 @@ describe('OAuth for Mastodon apps', () => {
     const login = new URL(anonymous.headers.location as string, 'https://disbigle.test');
     expect(login.pathname).toBe('/login');
     expect(login.searchParams.get('redirect')).toMatch(/^\/oauth\/authorize\?/);
+    // "Create an account" in our apps: the sign-up form, which also comes back here.
+    const signUpPage = await app().inject({
+      method: 'GET',
+      url: `/oauth/authorize?${new URLSearchParams({ ...query, signup: '1' })}`,
+    });
+    const register = new URL(signUpPage.headers.location as string, 'https://disbigle.test');
+    expect(register.pathname).toBe('/register');
+    expect(register.searchParams.get('redirect')).toMatch(/^\/oauth\/authorize\?/);
 
     // With a session: the consent page.
     const consent = await openConsent(app, user.client.cookieHeader ?? '', query);

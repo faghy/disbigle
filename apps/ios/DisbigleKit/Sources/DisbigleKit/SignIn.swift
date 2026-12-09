@@ -40,7 +40,13 @@ public struct SignIn: Sendable {
     self.state = state
   }
 
-  public var authorizeURL: URL {
+  public var authorizeURL: URL { authorizeURL(signUp: false) }
+
+  /**
+   * The authorization page. With `signUp`, someone without an account gets the sign-up form
+   * first (a Disbigle extension, ignored by other servers) and comes back connected.
+   */
+  public func authorizeURL(signUp: Bool) -> URL {
     var components = URLComponents(
       url: server.appending(path: "oauth/authorize"), resolvingAgainstBaseURL: false)!
     components.queryItems = [
@@ -52,6 +58,7 @@ public struct SignIn: Sendable {
       URLQueryItem(name: "code_challenge", value: Self.challenge(for: verifier)),
       URLQueryItem(name: "code_challenge_method", value: "S256"),
     ]
+    if signUp { components.queryItems?.append(URLQueryItem(name: "signup", value: "1")) }
     return components.url!
   }
 

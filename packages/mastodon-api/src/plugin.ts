@@ -41,6 +41,7 @@ export async function mastodonApi(app: FastifyInstance, opts: MastodonApiOptions
     ...opts,
     sessionCookie: opts.sessionCookie ?? 'disbigle_session',
     loginPath: opts.loginPath ?? '/login',
+    registerPath: opts.registerPath ?? '/register',
     softwareVersion: opts.softwareVersion ?? '0.1.0',
   };
   const storage = opts.storage ?? new LocalMediaStorage(opts.ctx.config.MEDIA_DIR);

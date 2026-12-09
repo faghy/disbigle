@@ -48,13 +48,14 @@ fun SignInScreen(callbackError: String?) {
   var working by rememberSaveable { mutableStateOf(false) }
   var error by rememberSaveable { mutableStateOf<String?>(null) }
 
-  fun signIn() {
-    if (working || server.isBlank()) return
+  fun signIn(signUp: Boolean = false) {
+    if (working || (!signUp && server.isBlank())) return
     working = true
     error = null
     scope.launch {
       try {
-        openInBrowser(context, model.startSignIn(server))
+        // Signing up goes through the same page as signing in, so it ends back in the app, connected.
+        openInBrowser(context, model.startSignIn(if (signUp) DEFAULT_SERVER else server, signUp))
       } catch (e: Exception) {
         error = context.messageOf(e)
       } finally {
@@ -85,7 +86,7 @@ fun SignInScreen(callbackError: String?) {
       Button(onClick = { signIn() }, enabled = !working && server.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
         if (working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.sign_in))
       }
-      TextButton(onClick = { openInBrowser(context, "https://$DEFAULT_SERVER/register") }, modifier = Modifier.fillMaxWidth()) {
+      TextButton(onClick = { signIn(signUp = true) }, enabled = !working, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.create_account))
       }
     }
