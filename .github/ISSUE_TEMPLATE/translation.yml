@@ -14,6 +14,7 @@ body:
     attributes:
       label: Where? / ¿Dónde? / Dove?
       options:
+        - Everywhere / En todas partes / Ovunque
         - Android app
         - iOS app
         - Web (app.disbigle.com)

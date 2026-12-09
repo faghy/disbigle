@@ -22,6 +22,7 @@ jobs:
             if (!match) return;
             const answer = match[1].toLowerCase();
             const labels = [];
+            if (answer.includes('everywhere')) labels.push('android', 'ios', 'web');
             if (answer.includes('android')) labels.push('android');
             if (answer.includes('ios app')) labels.push('ios');
             if (answer.includes('web (app.disbigle.com)')) labels.push('web');
