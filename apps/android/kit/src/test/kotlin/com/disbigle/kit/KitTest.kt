@@ -419,6 +419,30 @@ class AlertsTest {
     assertEquals("@faghy", Alerts.alert(notification("n2", "follow", 1)).body)
   }
 
+  @Test fun groupNotifications() {
+    val json = Fixtures.notification
+      .replace("\"type\":\"mention\"", "\"type\":\"group_invite\"")
+      .replaceFirst("\"account\"", "\"group\":{\"id\":\"g1\",\"handle\":\"club\",\"name\":\"Club\",\"privacy\":\"private\",\"avatar_url\":null},\"account\"")
+    val invite = Client.json.decodeFromString(Notification.serializer(), json).copy(status = null)
+    assertEquals(Notification.Kind.GROUP_INVITE, invite.type)
+    assertTrue(invite.type.isGroup)
+    val alert = Alerts.alert(invite)
+    assertEquals("Club", alert.body)
+    assertEquals("g1", alert.groupId)
+    assertEquals("group-g1", alert.threadId)
+    // Approved and rejected posts follow the switch of pending ones.
+    assertEquals(Notification.Kind.GROUP_POST_PENDING, Notification.Kind.of("group_post_rejected").setting)
+    assertTrue(Notification.Kind.GROUP_POST_PENDING in Alerts.defaultKinds)
+    assertEquals(6, Notification.Kind.groupTypesQuery.size)
+    assertTrue(Notification.Kind.groupTypesQuery.all { it.first == "include_types[]" })
+  }
+
+  @Test fun webLinksLeaveOutMentionsAndHashtags() {
+    val content = "<p><a href=\\\"https://app.disbigle.com/tags/caffe\\\">#caffe</a> <a href=\\\"https://example.com/a\\\">example.com/a</a> <a href=\\\"https://example.com/a\\\">again</a> <a href=\\\"https://w.org\\\">w</a></p>"
+    val status = Client.json.decodeFromString(Status.serializer(), Fixtures.status.replace("<p>Tè o caffè?</p>", content))
+    assertEquals(listOf("https://example.com/a", "https://w.org"), status.webLinks())
+  }
+
   @Test fun profileFormSendsEveryFieldSlot() {
     val account = Client.json.decodeFromString(
       CredentialAccount.serializer(),

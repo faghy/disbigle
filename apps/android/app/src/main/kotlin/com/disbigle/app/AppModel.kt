@@ -14,6 +14,7 @@ import com.disbigle.kit.Client
 import com.disbigle.kit.Instance
 import com.disbigle.kit.RegisteredApp
 import com.disbigle.kit.SignIn
+import com.disbigle.kit.Notification
 import com.disbigle.kit.Status
 import com.disbigle.kit.Translation
 import com.disbigle.kit.instance
@@ -41,6 +42,9 @@ sealed interface ComposeTarget {
 sealed interface PendingRoute {
   data class StatusId(val id: String) : PendingRoute
   data class AccountId(val id: String) : PendingRoute
+  data class GroupId(val id: String) : PendingRoute
+  /** Someone asks to join: the group's requests, for its moderators. */
+  data class GroupRequests(val id: String) : PendingRoute
 }
 
 /** The app's state: the session, the account, and what screens share. */
@@ -53,6 +57,9 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     private set
   var composing by mutableStateOf<ComposeTarget?>(null)
   var pendingRoute by mutableStateOf<PendingRoute?>(null)
+
+  /** Grows when the Search tab is tapped while it is already open: back to the top (#38). */
+  var searchToTop by mutableStateOf(0)
   /** The last post published or edited from this app, for lists to show at once. */
   var lastSaved by mutableStateOf<Status?>(null)
     private set
@@ -142,9 +149,11 @@ class AppModel(application: Application) : AndroidViewModel(application) {
   }
 
   /** Opens what a tapped notification is about. */
-  fun open(statusId: String?, accountId: String?) {
+  fun open(statusId: String?, accountId: String?, groupId: String? = null, kind: String? = null) {
     pendingRoute = when {
       statusId != null -> PendingRoute.StatusId(statusId)
+      groupId != null && kind == Notification.Kind.GROUP_REQUEST.raw -> PendingRoute.GroupRequests(groupId)
+      groupId != null -> PendingRoute.GroupId(groupId)
       accountId != null -> PendingRoute.AccountId(accountId)
       else -> null
     }

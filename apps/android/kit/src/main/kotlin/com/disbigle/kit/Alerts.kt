@@ -12,6 +12,8 @@ data class LocalAlert(
   val threadId: String,
   val statusId: String?,
   val accountId: String,
+  /** For group notifications: the group, opened when there is no post. */
+  val groupId: String? = null,
 )
 
 /** Which notifications become system notifications, and what they say. */
@@ -20,13 +22,21 @@ object Alerts {
   val kinds = listOf(
     Notification.Kind.MENTION, Notification.Kind.REBLOG, Notification.Kind.FAVOURITE, Notification.Kind.FOLLOW,
     Notification.Kind.FOLLOW_REQUEST, Notification.Kind.POLL, Notification.Kind.UPDATE, Notification.Kind.STATUS,
+    Notification.Kind.GROUP_INVITE, Notification.Kind.GROUP_REQUEST, Notification.Kind.GROUP_ACCEPTED,
+    Notification.Kind.GROUP_POST_PENDING,
+  )
+
+  /** The group switches, added in 0.4.8: on for everyone, also for people who had chosen kinds before. */
+  val groupKinds = setOf(
+    Notification.Kind.GROUP_INVITE, Notification.Kind.GROUP_REQUEST, Notification.Kind.GROUP_ACCEPTED,
+    Notification.Kind.GROUP_POST_PENDING,
   )
 
   /** Kinds on by default: what someone usually wants to hear about. */
   val defaultKinds = setOf(
     Notification.Kind.MENTION, Notification.Kind.REBLOG, Notification.Kind.FAVOURITE, Notification.Kind.FOLLOW,
     Notification.Kind.FOLLOW_REQUEST, Notification.Kind.POLL,
-  )
+  ) + groupKinds
 
   /**
    * Alerts for the notifications newer than `lastAlertedId`, oldest first, only of the chosen
@@ -37,7 +47,7 @@ object Alerts {
     val cutoff = notifications.firstOrNull { it.id == lastAlertedId }?.created
     return notifications
       .filter { n ->
-        if (n.id == lastAlertedId || n.type !in kinds) return@filter false
+        if (n.id == lastAlertedId || n.type.setting !in kinds) return@filter false
         // Ids are time-ordered on Disbigle (UUIDv7); dates cover other servers.
         if (cutoff != null) n.created > cutoff else n.id > lastAlertedId
       }
@@ -45,10 +55,18 @@ object Alerts {
       .map(::alert)
   }
 
+  private val groupMembershipKinds = setOf(
+    Notification.Kind.GROUP_INVITE, Notification.Kind.GROUP_REQUEST, Notification.Kind.GROUP_ACCEPTED,
+  )
+
   fun alert(notification: Notification): LocalAlert {
     val text = notification.status?.let { RichText.plain(it.shown.content) } ?: ""
-    val body = when (notification.type) {
-      Notification.Kind.FOLLOW, Notification.Kind.FOLLOW_REQUEST -> "@${notification.account.acct}"
+    val group = notification.group
+    val body = when {
+      notification.type == Notification.Kind.FOLLOW || notification.type == Notification.Kind.FOLLOW_REQUEST -> "@${notification.account.acct}"
+      // The group's name; for its posts, the start of the post when there is one.
+      notification.type in groupMembershipKinds -> group?.name ?: ""
+      notification.type.isGroup && text.isEmpty() -> group?.name ?: ""
       else -> if (text.length > 240) text.take(239) + "…" else text
     }
     return LocalAlert(
@@ -56,9 +74,10 @@ object Alerts {
       kind = notification.type,
       name = notification.account.name,
       body = body,
-      threadId = notification.status?.shown?.id ?: "account-${notification.account.id}",
+      threadId = notification.status?.shown?.id ?: group?.let { "group-${it.id}" } ?: "account-${notification.account.id}",
       statusId = notification.status?.shown?.id,
       accountId = notification.account.id,
+      groupId = group?.id,
     )
   }
 }

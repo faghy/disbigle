@@ -174,7 +174,9 @@ suspend fun Client.unhideTag(id: String) = perform("DELETE", "api/v1/hidden_tags
 
 // Notifications and messages
 
-suspend fun Client.notifications(query: Query = emptyList()): Page<Notification> = page("api/v1/notifications", query)
+/** Notifications, group ones included (Disbigle sends those only when asked by name). */
+suspend fun Client.notifications(query: Query = emptyList()): Page<Notification> =
+  page("api/v1/notifications", query + Notification.Kind.groupTypesQuery)
 
 suspend fun Client.conversations(query: Query = emptyList()): Page<Conversation> = page("api/v1/conversations", query)
 

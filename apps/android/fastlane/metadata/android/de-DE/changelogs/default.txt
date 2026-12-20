@@ -1,5 +1,5 @@
-• Gruppen: finden, beitreten oder Beitritt anfragen, lesen und posten; die Moderation beantwortet Anfragen
-• „Wem folgen“: vom Server empfohlene Leute und kürzlich aktive Konten
-• Stummgeschaltete Wörter, wie im Web
-• Geplante Beiträge: wähle, wann ein Beitrag erscheint, und lösche ihn in den Einstellungen
-• „Konto erstellen“ bringt dich danach direkt zurück in die App
+• Gruppen-Benachrichtigungen: Einladungen, Beitrittsanfragen, Aufnahmen und Beiträge zur Freigabe
+• Text eines Beitrags kopieren (lange drücken oder auf der Beitragsseite markieren), Links über das ⋯-Menü
+• Tippe auf die Zahl der Likes und Teilungen, um zu sehen, wer sie vergeben hat
+• In den Benachrichtigungen öffnen Bild und Name das Profil
+• Die Suchleiste erscheint wieder, sobald du nach oben scrollst; tippe erneut auf Suche, um nach oben zu springen

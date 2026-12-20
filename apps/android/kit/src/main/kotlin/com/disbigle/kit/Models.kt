@@ -238,14 +238,33 @@ data class Notification(
   val createdAt: String,
   val account: Account,
   val status: Status? = null,
+  /** The group of a group notification (Disbigle extension). */
+  val group: GroupRef? = null,
 ) {
   enum class Kind(val raw: String) {
     MENTION("mention"), STATUS("status"), REBLOG("reblog"), FOLLOW("follow"),
     FOLLOW_REQUEST("follow_request"), FAVOURITE("favourite"), POLL("poll"), UPDATE("update"),
+    // Disbigle groups: the server sends them only to apps that ask (`include_types[]`).
+    GROUP_INVITE("group_invite"), GROUP_REQUEST("group_request"), GROUP_ACCEPTED("group_accepted"),
+    GROUP_POST_PENDING("group_post_pending"), GROUP_POST_APPROVED("group_post_approved"),
+    GROUP_POST_REJECTED("group_post_rejected"),
     UNKNOWN("unknown");
+
+    /** The switch in the settings that covers this kind (approved and rejected posts go with pending ones). */
+    val setting: Kind get() = when (this) {
+      GROUP_POST_APPROVED, GROUP_POST_REJECTED -> GROUP_POST_PENDING
+      else -> this
+    }
+
+    val isGroup: Boolean get() = this in groupKinds
 
     companion object {
       fun of(raw: String): Kind = entries.firstOrNull { it.raw == raw } ?: UNKNOWN
+
+      val groupKinds = setOf(GROUP_INVITE, GROUP_REQUEST, GROUP_ACCEPTED, GROUP_POST_PENDING, GROUP_POST_APPROVED, GROUP_POST_REJECTED)
+
+      /** What to add to a notifications request to get the group ones too. */
+      val groupTypesQuery: Query = groupKinds.map { "include_types[]" to it.raw }
     }
   }
 

@@ -417,4 +417,29 @@
     <item quantity="one">%1$d adjunto</item>
     <item quantity="other">%1$d adjuntos</item>
   </plurals>
+  <!-- 0.4.8 -->
+  <string name="n_group_invite">%1$s te invitó al grupo %2$s</string>
+  <string name="n_group_request">%1$s pide unirse a %2$s</string>
+  <string name="n_group_accepted">Ahora eres miembro de %1$s</string>
+  <string name="n_group_post_pending">%1$s escribió una publicación pendiente de aprobación en %2$s</string>
+  <string name="n_group_post_approved">Tu publicación en %1$s fue aprobada</string>
+  <string name="n_group_post_rejected">Tu publicación en %1$s no fue aprobada</string>
+  <string name="alert_group_invite">%1$s te invitó a un grupo</string>
+  <string name="alert_group_request">%1$s pide unirse a tu grupo</string>
+  <string name="alert_group_accepted">Ahora eres miembro del grupo</string>
+  <string name="alert_group_post_pending">%1$s: una publicación pendiente de aprobación</string>
+  <string name="alert_group_post_approved">Tu publicación en el grupo fue aprobada</string>
+  <string name="alert_group_post_rejected">Tu publicación en el grupo no fue aprobada</string>
+  <string name="kind_group_invite">Invitaciones a grupos</string>
+  <string name="kind_group_request">Solicitudes para unirse a tus grupos</string>
+  <string name="kind_group_accepted">Aceptación en un grupo</string>
+  <string name="kind_group_posts">Publicaciones pendientes de aprobación en grupos</string>
+  <string name="copy_post_link">Copiar enlace a la publicación</string>
+  <string name="copy_text">Copiar texto</string>
+  <string name="copy_web_link">Copiar enlace: %1$s</string>
+  <string name="text_copied">Texto copiado</string>
+  <string name="link_copied">Enlace copiado</string>
+  <string name="email">Correo</string>
+  <string name="email_unread_notifications">Correos sobre notificaciones sin leer</string>
+  <string name="email_unread_notifications_footer">Se configura en el servidor, igual para la app y la web.</string>
 </resources>

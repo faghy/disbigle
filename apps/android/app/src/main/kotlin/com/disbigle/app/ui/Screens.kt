@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -380,6 +381,7 @@ fun NotificationsScreen(nav: Nav) {
 @Composable
 fun NotificationRow(notification: Notification, nav: Nav) {
   val name = notification.account.name
+  val groupName = notification.group?.name ?: ""
   val (icon, summary) = when (notification.type) {
     Notification.Kind.MENTION -> Icons.Outlined.AlternateEmail to stringResource(R.string.n_mention, name)
     Notification.Kind.STATUS -> Icons.Outlined.Notifications to stringResource(R.string.n_status, name)
@@ -389,20 +391,52 @@ fun NotificationRow(notification: Notification, nav: Nav) {
     Notification.Kind.FAVOURITE -> Icons.Outlined.Favorite to stringResource(R.string.n_favourite, name)
     Notification.Kind.POLL -> Icons.Outlined.BarChart to stringResource(R.string.n_poll)
     Notification.Kind.UPDATE -> Icons.Outlined.Edit to stringResource(R.string.n_update, name)
+    Notification.Kind.GROUP_INVITE -> Icons.Outlined.GroupWork to stringResource(R.string.n_group_invite, name, groupName)
+    Notification.Kind.GROUP_REQUEST -> Icons.Outlined.GroupWork to stringResource(R.string.n_group_request, name, groupName)
+    Notification.Kind.GROUP_ACCEPTED -> Icons.Outlined.GroupWork to stringResource(R.string.n_group_accepted, groupName)
+    Notification.Kind.GROUP_POST_PENDING -> Icons.Outlined.Schedule to stringResource(R.string.n_group_post_pending, name, groupName)
+    Notification.Kind.GROUP_POST_APPROVED -> Icons.Outlined.GroupWork to stringResource(R.string.n_group_post_approved, groupName)
+    Notification.Kind.GROUP_POST_REJECTED -> Icons.Outlined.GroupWork to stringResource(R.string.n_group_post_rejected, groupName)
     Notification.Kind.UNKNOWN -> Icons.Outlined.Notifications to name
   }
   val status = notification.status
-  Column(
-    Modifier.fillMaxWidth().clickable { if (status != null) nav.status(status) else nav.account(notification.account) },
-  ) {
+  val group = notification.group
+  val linkColor = MaterialTheme.colorScheme.onSurface
+  // The person's name in the sentence opens their profile, like the picture (#37).
+  val text = remember(summary, name, linkColor) {
+    androidx.compose.ui.text.buildAnnotatedString {
+      append(summary)
+      val start = if (name.isEmpty()) -1 else summary.indexOf(name)
+      if (start >= 0 && !(notification.type in setOf(Notification.Kind.GROUP_ACCEPTED, Notification.Kind.GROUP_POST_APPROVED, Notification.Kind.GROUP_POST_REJECTED, Notification.Kind.POLL))) {
+        addLink(
+          androidx.compose.ui.text.LinkAnnotation.Clickable(
+            "account", androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = linkColor, fontWeight = FontWeight.SemiBold)),
+          ) { nav.account(notification.account) },
+          start, start + name.length,
+        )
+      }
+    }
+  }
+  fun open() {
+    when {
+      status != null -> nav.status(status)
+      group != null && notification.type == Notification.Kind.GROUP_REQUEST -> { nav.groupId(group.id); nav.groupRequestsId(group.id) }
+      group != null -> nav.groupId(group.id)
+      else -> nav.account(notification.account)
+    }
+  }
+  Column(Modifier.fillMaxWidth().clickable { open() }) {
     Row(
       Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (status == null) 12.dp else 4.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
-      Avatar(notification.account, 32.dp)
-      Text(summary, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+      Box(
+        Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable { nav.account(notification.account) }
+          .semantics { contentDescription = name },
+      ) { Avatar(notification.account, 32.dp) }
+      Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
       Text(relative(notification.created), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (status != null) {
@@ -527,19 +561,40 @@ fun SearchScreen(nav: Nav) {
     }
   }
 
-  Screen(stringResource(R.string.tab_search), nav, back = false) { modifier ->
-    LazyColumn(modifier.fillMaxSize()) {
-      item {
-        OutlinedTextField(
-          value = query,
-          onValueChange = { query = it; if (it.isEmpty()) results = null },
-          placeholder = { Text(stringResource(R.string.search_prompt)) },
-          singleLine = true,
-          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-          keyboardActions = KeyboardActions(onSearch = { search() }),
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+  // The search bar stays above the results: it hides while scrolling down and comes back as soon
+  // as you scroll up (#38). Tapping the Search tab again goes back to the top.
+  val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+  var barShown by rememberSaveable { mutableStateOf(true) }
+  val hideOnScroll = remember {
+    object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+      override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+        if (available.y < -4f) barShown = false else if (available.y > 4f) barShown = true
+        return androidx.compose.ui.geometry.Offset.Zero
       }
+    }
+  }
+  val atTop by remember { androidx.compose.runtime.derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
+  LaunchedEffect(model.searchToTop) {
+    if (model.searchToTop > 0) {
+      barShown = true
+      listState.animateScrollToItem(0)
+    }
+  }
+
+  Screen(stringResource(R.string.tab_search), nav, back = false) { modifier ->
+    Column(modifier.fillMaxSize()) {
+    androidx.compose.animation.AnimatedVisibility(visible = barShown || atTop) {
+      OutlinedTextField(
+        value = query,
+        onValueChange = { query = it; if (it.isEmpty()) results = null },
+        placeholder = { Text(stringResource(R.string.search_prompt)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { search() }),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+      )
+    }
+    LazyColumn(Modifier.fillMaxSize().nestedScroll(hideOnScroll), state = listState) {
       val found = results
       when {
         found != null -> {
@@ -583,6 +638,7 @@ fun SearchScreen(nav: Nav) {
           }
         }
       }
+    }
     }
   }
 }

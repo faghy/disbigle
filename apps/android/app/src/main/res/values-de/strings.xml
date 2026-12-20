@@ -411,4 +411,29 @@
     <item quantity="one">%1$d Anhang</item>
     <item quantity="other">%1$d Anhänge</item>
   </plurals>
+  <!-- 0.4.8 -->
+  <string name="n_group_invite">%1$s hat dich in die Gruppe %2$s eingeladen</string>
+  <string name="n_group_request">%1$s möchte %2$s beitreten</string>
+  <string name="n_group_accepted">Du bist jetzt Mitglied von %1$s</string>
+  <string name="n_group_post_pending">%1$s hat in %2$s einen Beitrag geschrieben, der auf Freigabe wartet</string>
+  <string name="n_group_post_approved">Dein Beitrag in %1$s wurde freigegeben</string>
+  <string name="n_group_post_rejected">Dein Beitrag in %1$s wurde nicht freigegeben</string>
+  <string name="alert_group_invite">%1$s hat dich in eine Gruppe eingeladen</string>
+  <string name="alert_group_request">%1$s möchte deiner Gruppe beitreten</string>
+  <string name="alert_group_accepted">Du bist jetzt Mitglied der Gruppe</string>
+  <string name="alert_group_post_pending">%1$s: ein Beitrag wartet auf Freigabe</string>
+  <string name="alert_group_post_approved">Dein Beitrag in der Gruppe wurde freigegeben</string>
+  <string name="alert_group_post_rejected">Dein Beitrag in der Gruppe wurde nicht freigegeben</string>
+  <string name="kind_group_invite">Einladungen in Gruppen</string>
+  <string name="kind_group_request">Beitrittsanfragen für deine Gruppen</string>
+  <string name="kind_group_accepted">In eine Gruppe aufgenommen</string>
+  <string name="kind_group_posts">Beiträge, die in Gruppen auf Freigabe warten</string>
+  <string name="copy_post_link">Link zum Beitrag kopieren</string>
+  <string name="copy_text">Text kopieren</string>
+  <string name="copy_web_link">Link kopieren: %1$s</string>
+  <string name="text_copied">Text kopiert</string>
+  <string name="link_copied">Link kopiert</string>
+  <string name="email">E-Mail</string>
+  <string name="email_unread_notifications">E-Mails zu ungelesenen Benachrichtigungen</string>
+  <string name="email_unread_notifications_footer">Wird auf dem Server eingestellt, gleich für App und Web.</string>
 </resources>

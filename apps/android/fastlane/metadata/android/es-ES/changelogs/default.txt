@@ -1,5 +1,5 @@
-• Grupos: encuéntralos, únete o pide unirte, lee y publica; los moderadores responden a las solicitudes
-• “A quién seguir”: personas que sugiere el servidor y cuentas activas hace poco
-• Palabras silenciadas, como en la web
-• Publicaciones programadas: elige cuándo sale una publicación y cancélala desde Ajustes
-• “Crear una cuenta” ahora te devuelve a la app al terminar
+• Notificaciones de grupos: invitaciones, solicitudes, aceptaciones y publicaciones por aprobar
+• Copia el texto de una publicación (pulsación larga, o selecciónalo en su pantalla) y sus enlaces desde el menú ⋯
+• Toca los números de me gusta y compartidos para ver quién los dio
+• En las notificaciones, la foto y el nombre abren el perfil
+• La barra de búsqueda vuelve en cuanto desplazas hacia arriba; toca Buscar otra vez para volver arriba

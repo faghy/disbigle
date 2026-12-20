@@ -1,5 +1,5 @@
-• Groupes : trouvez-les, rejoignez-les ou demandez à entrer, lisez et publiez ; les modérateurs répondent aux demandes
-• « Qui suivre » : des personnes suggérées par le serveur et des comptes actifs récemment
-• Mots masqués, comme sur le web
-• Publications programmées : choisissez quand une publication sort, et annulez-la depuis Réglages
-• « Créer un compte » vous ramène maintenant dans l'app une fois terminé
+• Notifications des groupes : invitations, demandes, acceptations et publications à approuver
+• Copiez le texte d'une publication (appui long, ou sélection dans sa page) et ses liens depuis le menu ⋯
+• Touchez les compteurs de j'aime et de partages pour voir qui les a mis
+• Dans les notifications, la photo et le nom ouvrent le profil
+• La barre de recherche revient dès que vous remontez ; touchez Rechercher pour revenir en haut

@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,6 +49,7 @@ import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
@@ -107,6 +109,7 @@ import com.disbigle.kit.act
 import com.disbigle.kit.delete
 import com.disbigle.kit.status
 import com.disbigle.kit.RichText
+import com.disbigle.kit.webLinks
 import com.disbigle.kit.translate
 import com.disbigle.kit.vote
 import java.text.DateFormat
@@ -128,6 +131,7 @@ private sealed interface HiddenNote {
 }
 
 /** One post in a list: tap to open its thread. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StatusRow(
   status: Status,
@@ -205,7 +209,17 @@ fun StatusRow(
   Column(
     modifier
       .fillMaxWidth()
-      .then(if (focused) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)) else Modifier.clickable { nav.status(shown) })
+      .then(
+        if (focused) {
+          Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f))
+        } else {
+          // A long press copies the text (#36); in the thread the text itself is selectable.
+          Modifier.combinedClickable(
+            onClick = { nav.status(shown) },
+            onLongClick = { copyText(context, RichText.plain(translation?.content ?: shown.content)) },
+          )
+        },
+      )
       .padding(horizontal = 16.dp, vertical = 10.dp),
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
@@ -240,7 +254,10 @@ fun StatusRow(
           val text = remember(content, linkColor) { richText(content, linkColor) { nav.link(shown, it, context) } }
           if (text.isNotEmpty()) {
             if (focused) {
-              Text(text, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal))
+              // Selectable, links still open with a tap (#36).
+              androidx.compose.foundation.text.selection.SelectionContainer {
+                Text(text, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal))
+              }
             } else {
               LongText(text, key = shown.id)
             }
@@ -271,7 +288,7 @@ fun StatusRow(
           ActionButton(Icons.AutoMirrored.Outlined.Reply, shown.repliesCount, false, stringResource(R.string.reply)) {
             model.composing = ComposeTarget.Reply(shown)
           }
-          // On your own posts the counts open who liked and reshared them.
+          // The counts open who liked and reshared the post (#37).
           // Only public and unlisted posts can be reshared (the server refuses the others): the
           // button says so, and asks before resharing, telling who will see it.
           val reshareable = shown.visibility == Visibility.PUBLIC || shown.visibility == Visibility.UNLISTED
@@ -279,7 +296,7 @@ fun StatusRow(
             Icons.Outlined.Repeat, shown.reblogsCount, shown.reblogged == true, stringResource(R.string.reshare),
             dimmed = !reshareable && shown.reblogged != true,
             countLabel = pluralStringResource(R.plurals.reshares_count, shown.reblogsCount, shown.reblogsCount),
-            onCountClick = if (isMine) ({ interactions = InteractionTab.RESHARES }) else null,
+            onCountClick = { interactions = InteractionTab.RESHARES },
           ) {
             when {
               shown.reblogged == true -> act(StatusAction.UNREBLOG)
@@ -291,7 +308,7 @@ fun StatusRow(
             if (shown.favourited == true) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, shown.favouritesCount,
             shown.favourited == true, stringResource(R.string.like),
             countLabel = pluralStringResource(R.plurals.likes_count, shown.favouritesCount, shown.favouritesCount),
-            onCountClick = if (isMine) ({ interactions = InteractionTab.LIKES }) else null,
+            onCountClick = { interactions = InteractionTab.LIKES },
           ) { act(if (shown.favourited == true) StatusAction.UNFAVOURITE else StatusAction.FAVOURITE) }
           ActionButton(
             if (shown.bookmarked == true) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null,
@@ -369,6 +386,19 @@ fun StatusRow(
       confirmButton = { TextButton(onClick = { actionError = null }) { Text(stringResource(R.string.ok)) } },
     )
   }
+}
+
+/** Puts a post's text on the clipboard and says so. */
+fun copyText(context: android.content.Context, text: String) {
+  if (text.isBlank()) return
+  context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("text", text))
+  android.widget.Toast.makeText(context, R.string.text_copied, android.widget.Toast.LENGTH_SHORT).show()
+}
+
+/** Puts a link on the clipboard and says so. */
+fun copyLink(context: android.content.Context, url: String) {
+  context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", url))
+  android.widget.Toast.makeText(context, R.string.link_copied, android.widget.Toast.LENGTH_SHORT).show()
 }
 
 /** In place of a post just hidden: what will no longer be shown, and the way back. */
@@ -515,12 +545,26 @@ private fun MoreMenu(
           },
         )
         DropdownMenuItem(
-          text = { Text(stringResource(R.string.copy_link)) },
+          text = { Text(stringResource(R.string.copy_post_link)) },
           leadingIcon = { Icon(Icons.Outlined.Link, null) },
-          onClick = {
-            open = false
-            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", url))
-          },
+          onClick = { open = false; copyLink(context, url) },
+        )
+      }
+      // The text, and the links written in the post (#36).
+      val plain = remember(status.content) { RichText.plain(status.content) }
+      if (plain.isNotBlank()) {
+        DropdownMenuItem(
+          text = { Text(stringResource(R.string.copy_text)) },
+          leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) },
+          onClick = { open = false; copyText(context, plain) },
+        )
+      }
+      for (link in remember(status.id, status.content) { status.webLinks().take(3) }) {
+        val host = remember(link) { runCatching { java.net.URI(link).host?.removePrefix("www.") }.getOrNull() ?: link }
+        DropdownMenuItem(
+          text = { Text(stringResource(R.string.copy_web_link, host), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+          leadingIcon = { Icon(Icons.Outlined.Link, null) },
+          onClick = { open = false; copyLink(context, link) },
         )
       }
       if (canHide) {

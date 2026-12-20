@@ -92,6 +92,8 @@ class Nav(val controller: NavHostController, private val model: AppModel) {
 
   fun groupRequests(group: com.disbigle.kit.Group) = controller.navigate("group/${group.id}/requests")
 
+  fun groupRequestsId(id: String) = controller.navigate("group/$id/requests")
+
   fun groups() = controller.navigate("groups")
 
   fun newGroup() = controller.navigate("groups/new")
@@ -168,6 +170,8 @@ fun MainScreen(model: AppModel) {
     when (route) {
       is PendingRoute.StatusId -> nav.statusId(route.id)
       is PendingRoute.AccountId -> nav.accountId(route.id)
+      is PendingRoute.GroupId -> nav.groupId(route.id)
+      is PendingRoute.GroupRequests -> { nav.groupId(route.id); nav.groupRequestsId(route.id) }
     }
   }
   // Writing opens as a screen of its own (over the tabs, without the bottom bar).
@@ -199,8 +203,13 @@ fun MainScreen(model: AppModel) {
           NavigationBarItem(
             selected = selected,
             onClick = {
-              // Tapping the current tab again goes back to its first screen.
-              if (selected) controller.popBackStack(tab.route, inclusive = false) else select(tab.route)
+              // Tapping the current tab again goes back to its first screen; on the first screen of
+              // Search, back to the top of the results.
+              when {
+                !selected -> select(tab.route)
+                tab.route == "search" && entry?.destination?.route == "search" -> model.searchToTop++
+                else -> controller.popBackStack(tab.route, inclusive = false)
+              }
             },
             icon = {
               val icon = if (selected) tab.selectedIcon else tab.icon

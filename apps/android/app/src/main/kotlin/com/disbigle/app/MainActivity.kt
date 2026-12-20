@@ -57,7 +57,10 @@ class MainActivity : ComponentActivity() {
       return
     }
     if (intent.hasExtra(EXTRA_STATUS) || intent.hasExtra(EXTRA_ACCOUNT)) {
-      model.open(intent.getStringExtra(EXTRA_STATUS), intent.getStringExtra(EXTRA_ACCOUNT))
+      model.open(
+        intent.getStringExtra(EXTRA_STATUS), intent.getStringExtra(EXTRA_ACCOUNT),
+        intent.getStringExtra(EXTRA_GROUP), intent.getStringExtra(EXTRA_KIND),
+      )
     }
     if (BuildConfig.DEBUG) {
       val server = intent.getStringExtra("server")
@@ -73,5 +76,7 @@ class MainActivity : ComponentActivity() {
   companion object {
     const val EXTRA_STATUS = "statusId"
     const val EXTRA_ACCOUNT = "accountId"
+    const val EXTRA_GROUP = "groupId"
+    const val EXTRA_KIND = "kind"
   }
 }

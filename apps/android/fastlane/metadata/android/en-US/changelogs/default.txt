@@ -1,5 +1,5 @@
-• Groups: find them, join or ask to join, read and post in them; moderators answer join requests
-• “Who to follow”: people the server suggests and accounts active lately
-• Muted words, as on the web
-• Scheduled posts: choose when a post goes out, and cancel it from Settings
-• “Create an account” now brings you back to the app when you're done
+• Group notifications: invitations, join requests, acceptances and posts to approve
+• Copy a post's text (long press, or select it in the post screen) and its links from the ⋯ menu
+• Tap the like and boost counts to see who liked or boosted
+• In notifications, the picture and the name open the profile
+• The search bar comes back as soon as you scroll up; tap Search again to go back to the top

@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Language
@@ -253,6 +254,13 @@ fun NotificationSettingsScreen(nav: Nav) {
           SwitchRow(kindLabel(kind), kind in preferences.alertKinds) { preferences.setAlertKind(kind, it) }
         }
       }
+      // Emails about what you have not seen: set on the server, the same for web and apps.
+      SectionTitle(stringResource(R.string.email))
+      val server = model.session?.server ?: ""
+      Row(stringResource(R.string.email_unread_notifications), Icons.Outlined.Email, external = true) {
+        openInBrowser(context, "$server/settings/notifications")
+      }
+      Text(stringResource(R.string.email_unread_notifications_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
     }
   }
 }
@@ -268,6 +276,10 @@ private fun kindLabel(kind: Notification.Kind): String = stringResource(
     Notification.Kind.POLL -> R.string.kind_poll
     Notification.Kind.UPDATE -> R.string.kind_update
     Notification.Kind.STATUS -> R.string.kind_status
+    Notification.Kind.GROUP_INVITE -> R.string.kind_group_invite
+    Notification.Kind.GROUP_REQUEST -> R.string.kind_group_request
+    Notification.Kind.GROUP_ACCEPTED -> R.string.kind_group_accepted
+    Notification.Kind.GROUP_POST_PENDING, Notification.Kind.GROUP_POST_APPROVED, Notification.Kind.GROUP_POST_REJECTED -> R.string.kind_group_posts
     Notification.Kind.UNKNOWN -> R.string.kind_other
   },
 )

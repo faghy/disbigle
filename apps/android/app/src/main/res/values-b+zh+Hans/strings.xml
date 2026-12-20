@@ -402,4 +402,29 @@
   <plurals name="attachments_count">
     <item quantity="other">%1$d 个附件</item>
   </plurals>
+  <!-- 0.4.8 -->
+  <string name="n_group_invite">%1$s 邀请你加入群组 %2$s</string>
+  <string name="n_group_request">%1$s 申请加入 %2$s</string>
+  <string name="n_group_accepted">你已成为 %1$s 的成员</string>
+  <string name="n_group_post_pending">%1$s 在 %2$s 发布了一条待审核的帖子</string>
+  <string name="n_group_post_approved">你在 %1$s 的帖子已通过审核</string>
+  <string name="n_group_post_rejected">你在 %1$s 的帖子未通过审核</string>
+  <string name="alert_group_invite">%1$s 邀请你加入一个群组</string>
+  <string name="alert_group_request">%1$s 申请加入你的群组</string>
+  <string name="alert_group_accepted">你已成为群组成员</string>
+  <string name="alert_group_post_pending">%1$s：一条待审核的帖子</string>
+  <string name="alert_group_post_approved">你在群组中的帖子已通过审核</string>
+  <string name="alert_group_post_rejected">你在群组中的帖子未通过审核</string>
+  <string name="kind_group_invite">群组邀请</string>
+  <string name="kind_group_request">加入你的群组的申请</string>
+  <string name="kind_group_accepted">加入群组获批</string>
+  <string name="kind_group_posts">群组中待审核的帖子</string>
+  <string name="copy_post_link">复制帖子链接</string>
+  <string name="copy_text">复制文字</string>
+  <string name="copy_web_link">复制链接：%1$s</string>
+  <string name="text_copied">文字已复制</string>
+  <string name="link_copied">链接已复制</string>
+  <string name="email">电子邮件</string>
+  <string name="email_unread_notifications">未读通知的电子邮件</string>
+  <string name="email_unread_notifications_footer">在服务器上设置，应用和网页版通用。</string>
 </resources>

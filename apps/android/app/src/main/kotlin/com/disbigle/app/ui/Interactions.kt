@@ -33,7 +33,7 @@ import com.disbigle.kit.rebloggedBy
 /** The two lists of the sheet: who liked a post and who reshared it. */
 enum class InteractionTab { LIKES, RESHARES }
 
-/** Who liked and who reshared one of your posts, in two tabs; a person opens their profile. */
+/** Who liked and who reshared a post, in two tabs; a person opens their profile. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InteractionsSheet(status: Status, start: InteractionTab, nav: Nav, onDismiss: () -> Unit) {

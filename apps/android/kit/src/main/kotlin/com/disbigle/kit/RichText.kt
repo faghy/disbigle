@@ -211,3 +211,11 @@ data class RichText(val text: String, val spans: List<Span>) {
     }
   }
 }
+
+/** The web links of a post (not its mentions and hashtags), in order and without repeats. */
+fun Status.webLinks(): List<String> {
+  val inApp = mentions.map { it.url }.toSet() + tags.map { it.url.lowercase() }.toSet()
+  return RichText.parse(content).spans.mapNotNull { it.url }
+    .filter { it !in inApp && it.lowercase() !in inApp }
+    .distinct()
+}

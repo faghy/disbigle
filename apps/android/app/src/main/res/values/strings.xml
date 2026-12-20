@@ -413,4 +413,29 @@
     <item quantity="one">%1$d attachment</item>
     <item quantity="other">%1$d attachments</item>
   </plurals>
+  <!-- 0.4.8 -->
+  <string name="n_group_invite">%1$s invited you to the group %2$s</string>
+  <string name="n_group_request">%1$s asks to join %2$s</string>
+  <string name="n_group_accepted">You are now a member of %1$s</string>
+  <string name="n_group_post_pending">%1$s wrote a post waiting for approval in %2$s</string>
+  <string name="n_group_post_approved">Your post in %1$s was approved</string>
+  <string name="n_group_post_rejected">Your post in %1$s was not approved</string>
+  <string name="alert_group_invite">%1$s invited you to a group</string>
+  <string name="alert_group_request">%1$s asks to join your group</string>
+  <string name="alert_group_accepted">You are now a member of the group</string>
+  <string name="alert_group_post_pending">%1$s: a post waiting for approval</string>
+  <string name="alert_group_post_approved">Your post in the group was approved</string>
+  <string name="alert_group_post_rejected">Your post in the group was not approved</string>
+  <string name="kind_group_invite">Invitations to groups</string>
+  <string name="kind_group_request">Requests to join your groups</string>
+  <string name="kind_group_accepted">Accepted into a group</string>
+  <string name="kind_group_posts">Posts waiting for approval in groups</string>
+  <string name="copy_post_link">Copy link to post</string>
+  <string name="copy_text">Copy text</string>
+  <string name="copy_web_link">Copy link: %1$s</string>
+  <string name="text_copied">Text copied</string>
+  <string name="link_copied">Link copied</string>
+  <string name="email">Email</string>
+  <string name="email_unread_notifications">Emails about unread notifications</string>
+  <string name="email_unread_notifications_footer">Set on the server, the same for the app and the web.</string>
 </resources>

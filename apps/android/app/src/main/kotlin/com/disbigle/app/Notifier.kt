@@ -77,10 +77,17 @@ class Preferences(context: Context) {
       prefs.edit().putString("accent", value).apply()
     }
 
-  var alertKinds by mutableStateOf(
-    prefs.getStringSet("alertKinds", null)?.map(Notification.Kind::of)?.toSet() ?: Alerts.defaultKinds,
-  )
+  var alertKinds by mutableStateOf(loadAlertKinds())
     private set
+
+  /** The chosen kinds; the group switches (new in 0.4.8) start on also for people who chose before. */
+  private fun loadAlertKinds(): Set<Notification.Kind> {
+    val saved = prefs.getStringSet("alertKinds", null)?.map(Notification.Kind::of)?.toSet() ?: return Alerts.defaultKinds
+    if (prefs.getBoolean("groupKindsAdded", false)) return saved
+    val kinds = saved + Alerts.groupKinds
+    prefs.edit().putStringSet("alertKinds", kinds.map { it.raw }.toSet()).putBoolean("groupKindsAdded", true).apply()
+    return kinds
+  }
 
   fun setAlertKind(kind: Notification.Kind, on: Boolean) {
     alertKinds = if (on) alertKinds + kind else alertKinds - kind
@@ -140,6 +147,8 @@ class Notifier(private val context: Context) {
           .setAction(Intent.ACTION_VIEW)
           .putExtra(MainActivity.EXTRA_STATUS, alert.statusId)
           .putExtra(MainActivity.EXTRA_ACCOUNT, alert.accountId)
+          .putExtra(MainActivity.EXTRA_GROUP, alert.groupId)
+          .putExtra(MainActivity.EXTRA_KIND, alert.kind.raw)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val pending = PendingIntent.getActivity(
           context, alert.id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -192,6 +201,12 @@ class Notifier(private val context: Context) {
     Notification.Kind.FOLLOW_REQUEST -> context.getString(R.string.alert_follow_request, name)
     Notification.Kind.POLL -> context.getString(R.string.alert_poll)
     Notification.Kind.UPDATE -> context.getString(R.string.alert_update, name)
+    Notification.Kind.GROUP_INVITE -> context.getString(R.string.alert_group_invite, name)
+    Notification.Kind.GROUP_REQUEST -> context.getString(R.string.alert_group_request, name)
+    Notification.Kind.GROUP_ACCEPTED -> context.getString(R.string.alert_group_accepted)
+    Notification.Kind.GROUP_POST_PENDING -> context.getString(R.string.alert_group_post_pending, name)
+    Notification.Kind.GROUP_POST_APPROVED -> context.getString(R.string.alert_group_post_approved)
+    Notification.Kind.GROUP_POST_REJECTED -> context.getString(R.string.alert_group_post_rejected)
     Notification.Kind.UNKNOWN -> name
   }
 

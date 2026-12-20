@@ -417,4 +417,29 @@
     <item quantity="one">%1$d pièce jointe</item>
     <item quantity="other">%1$d pièces jointes</item>
   </plurals>
+  <!-- 0.4.8 -->
+  <string name="n_group_invite">%1$s vous a invité dans le groupe %2$s</string>
+  <string name="n_group_request">%1$s demande à rejoindre %2$s</string>
+  <string name="n_group_accepted">Vous êtes maintenant membre de %1$s</string>
+  <string name="n_group_post_pending">%1$s a écrit une publication en attente d\'approbation dans %2$s</string>
+  <string name="n_group_post_approved">Votre publication dans %1$s a été approuvée</string>
+  <string name="n_group_post_rejected">Votre publication dans %1$s n\'a pas été approuvée</string>
+  <string name="alert_group_invite">%1$s vous a invité dans un groupe</string>
+  <string name="alert_group_request">%1$s demande à rejoindre votre groupe</string>
+  <string name="alert_group_accepted">Vous êtes maintenant membre du groupe</string>
+  <string name="alert_group_post_pending">%1$s : une publication en attente d\'approbation</string>
+  <string name="alert_group_post_approved">Votre publication dans le groupe a été approuvée</string>
+  <string name="alert_group_post_rejected">Votre publication dans le groupe n\'a pas été approuvée</string>
+  <string name="kind_group_invite">Invitations dans des groupes</string>
+  <string name="kind_group_request">Demandes pour rejoindre vos groupes</string>
+  <string name="kind_group_accepted">Acceptation dans un groupe</string>
+  <string name="kind_group_posts">Publications en attente d\'approbation dans les groupes</string>
+  <string name="copy_post_link">Copier le lien de la publication</string>
+  <string name="copy_text">Copier le texte</string>
+  <string name="copy_web_link">Copier le lien : %1$s</string>
+  <string name="text_copied">Texte copié</string>
+  <string name="link_copied">Lien copié</string>
+  <string name="email">E-mail</string>
+  <string name="email_unread_notifications">E-mails pour les notifications non lues</string>
+  <string name="email_unread_notifications_footer">Se règle sur le serveur, pareil pour l\'app et le web.</string>
 </resources>
