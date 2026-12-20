@@ -55,6 +55,24 @@ describe('groups in the apps', () => {
     ).json() as MGroup;
     const asked = (await reader.api.post(`/api/v1/groups/${closed.id}/join`)).json() as MGroup;
     expect(asked.membership).toMatchObject({ state: 'requested' });
+
+    // Group notifications: hidden from Mastodon apps, given to apps that ask for them.
+    type MNote = { id: string; type: string; group?: { id: string; handle: string } };
+    const plain = (await owner.api.get('/api/v1/notifications')).json() as MNote[];
+    expect(plain.map((n) => n.type)).not.toContain('group_request');
+    const asking = (
+      await owner.api.get(
+        '/api/v1/notifications?include_types[]=group_request&include_types[]=group_accepted',
+      )
+    ).json() as MNote[];
+    const request = asking.find((n) => n.type === 'group_request');
+    expect(request?.group).toMatchObject({ id: closed.id, handle: privateHandle });
+    const single = await owner.api.get(`/api/v1/notifications/${request?.id}`);
+    expect(single.statusCode).toBe(404);
+    const named = await owner.api.get(
+      `/api/v1/notifications/${request?.id}?include_types[]=group_request`,
+    );
+    expect(named.json()).toMatchObject({ type: 'group_request', group: { id: closed.id } });
     const waiting = (
       await owner.api.get(`/api/v1/groups/${closed.id}/members?state=requested`)
     ).json() as { account: { id: string } }[];
@@ -65,6 +83,11 @@ describe('groups in the apps', () => {
     expect(approved.statusCode).toBe(200);
     const now = (await reader.api.get(`/api/v1/groups/${closed.id}`)).json() as MGroup;
     expect(now.membership).toMatchObject({ state: 'member' });
+
+    const accepted = (
+      await reader.api.get('/api/v1/notifications?types[]=group_accepted')
+    ).json() as MNote[];
+    expect(accepted.map((n) => n.type)).toEqual(['group_accepted']);
 
     // Leaving.
     await reader.api.post(`/api/v1/groups/${group.id}/leave`);

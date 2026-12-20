@@ -166,7 +166,22 @@ export type MNotificationType =
   | 'follow_request'
   | 'favourite'
   | 'poll'
-  | 'update';
+  | 'update'
+  // Disbigle groups: only for apps that ask for them with include_types[].
+  | 'group_request'
+  | 'group_invite'
+  | 'group_accepted'
+  | 'group_post_pending'
+  | 'group_post_approved'
+  | 'group_post_rejected';
+
+export interface MNotificationGroup {
+  id: string;
+  handle: string;
+  name: string;
+  privacy: string;
+  avatar_url: string | null;
+}
 
 export interface MNotification {
   id: string;
@@ -175,6 +190,8 @@ export interface MNotification {
   created_at: string;
   account: MAccount;
   status?: MStatus | null;
+  /** Disbigle: the group of a group notification. */
+  group?: MNotificationGroup;
 }
 
 export interface MRelationship {

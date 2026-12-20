@@ -9,7 +9,11 @@ import { schema } from '@disbigle/db';
 import { and, eq, inArray, isNull, lte, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { requireUser } from '../auth.ts';
-import { groupNotificationTypes, nativeNotificationTypes } from '../entities/mappers.ts';
+import {
+  groupNotificationTypes,
+  nativeNotificationTypes,
+  requestedGroupTypes,
+} from '../entities/mappers.ts';
 import { Presenter } from '../entities/presenter.ts';
 import {
   idParam,
@@ -44,9 +48,10 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
     const query = parseQuery(request);
     const page = pageParams(query, 40, 80);
     const include = strings(query.types);
+    const wantedGroups = requestedGroupTypes([...strings(query.include_types), ...include]);
     const exclude = [
       ...nativeNotificationTypes(strings(query.exclude_types)),
-      ...groupNotificationTypes,
+      ...groupNotificationTypes.filter((type) => !wantedGroups.includes(type)),
     ];
     const types = include.length > 0 ? nativeNotificationTypes(include) : null;
     if (types && types.length === 0) return [];
@@ -93,6 +98,10 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
 
   app.get('/api/v1/notifications/:id', async (request) => {
     const user = requireUser(request, 'read:notifications');
+    const query = parseQuery(request);
+    const hidden = groupNotificationTypes.filter(
+      (type) => !requestedGroupTypes(strings(query.include_types)).includes(type),
+    );
     const rows = await ctx.db
       .select()
       .from(notifications)
@@ -100,7 +109,7 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
         and(
           eq(notifications.id, idParam(request)),
           eq(notifications.actorId, user.actorId),
-          notInArray(notifications.type, groupNotificationTypes),
+          hidden.length > 0 ? notInArray(notifications.type, hidden) : undefined,
         ),
       );
     const [notification] = await serializeNotifications(ctx, user.actorId, rows);

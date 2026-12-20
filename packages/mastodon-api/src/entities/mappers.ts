@@ -280,7 +280,10 @@ export function mapStatus(
   return result;
 }
 
-/** Group notifications have no Mastodon counterpart: apps never see them. */
+/**
+ * Group notifications have no Mastodon counterpart: left out unless an app asks for them by
+ * name with `include_types[]` (or `types[]`), so Mastodon apps never see an unknown type.
+ */
 export const groupNotificationTypes: NotificationType[] = [
   'group_request',
   'group_invite',
@@ -297,17 +300,15 @@ export function mapNotificationType(type: NotificationType): MNotificationType {
       return 'mention';
     case 'like':
       return 'favourite';
-    case 'group_request':
-    case 'group_invite':
-    case 'group_accepted':
-    case 'group_post_pending':
-    case 'group_post_approved':
-    case 'group_post_rejected':
-      // Never sent to apps (see groupNotificationTypes); a mention is the closest kind.
-      return 'mention';
     default:
+      // Group types keep their own name: only apps that asked for them get them.
       return type;
   }
+}
+
+/** The group notification types named in a request (`include_types[]` or `types[]`). */
+export function requestedGroupTypes(types: string[]): NotificationType[] {
+  return groupNotificationTypes.filter((type) => types.includes(type));
 }
 
 /** Mastodon notification types to ours (for `types[]` / `exclude_types[]`). */
@@ -319,6 +320,8 @@ export function nativeNotificationTypes(types: string[]): NotificationType[] {
       result.add('reply');
     } else if (type === 'favourite') result.add('like');
     else if (['reblog', 'follow', 'follow_request', 'poll'].includes(type)) {
+      result.add(type as NotificationType);
+    } else if ((groupNotificationTypes as string[]).includes(type)) {
       result.add(type as NotificationType);
     }
   }
@@ -333,6 +336,17 @@ export function mapNotification(ctx: MapContext, notification: Notification): MN
     created_at: notification.createdAt,
     account: mapAccount(ctx, notification.account),
     status: notification.status ? mapStatus(ctx, notification.status, { signedIn: true }) : null,
+    ...(notification.group
+      ? {
+          group: {
+            id: notification.group.id,
+            handle: notification.group.handle,
+            name: notification.group.name,
+            privacy: notification.group.privacy,
+            avatar_url: notification.group.avatarUrl,
+          },
+        }
+      : {}),
   };
 }
 

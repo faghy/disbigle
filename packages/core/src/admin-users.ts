@@ -1,6 +1,7 @@
 import { schema } from '@disbigle/db';
 import { type Locale, supportedLocales } from '@disbigle/shared';
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
+import { sendApprovalEmail } from './accounts/approval-mail.ts';
 import { sendEmailVerification } from './accounts/email-verification.ts';
 import { requestPasswordReset } from './accounts/password-reset.ts';
 import { updateProfile } from './accounts/profile.ts';
@@ -201,9 +202,12 @@ export async function resendConfirmationByAdmin(
   );
 }
 
-/** Marks the address as confirmed without the emailed link. */
+/**
+ * Marks the address as confirmed without the emailed link. An account approved before this
+ * missed the approval email (it waits for a confirmed address), so it goes out now.
+ */
 export async function confirmEmailByAdmin(
-  ctx: CoreContext,
+  ctx: AdminContext,
   adminUserId: string,
   userId: string,
 ): Promise<void> {
@@ -223,6 +227,10 @@ export async function confirmEmailByAdmin(
       email: user.email,
     },
   );
+  const { mailer } = ctx;
+  if (user.approved && mailer) {
+    await sendApprovalEmail({ ...ctx, mailer }, userId).catch(() => undefined);
+  }
 }
 
 /** Emails the person a link to choose a new password; the administrator never sees it. */

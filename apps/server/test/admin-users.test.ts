@@ -85,10 +85,15 @@ describe('admin: users', () => {
     ).toBe(200);
     expect(testMailer.sent.slice(sent).map((m) => m.to)).toEqual([waiting.user.email]);
 
+    const beforeConfirm = testMailer.sent.length;
     expect(
       (await admin.client.post(`/api/v1/admin/users/${waitingId}/confirm_email`)).statusCode,
     ).toBe(200);
     expect((await userRow(waiting.user.email))?.emailVerifiedAt).not.toBeNull();
+    // Already approved: the approval email it missed goes out now.
+    const approvalMail = testMailer.sent.slice(beforeConfirm);
+    expect(approvalMail.map((m) => m.to)).toEqual([waiting.user.email]);
+    expect(approvalMail[0]?.text).toContain('/login');
     // Already confirmed: neither again nor deletion here.
     expect(
       (await admin.client.post(`/api/v1/admin/users/${waitingId}/confirm_email`)).statusCode,
