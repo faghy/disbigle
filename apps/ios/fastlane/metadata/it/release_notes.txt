@@ -1,6 +1,5 @@
-• Gruppi: trovali, entra o chiedi di entrare, leggi e scrivi nei gruppi; i moderatori rispondono alle richieste
-• “Chi seguire”: persone da seguire per cominciare, da Cerca e dalla Home vuota
-• Parole silenziate: nascondi i post con parole o frasi che non vuoi vedere (Impostazioni → Parole silenziate)
-• Post programmati: scrivi ora, pubblica più tardi, e trovi quelli in attesa nelle Impostazioni
-• Anteprima dei link e dei video YouTube mentre scrivi
-• “Crea un account” ora ti riporta nell'app, già collegato
+• Notifiche dei gruppi: inviti, richieste di entrare, ingresso accettato e post da approvare, anche come notifiche sul telefono
+• Copia il testo di un post o un link che contiene, con una pressione prolungata o dal menu «…»
+• Chi ha messo mi piace o ricondiviso: tocca i numeri sotto un post aperto
+• Nelle notifiche, tocca la foto o il nome per aprire il profilo
+• Cerca: tocca di nuovo la scheda per tornare in cima ai risultati

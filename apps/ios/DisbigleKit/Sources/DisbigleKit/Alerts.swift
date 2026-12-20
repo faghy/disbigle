@@ -10,19 +10,29 @@ public struct LocalAlert: Equatable, Sendable {
   public let threadId: String
   public let statusId: String?
   public let accountId: String
+  /** For group notifications: the group to open. */
+  public var groupId: String? = nil
 }
 
 /** Which notifications become system notifications, and how they read. */
 public enum Alerts {
-  /** Kinds people can turn on or off, in the order the settings show them. */
+  /**
+   * Kinds people can turn on or off, in the order the settings show them. `.groupInvite` stands
+   * for every group notification (invitations, requests, members' posts to approve).
+   */
   public static let kinds: [Notification.Kind] = [
-    .mention, .reblog, .favourite, .follow, .followRequest, .poll, .update, .status,
+    .mention, .reblog, .favourite, .follow, .followRequest, .groupInvite, .poll, .update, .status,
   ]
 
   /** Kinds on by default: what someone usually wants to hear about. */
   public static let defaultKinds: Set<Notification.Kind> = [
-    .mention, .reblog, .favourite, .follow, .followRequest, .poll,
+    .mention, .reblog, .favourite, .follow, .followRequest, .groupInvite, .poll,
   ]
+
+  /** Whether a notification of `kind` is announced with the chosen `kinds`. */
+  public static func isOn(_ kind: Notification.Kind, in kinds: Set<Notification.Kind>) -> Bool {
+    kinds.contains(kind.isGroup ? .groupInvite : kind)
+  }
 
   /**
    * Alerts for the notifications newer than `lastAlertedId`, oldest first, only of the chosen
@@ -36,7 +46,7 @@ public enum Alerts {
     return
       notifications
       .filter { notification in
-        guard notification.id != lastAlertedId, kinds.contains(notification.type) else { return false }
+        guard notification.id != lastAlertedId, isOn(notification.type, in: kinds) else { return false }
         // Ids are time-ordered on Disbigle (UUIDv7); dates cover other servers.
         if let cutoff { return notification.createdAt > cutoff }
         return notification.id > lastAlertedId
@@ -52,16 +62,37 @@ public enum Alerts {
     switch notification.type {
     case .follow, .followRequest:
       body = "@\(notification.account.acct)"
+    case .groupRequest, .groupInvite, .groupAccepted:
+      body = notification.group?.name ?? ""
     default:
       body = text.count > 240 ? String(text.prefix(239)) + "…" : text
     }
+    let thread =
+      notification.status?.shown.id
+      ?? notification.group.map { "group-\($0.id)" } ?? "account-\(notification.account.id)"
     return LocalAlert(
       id: notification.id,
-      title: title(for: notification.type, name: name),
+      title: title(for: notification),
       body: body,
-      threadId: notification.status?.shown.id ?? "account-\(notification.account.id)",
+      threadId: thread,
       statusId: notification.status?.shown.id,
-      accountId: notification.account.id)
+      accountId: notification.account.id,
+      groupId: notification.group?.id)
+  }
+
+  /** The title of a notification: who did what (and in which group). */
+  public static func title(for notification: Notification) -> String {
+    let name = notification.account.name
+    guard notification.type.isGroup else { return title(for: notification.type, name: name) }
+    let group = notification.group?.name ?? ""
+    switch notification.type {
+    case .groupRequest: return String(format: localized("alert.group_request"), name, group)
+    case .groupInvite: return String(format: localized("alert.group_invite"), name, group)
+    case .groupAccepted: return String(format: localized("alert.group_accepted"), group)
+    case .groupPostPending: return String(format: localized("alert.group_post_pending"), group)
+    case .groupPostApproved: return String(format: localized("alert.group_post_approved"), group)
+    default: return String(format: localized("alert.group_post_rejected"), group)
+    }
   }
 
   public static func title(for kind: Notification.Kind, name: String) -> String {
@@ -75,13 +106,15 @@ public enum Alerts {
       case .followRequest: "alert.follow_request"
       case .poll: "alert.poll"
       case .update: "alert.update"
-      case .unknown: "alert.other"
+      case .unknown, .groupRequest, .groupInvite, .groupAccepted, .groupPostPending,
+        .groupPostApproved, .groupPostRejected:
+        "alert.other"
       }
     return String(format: localized(key), name)
   }
 
   /** The label of a kind in the settings. */
   public static func label(for kind: Notification.Kind) -> String {
-    localized("kind.\(kind.rawValue)")
+    localized(kind.isGroup ? "kind.groups" : "kind.\(kind.rawValue)")
   }
 }

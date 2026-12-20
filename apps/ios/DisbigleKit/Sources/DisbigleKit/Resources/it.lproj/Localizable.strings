@@ -18,3 +18,10 @@
 "kind.update" = "Modifiche di post che hai ricondiviso";
 "kind.status" = "Post delle persone di cui ricevi notifiche";
 "kind.unknown" = "Altro";
+"alert.group_request" = "%1$@ chiede di entrare in %2$@";
+"alert.group_invite" = "%1$@ ti ha invitato in %2$@";
+"alert.group_accepted" = "Sei entrato in %@";
+"alert.group_post_pending" = "Un post in %@ aspetta l'approvazione";
+"alert.group_post_approved" = "Il tuo post in %@ è stato approvato";
+"alert.group_post_rejected" = "Il tuo post in %@ non è stato approvato";
+"kind.groups" = "Gruppi: inviti, richieste e post da approvare";

@@ -205,3 +205,79 @@ final class DiscoveryTests: XCTestCase {
     ])
   }
 }
+
+final class GroupNotificationsTests: XCTestCase {
+  private static func groupNotification(_ type: String, id: String = "gn1") -> String {
+    """
+    {"id":"\(id)","type":"\(type)","group_key":"\(id)","created_at":"2026-12-20T10:00:00.000Z",
+    "account":\(Fixtures.account),"status":null,
+    "group":{"id":"g1","handle":"cleitext","name":"Cleitext","privacy":"public","avatar_url":null}}
+    """
+  }
+
+  func testGroupNotificationsDecodeWithTheirGroup() throws {
+    let invite = try Client.decoder.decode(
+      DisbigleKit.Notification.self, from: Data(Self.groupNotification("group_invite").utf8))
+    XCTAssertEqual(invite.type, .groupInvite)
+    XCTAssertTrue(invite.type.isGroup)
+    XCTAssertEqual(invite.group?.id, "g1")
+    XCTAssertEqual(invite.group?.name, "Cleitext")
+    let plain = try Client.decoder.decode(
+      DisbigleKit.Notification.self, from: Data(Fixtures.notification.utf8))
+    XCTAssertNil(plain.group)
+    XCTAssertFalse(plain.type.isGroup)
+  }
+
+  func testGroupAlertsTextsAndSwitch() throws {
+    func decode(_ type: String, _ id: String) throws -> DisbigleKit.Notification {
+      try Client.decoder.decode(
+        DisbigleKit.Notification.self, from: Data(Self.groupNotification(type, id: id).utf8))
+    }
+    let invite = Alerts.alert(for: try decode("group_invite", "gn1"))
+    XCTAssertEqual(invite.title, "Faghy invited you to Cleitext")
+    XCTAssertEqual(invite.body, "Cleitext")
+    XCTAssertEqual(invite.groupId, "g1")
+    XCTAssertEqual(invite.threadId, "group-g1")
+    XCTAssertEqual(Alerts.alert(for: try decode("group_request", "gn2")).title, "Faghy asked to join Cleitext")
+    XCTAssertEqual(Alerts.alert(for: try decode("group_accepted", "gn3")).title, "You joined Cleitext")
+    XCTAssertEqual(
+      Alerts.alert(for: try decode("group_post_rejected", "gn4")).title,
+      "Your post in Cleitext was not approved")
+    // One switch for every group notification.
+    XCTAssertTrue(Alerts.isOn(.groupPostPending, in: [.groupInvite]))
+    XCTAssertFalse(Alerts.isOn(.groupRequest, in: [.mention]))
+    XCTAssertEqual(Alerts.label(for: .groupInvite), "Groups: invitations, requests and posts to approve")
+    let list = [try decode("group_request", "gn9"), try decode("group_invite", "gn8")]
+    XCTAssertEqual(Alerts.newAlerts(in: list, after: "gn0", kinds: [.groupInvite]).count, 2)
+    XCTAssertTrue(Alerts.newAlerts(in: list, after: "gn0", kinds: [.mention]).isEmpty)
+  }
+
+  func testNotificationsAskForGroupTypesOnce() async throws {
+    let log = RequestLog()
+    let session = StubProtocol.session { request in
+      log.add(request.url?.query ?? "")
+      return (200, "[\(Self.groupNotification("group_invite"))]", [:])
+    }
+    let client = Client(server: URL(string: "https://x.test")!, token: "t", session: session)
+    let page = try await client.notifications(query: [URLQueryItem(name: "limit", value: "30")])
+    XCTAssertEqual(page.items.first?.type, .groupInvite)
+    _ = try await client.notifications(query: DisbigleKit.Notification.groupTypesQuery)
+    let first = log.lines[0]
+    XCTAssertTrue(first.hasPrefix("limit=30&"))
+    for kind in DisbigleKit.Notification.Kind.groupKinds {
+      XCTAssertTrue(first.contains("include_types%5B%5D=\(kind.rawValue)") || first.contains("include_types[]=\(kind.rawValue)"))
+    }
+    // Asked already: not repeated.
+    XCTAssertEqual(log.lines[1].components(separatedBy: "group_invite").count, 2)
+  }
+
+  func testWebLinksLeaveOutMentionsAndHashtags() {
+    let html = """
+      <p><span class="h-card"><a href="https://x.test/@ana" class="u-url mention">@<span>ana</span></a></span> \
+      guarda <a href="https://example.com/a?x=1&amp;y=2" rel="nofollow"><span class="invisible">https://</span>example.com/a</a> \
+      e <a href="https://x.test/tags/k-pop" class="mention hashtag" rel="tag">#<span>k-pop</span></a> \
+      e ancora <a href="https://example.com/a?x=1&amp;y=2">qui</a> <a href="mailto:a@b.c">mail</a></p>
+      """
+    XCTAssertEqual(RichText.webLinks(html).map(\.absoluteString), ["https://example.com/a?x=1&y=2"])
+  }
+}

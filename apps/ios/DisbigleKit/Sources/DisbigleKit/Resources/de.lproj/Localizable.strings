@@ -18,3 +18,10 @@
 "kind.update" = "Änderungen an Beiträgen, die du geteilt hast";
 "kind.status" = "Beiträge von Leuten, zu denen du Mitteilungen bekommst";
 "kind.unknown" = "Sonstiges";
+"alert.group_request" = "%1$@ möchte %2$@ beitreten";
+"alert.group_invite" = "%1$@ hat dich zu %2$@ eingeladen";
+"alert.group_accepted" = "Du bist %@ beigetreten";
+"alert.group_post_pending" = "Ein Beitrag in %@ wartet auf Freigabe";
+"alert.group_post_approved" = "Dein Beitrag in %@ wurde freigegeben";
+"alert.group_post_rejected" = "Dein Beitrag in %@ wurde nicht freigegeben";
+"kind.groups" = "Gruppen: Einladungen, Anfragen und Beiträge zur Freigabe";

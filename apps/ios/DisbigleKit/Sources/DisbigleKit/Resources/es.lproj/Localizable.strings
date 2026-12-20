@@ -18,3 +18,10 @@
 "kind.update" = "Ediciones de publicaciones que has compartido";
 "kind.status" = "Publicaciones de personas de las que recibes notificaciones";
 "kind.unknown" = "Otros";
+"alert.group_request" = "%1$@ pidió unirse a %2$@";
+"alert.group_invite" = "%1$@ te invitó a %2$@";
+"alert.group_accepted" = "Te uniste a %@";
+"alert.group_post_pending" = "Una publicación en %@ espera aprobación";
+"alert.group_post_approved" = "Tu publicación en %@ fue aprobada";
+"alert.group_post_rejected" = "Tu publicación en %@ no fue aprobada";
+"kind.groups" = "Grupos: invitaciones, solicitudes y publicaciones por aprobar";

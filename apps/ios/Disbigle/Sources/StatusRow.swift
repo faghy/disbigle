@@ -18,11 +18,13 @@ struct StatusRow: View {
   @State private var confirmReshare = false
   @State private var reshareBlocked = false
   @State private var actionError: String?
-  /** Who liked or reshared one of your posts, shown in a sheet. */
+  /** Who liked or reshared the post, shown in a sheet. */
   @State private var reactions: Client.Reaction?
   /** What was just hidden in place of the post, to say so and offer to undo it. */
   @State private var hidden: HiddenNote?
   @State private var reporting: ReportTarget?
+  /** "Copied" for a moment, after copying the text or a link. */
+  @State private var copied = false
 
   private enum HiddenNote: Equatable {
     case post
@@ -31,6 +33,11 @@ struct StatusRow: View {
 
   private var shown: Status { updated ?? status.shown }
   private var isMine: Bool { model.me?.id == shown.account.id }
+  /**
+   * Who liked or reshared: on your own posts everywhere, and on anyone's post in its thread
+   * (the post on top), as the web shows it.
+   */
+  private var canShowReactions: Bool { isMine || focused }
 
   var body: some View {
     if let hidden {
@@ -133,6 +140,19 @@ struct StatusRow: View {
     .onTapGesture {
       if !focused { router.go(.status(shown)) }
     }
+    // A long press copies the text or a link (the post on top of a thread selects text instead).
+    .modifier(OptionalContextMenu(enabled: !focused) { copyButtons })
+    .overlay(alignment: .bottom) {
+      if copied {
+        Text("Copied")
+          .font(.footnote.weight(.semibold))
+          .padding(.horizontal, 12)
+          .padding(.vertical, 6)
+          .background(.thinMaterial, in: Capsule())
+          .transition(.opacity)
+          .accessibilityAddTraits(.isStaticText)
+      }
+    }
     .onChange(of: status) { _, _ in updated = nil }
     .environment(\.openURL, OpenURLAction(handler: open))
     .confirmationDialog("Delete this post?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -230,7 +250,7 @@ struct StatusRow: View {
         active: shown.reblogged == true, label: "Reshare",
         dimmed: !reshareable && shown.reblogged != true,
         countLabel: "Reshares",
-        showCount: isMine ? { reactions = .reshares } : nil
+        showCount: canShowReactions ? { reactions = .reshares } : nil
       ) {
         if shown.reblogged == true {
           await act(.unreblog)
@@ -245,7 +265,7 @@ struct StatusRow: View {
         systemImage: shown.favourited == true ? "heart.fill" : "heart", count: shown.favouritesCount,
         active: shown.favourited == true, label: "Like",
         countLabel: "Likes",
-        showCount: isMine ? { reactions = .likes } : nil
+        showCount: canShowReactions ? { reactions = .likes } : nil
       ) { await act(shown.favourited == true ? .unfavourite : .favourite) }
       Spacer()
       ActionButton(
@@ -258,10 +278,12 @@ struct StatusRow: View {
           ShareLink(item: url)
           Button {
             UIPasteboard.general.url = url
+            showCopied()
           } label: {
             Label("Copy link", systemImage: "link")
           }
         }
+        copyButtons
         if canHide {
           Button {
             Task { await hidePost() }
@@ -307,6 +329,37 @@ struct StatusRow: View {
     .foregroundStyle(.secondary)
     .font(.subheadline)
     .padding(.top, 2)
+  }
+
+  /** The links written in the post (not mentions or hashtags), for "Copy link to …". */
+  private var writtenLinks: [URL] { Array(RichText.webLinks(shown.content).prefix(3)) }
+
+  @ViewBuilder private var copyButtons: some View {
+    let text = RichText.plain(translation?.content ?? shown.content)
+    if !text.isEmpty {
+      Button {
+        UIPasteboard.general.string = text
+        showCopied()
+      } label: {
+        Label("Copy text", systemImage: "doc.on.doc")
+      }
+    }
+    ForEach(writtenLinks, id: \.self) { link in
+      Button {
+        UIPasteboard.general.url = link
+        showCopied()
+      } label: {
+        Label("Copy link to \(link.host() ?? link.absoluteString)", systemImage: "link")
+      }
+    }
+  }
+
+  private func showCopied() {
+    withAnimation { copied = true }
+    Task {
+      try? await Task.sleep(for: .seconds(1.5))
+      withAnimation { copied = false }
+    }
   }
 
   private func act(_ action: Client.Action) async {
@@ -400,7 +453,7 @@ struct ActionButton: View {
   var dimmed = false
   /** What the count is, for VoiceOver when it is a button of its own. */
   var countLabel: LocalizedStringKey = ""
-  /** Set on your own posts: the count becomes a button showing who liked or reshared. */
+  /** When set, the count becomes a button showing who liked or reshared. */
   var showCount: (() -> Void)? = nil
   let action: () async -> Void
   @State private var busy = false
@@ -447,7 +500,7 @@ struct ActionButton: View {
   }
 }
 
-/** Who liked and who reshared one of your posts. */
+/** Who liked and who reshared a post. */
 struct ReactionsSheet: View {
   @Environment(AppModel.self) private var model
   @Environment(\.dismiss) private var dismiss
@@ -900,6 +953,20 @@ struct LongText: View {
           .font(.subheadline.weight(.medium))
           .buttonStyle(.borderless)
       }
+    }
+  }
+}
+
+/** A context menu only when `enabled` (an empty one would still take the long press). */
+private struct OptionalContextMenu<Items: View>: ViewModifier {
+  let enabled: Bool
+  @ViewBuilder let items: () -> Items
+
+  func body(content: Content) -> some View {
+    if enabled {
+      content.contextMenu { items() }
+    } else {
+      content
     }
   }
 }

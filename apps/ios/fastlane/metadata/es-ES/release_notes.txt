@@ -1,6 +1,5 @@
-• Grupos: encuéntralos, únete o pide unirte, lee y publica en ellos; los moderadores responden a las solicitudes
-• “A quién seguir”: personas a las que seguir para empezar, desde Buscar y desde el inicio vacío
-• Palabras silenciadas: oculta las publicaciones con palabras o frases que no quieres ver (Ajustes → Palabras silenciadas)
-• Publicaciones programadas: escribe ahora, publica más tarde, y ve las que esperan en Ajustes
-• Vista previa de enlaces y vídeos de YouTube mientras escribes
-• “Crear una cuenta” ahora te devuelve a la app, con la sesión iniciada
+• Notificaciones de grupos: invitaciones, solicitudes para unirse, solicitudes aceptadas y publicaciones por aprobar, también como notificaciones en el teléfono
+• Copia el texto de una publicación o un enlace que contenga, con una pulsación larga o desde el menú «…»
+• Quién dio me gusta o compartió: toca los números bajo una publicación abierta
+• En las notificaciones, toca la foto o el nombre para abrir el perfil
+• Buscar: toca de nuevo la pestaña para volver al principio de los resultados

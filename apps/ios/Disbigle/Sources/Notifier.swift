@@ -34,9 +34,15 @@ final class Preferences {
     sensitiveMedia = defaults.bool(forKey: "sensitiveMedia")
     notificationsOn = defaults.bool(forKey: "notificationsOn")
     badge = defaults.object(forKey: "badge") as? Bool ?? true
-    alertKinds =
+    var kinds =
       (defaults.stringArray(forKey: "alertKinds")?.compactMap(DisbigleKit.Notification.Kind.init(rawValue:)))
       .map(Set.init) ?? Alerts.defaultKinds
+    // Group notifications came with 0.4.8: on for people who chose their kinds before.
+    if !defaults.bool(forKey: "alertKindsHaveGroups") {
+      kinds.insert(.groupInvite)
+      defaults.set(true, forKey: "alertKindsHaveGroups")
+    }
+    alertKinds = kinds
   }
 }
 
@@ -103,7 +109,9 @@ final class Notifier {
       content.body = alert.body
       content.threadIdentifier = alert.threadId
       content.sound = .default
-      content.userInfo = ["statusId": alert.statusId ?? "", "accountId": alert.accountId]
+      content.userInfo = [
+        "statusId": alert.statusId ?? "", "accountId": alert.accountId, "groupId": alert.groupId ?? "",
+      ]
       try? await UNUserNotificationCenter.current().add(
         UNNotificationRequest(identifier: alert.id, content: content, trigger: nil))
     }
@@ -130,7 +138,7 @@ final class Notifier {
 /** Receives taps on system notifications. */
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
   /** Set by the app: opens what a tapped notification is about. */
-  @MainActor var onOpen: ((_ statusId: String?, _ accountId: String?) -> Void)?
+  @MainActor var onOpen: ((_ statusId: String?, _ accountId: String?, _ groupId: String?) -> Void)?
 
   func application(
     _ application: UIApplication,
@@ -146,7 +154,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     let info = response.notification.request.content.userInfo
     let statusId = (info["statusId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
     let accountId = info["accountId"] as? String
-    await MainActor.run { onOpen?(statusId, accountId) }
+    let groupId = (info["groupId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    await MainActor.run { onOpen?(statusId, accountId, groupId) }
   }
 
   /** In the app the notifications tab already shows them: no banner. */

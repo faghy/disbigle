@@ -1,6 +1,5 @@
-• Gruppen: finden, beitreten oder um Aufnahme bitten, lesen und darin posten; Moderatoren beantworten Beitrittsanfragen
-• „Wem folgen“: Leute zum Folgen für den Anfang, über die Suche und die leere Startseite
-• Stummgeschaltete Wörter: Beiträge mit Wörtern oder Sätzen ausblenden, die du nicht sehen willst (Einstellungen → Stummgeschaltete Wörter)
-• Geplante Beiträge: jetzt schreiben, später veröffentlichen, und die wartenden in den Einstellungen sehen
-• Vorschau von Links und YouTube-Videos beim Schreiben
-• „Konto erstellen“ bringt dich jetzt angemeldet zurück in die App
+• Gruppen-Benachrichtigungen: Einladungen, Beitrittsanfragen, angenommene Anfragen und Beiträge zur Freigabe, auch als Mitteilungen auf dem Handy
+• Text eines Beitrags oder einen Link darin kopieren, per langem Drücken oder über das „…“-Menü
+• Wer es mag oder geteilt hat: tippe auf die Zahlen unter einem geöffneten Beitrag
+• In den Benachrichtigungen öffnet ein Tipp auf Bild oder Namen das Profil
+• Suche: tippe erneut auf den Tab, um zum Anfang der Ergebnisse zu springen

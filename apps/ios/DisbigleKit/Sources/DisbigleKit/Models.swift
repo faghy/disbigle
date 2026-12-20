@@ -207,15 +207,39 @@ public struct Notification: Codable, Hashable, Identifiable, Sendable {
   public let createdAt: Date
   public let account: Account
   public let status: Status?
+  /** Disbigle: the group of a group notification. */
+  public let group: GroupSummary?
 
   public enum Kind: String, Codable, Sendable {
     case mention, status, reblog, follow, followRequest = "follow_request", favourite, poll, update
+    // Disbigle groups: sent only to apps that ask for them (`Notification.groupTypesQuery`).
+    case groupRequest = "group_request"
+    case groupInvite = "group_invite"
+    case groupAccepted = "group_accepted"
+    case groupPostPending = "group_post_pending"
+    case groupPostApproved = "group_post_approved"
+    case groupPostRejected = "group_post_rejected"
     case unknown
 
     public init(from decoder: Decoder) throws {
       let raw = try decoder.singleValueContainer().decode(String.self)
       self = Kind(rawValue: raw) ?? .unknown
     }
+
+    public static let groupKinds: [Kind] = [
+      .groupRequest, .groupInvite, .groupAccepted, .groupPostPending, .groupPostApproved,
+      .groupPostRejected,
+    ]
+
+    public var isGroup: Bool { Self.groupKinds.contains(self) }
+  }
+
+  /**
+   * Asks Disbigle for the group notifications too: Mastodon has no such types, so the server
+   * sends them only to apps that name them.
+   */
+  public static let groupTypesQuery: [URLQueryItem] = Kind.groupKinds.map {
+    URLQueryItem(name: "include_types[]", value: $0.rawValue)
   }
 }
 

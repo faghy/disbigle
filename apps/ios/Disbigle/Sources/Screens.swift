@@ -155,8 +155,15 @@ struct NotificationRow: View {
           .foregroundStyle(Color.brand)
           .frame(width: 24)
           .accessibilityHidden(true)
-        Avatar(account: notification.account, size: 32)
-        Text(summary).font(.subheadline).lineLimit(2)
+        // The avatar and the name lead to the person; the rest of the row to what it is about.
+        Button {
+          router.go(.account(notification.account))
+        } label: {
+          Avatar(account: notification.account, size: 32)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text("Profile of \(notification.account.name)"))
+        Text(summaryWithLinks).font(.subheadline).lineLimit(2)
         Spacer(minLength: 0)
         Text(notification.createdAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
           .font(.footnote)
@@ -178,10 +185,45 @@ struct NotificationRow: View {
     .onTapGesture {
       if let status = notification.status {
         router.go(.status(status))
+      } else if let group = notification.group {
+        router.go(.group(group.id))
       } else {
         router.go(.account(notification.account))
       }
     }
+    .environment(
+      \.openURL,
+      OpenURLAction { url in
+        guard url.scheme == Self.scheme else { return .systemAction }
+        switch url.host() {
+        case "account": router.go(.account(notification.account))
+        case "group": if let group = notification.group { router.go(.group(group.id)) }
+        default: break
+        }
+        return .handled
+      })
+  }
+
+  /** In-app links of the summary: the person's name and the group's. */
+  private static let scheme = "disbigle-row"
+
+  /** The summary with the person's name (and the group's) as links, in bold. */
+  private var summaryWithLinks: AttributedString {
+    var text = AttributedString(summary)
+    let name = notification.account.name
+    if !name.isEmpty, let range = text.range(of: name) {
+      text[range].link = URL(string: "\(Self.scheme)://account")
+      text[range].inlinePresentationIntent = .stronglyEmphasized
+      text[range].swiftUI.foregroundColor = .primary
+    }
+    if let group = notification.group?.name, !group.isEmpty,
+      let range = text.range(of: group, options: .backwards)
+    {
+      text[range].link = URL(string: "\(Self.scheme)://group")
+      text[range].inlinePresentationIntent = .stronglyEmphasized
+      text[range].swiftUI.foregroundColor = .primary
+    }
+    return text
   }
 
   private var icon: String {
@@ -194,12 +236,19 @@ struct NotificationRow: View {
     case .favourite: "heart.fill"
     case .poll: "chart.bar"
     case .update: "pencil"
+    case .groupRequest: "person.3"
+    case .groupInvite: "envelope"
+    case .groupAccepted: "person.3.fill"
+    case .groupPostPending: "hourglass"
+    case .groupPostApproved: "checkmark.circle"
+    case .groupPostRejected: "xmark.circle"
     case .unknown: "bell"
     }
   }
 
   private var summary: String {
     let name = notification.account.name
+    let group = notification.group?.name ?? ""
     return switch notification.type {
     case .mention: String(localized: "\(name) mentioned you")
     case .status: String(localized: "\(name) posted")
@@ -209,6 +258,12 @@ struct NotificationRow: View {
     case .favourite: String(localized: "\(name) liked your post")
     case .poll: String(localized: "A poll you voted in has ended")
     case .update: String(localized: "\(name) edited a post")
+    case .groupRequest: String(localized: "\(name) asked to join \(group)")
+    case .groupInvite: String(localized: "\(name) invited you to \(group)")
+    case .groupAccepted: String(localized: "You joined \(group)")
+    case .groupPostPending: String(localized: "A post in \(group) is waiting for approval")
+    case .groupPostApproved: String(localized: "Your post in \(group) was approved")
+    case .groupPostRejected: String(localized: "Your post in \(group) was not approved")
     case .unknown: name
     }
   }
@@ -305,9 +360,22 @@ struct ConversationRow: View {
   }
 }
 
+/** Counts taps on the tab that is already open: its screen scrolls back to the top. */
+private struct TabReselectKey: EnvironmentKey {
+  static let defaultValue = 0
+}
+
+extension EnvironmentValues {
+  var tabReselected: Int {
+    get { self[TabReselectKey.self] }
+    set { self[TabReselectKey.self] = newValue }
+  }
+}
+
 struct SearchScreen: View {
   @Environment(AppModel.self) private var model
   @Environment(Router.self) private var router
+  @Environment(\.tabReselected) private var reselected
   @State private var query = ""
   @State private var results: SearchResults?
   @State private var searching = false
@@ -317,7 +385,25 @@ struct SearchScreen: View {
   @State private var opened = false
 
   var body: some View {
+    ScrollViewReader { proxy in
+      list
+        .onChange(of: reselected) { _, _ in
+          withAnimation { proxy.scrollTo(Self.top, anchor: .top) }
+        }
+    }
+  }
+
+  private static let top = "search-top"
+
+  /** The field stays in the navigation bar while the results scroll under it. */
+  private var list: some View {
     List {
+      Color.clear
+        .frame(height: 0)
+        .id(Self.top)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets())
+        .accessibilityHidden(true)
       if let results {
         if !results.accounts.isEmpty {
           Section("People") {

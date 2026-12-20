@@ -130,9 +130,11 @@ final class AppModel {
   }
 
   /** Opens what a tapped notification is about. */
-  func open(statusId: String?, accountId: String?) {
+  func open(statusId: String?, accountId: String?, groupId: String? = nil) {
     if let statusId {
       pendingRoute = .statusID(statusId)
+    } else if let groupId {
+      pendingRoute = .group(groupId)
     } else if let accountId {
       pendingRoute = .accountID(accountId)
     }

@@ -18,3 +18,10 @@
 "kind.update" = "Edits of posts you reshared";
 "kind.status" = "Posts of people you get notified about";
 "kind.unknown" = "Other";
+"alert.group_request" = "%1$@ asked to join %2$@";
+"alert.group_invite" = "%1$@ invited you to %2$@";
+"alert.group_accepted" = "You joined %@";
+"alert.group_post_pending" = "A post in %@ is waiting for approval";
+"alert.group_post_approved" = "Your post in %@ was approved";
+"alert.group_post_rejected" = "Your post in %@ was not approved";
+"kind.groups" = "Groups: invitations, requests and posts to approve";

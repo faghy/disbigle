@@ -1,6 +1,5 @@
-• Groupes : trouvez-les, rejoignez-les ou demandez à y entrer, lisez et publiez ; les modérateurs répondent aux demandes
-• « Qui suivre » : des personnes à suivre pour commencer, depuis Rechercher et depuis un accueil vide
-• Mots masqués : cachez les publications avec des mots ou des phrases que vous ne voulez pas voir (Réglages → Mots masqués)
-• Publications programmées : écrivez maintenant, publiez plus tard, et retrouvez celles en attente dans les Réglages
-• Aperçu des liens et des vidéos YouTube pendant que vous écrivez
-• « Créer un compte » vous ramène maintenant dans l'app, connecté
+• Notifications des groupes : invitations, demandes pour rejoindre, demandes acceptées et publications à valider, aussi en notifications sur le téléphone
+• Copiez le texte d'une publication ou un lien qu'elle contient, par un appui long ou depuis le menu « … »
+• Qui a aimé ou repartagé : touchez les nombres sous une publication ouverte
+• Dans les notifications, touchez la photo ou le nom pour ouvrir le profil
+• Rechercher : touchez à nouveau l'onglet pour revenir en haut des résultats

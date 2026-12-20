@@ -26,7 +26,9 @@ struct DisbigleApp: App {
       .id(accent)
       .task(id: model.session?.token) { await model.refresh() }
       .onAppear {
-        delegate.onOpen = { statusId, accountId in model.open(statusId: statusId, accountId: accountId) }
+        delegate.onOpen = { statusId, accountId, groupId in
+          model.open(statusId: statusId, accountId: accountId, groupId: groupId)
+        }
       }
     }
     .onChange(of: scenePhase) { _, phase in
@@ -172,10 +174,19 @@ struct SignInView: View {
 struct MainView: View {
   @Environment(AppModel.self) private var model
   @State private var tab = "home"
+  /** Taps on the Search tab while it is open: back to the top of the results. */
+  @State private var searchReselected = 0
 
   var body: some View {
     @Bindable var model = model
-    TabView(selection: $tab) {
+    TabView(
+      selection: Binding(
+        get: { tab },
+        set: { new in
+          if new == tab && new == "search" { searchReselected += 1 }
+          tab = new
+        })
+    ) {
       TabStack { TimelineScreen() }
         .tabItem { Label("Home", systemImage: "house") }
         .tag("home")
@@ -186,7 +197,7 @@ struct MainView: View {
       TabStack { ConversationsScreen() }
         .tabItem { Label("Messages", systemImage: "envelope") }
         .tag("messages")
-      TabStack { SearchScreen() }
+      TabStack { SearchScreen().environment(\.tabReselected, searchReselected) }
         .tabItem { Label("Search", systemImage: "magnifyingglass") }
         .tag("search")
       TabStack {

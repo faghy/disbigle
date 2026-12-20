@@ -18,3 +18,10 @@
 "kind.update" = "你转发过的帖子被编辑";
 "kind.status" = "你开启了通知的人发布的帖子";
 "kind.unknown" = "其他";
+"alert.group_request" = "%1$@ 申请加入 %2$@";
+"alert.group_invite" = "%1$@ 邀请你加入 %2$@";
+"alert.group_accepted" = "你已加入 %@";
+"alert.group_post_pending" = "%@ 中有一条帖子等待审核";
+"alert.group_post_approved" = "你在 %@ 的帖子已通过审核";
+"alert.group_post_rejected" = "你在 %@ 的帖子未通过审核";
+"kind.groups" = "群组：邀请、申请和待审核的帖子";

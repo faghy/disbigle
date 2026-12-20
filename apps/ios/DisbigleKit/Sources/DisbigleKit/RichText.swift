@@ -203,3 +203,33 @@ extension RichText {
     return regex.stringByReplacingMatches(in: html, range: range, withTemplate: "$1")
   }
 }
+
+extension RichText {
+  /**
+   * The web links of a post, in order and without repeats: what "Copy link" offers. Mentions
+   * and hashtags are links too, but to people and tags, so they are left out.
+   */
+  public static func webLinks(_ html: String) -> [URL] {
+    guard let regex = try? NSRegularExpression(
+      pattern: #"<a\s([^>]*)>(.*?)</a>"#, options: [.dotMatchesLineSeparators, .caseInsensitive])
+    else { return [] }
+    var seen = Set<String>()
+    var result: [URL] = []
+    let range = NSRange(html.startIndex..., in: html)
+    for match in regex.matches(in: html, range: range) {
+      guard let attrRange = Range(match.range(at: 1), in: html),
+        let textRange = Range(match.range(at: 2), in: html)
+      else { continue }
+      let attributes = Self.attributes("a " + html[attrRange])
+      let classes = (attributes["class"] ?? "").split(separator: " ")
+      if classes.contains("mention") || classes.contains("hashtag") { continue }
+      let text = plain(String(html[textRange]))
+      if text.hasPrefix("@") || text.hasPrefix("#") { continue }
+      guard let href = attributes["href"], let url = URL(string: href),
+        ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+      else { continue }
+      if seen.insert(url.absoluteString).inserted { result.append(url) }
+    }
+    return result
+  }
+}

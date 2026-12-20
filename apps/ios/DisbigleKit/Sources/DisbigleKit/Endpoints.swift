@@ -220,8 +220,11 @@ extension Client {
 
   // MARK: Notifications and messages
 
+  /** Notifications, newest first, group ones included (see `Notification.groupTypesQuery`). */
   public func notifications(query: [URLQueryItem] = []) async throws -> Page<Notification> {
-    try await page("api/v1/notifications", query: query)
+    let asked = Set(query.filter { $0.name == "include_types[]" }.compactMap(\.value))
+    let groups = Notification.groupTypesQuery.filter { !asked.contains($0.value ?? "") }
+    return try await page("api/v1/notifications", query: query + groups)
   }
 
   public func conversations(query: [URLQueryItem] = []) async throws -> Page<Conversation> {

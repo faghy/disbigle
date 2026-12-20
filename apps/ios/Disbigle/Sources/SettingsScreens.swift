@@ -195,6 +195,7 @@ struct SafariView: UIViewControllerRepresentable {
 
 struct NotificationSettingsScreen: View {
   @Environment(AppModel.self) private var model
+  @State private var web: URL?
 
   var body: some View {
     @Bindable var preferences = model.preferences
@@ -224,9 +225,27 @@ struct NotificationSettingsScreen: View {
           }
         }
       }
+      Section {
+        Button {
+          web = model.session?.server.appending(path: "settings/notifications")
+        } label: {
+          HStack {
+            Label("Email for unread notifications", systemImage: "envelope")
+            Spacer()
+            Image(systemName: "arrow.up.forward.square").font(.footnote).foregroundStyle(.tertiary)
+          }
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+      } footer: {
+        Text("Opens your server's page.")
+      }
     }
     .navigationTitle("Notifications")
     .task { await notifier.refreshAuthorization() }
+    .sheet(item: $web) { url in
+      SafariView(url: url).ignoresSafeArea()
+    }
   }
 
   private func turn(_ on: Bool) async {
