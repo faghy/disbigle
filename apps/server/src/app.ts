@@ -33,6 +33,7 @@ import { aspectRoutes } from './routes/aspects.ts';
 import { authRoutes } from './routes/auth.ts';
 import { authorizedAppRoutes } from './routes/authorized-apps.ts';
 import { conversationRoutes } from './routes/conversations.ts';
+import { emailRoutes } from './routes/email.ts';
 import { filterRoutes } from './routes/filters.ts';
 import { groupRoutes } from './routes/groups.ts';
 import { hiddenTagRoutes } from './routes/hidden-tags.ts';
@@ -286,6 +287,7 @@ export async function buildApp(options: AppOptions) {
       await api.register(filterRoutes, { ctx, prefix: '/filters' });
       await api.register(hiddenTagRoutes, { ctx, prefix: '/hidden_tags' });
       await api.register(suggestionRoutes, { ctx, prefix: '/suggestions' });
+      await api.register(emailRoutes, { ctx, prefix: '/email' });
       await api.register(adminRoutes, {
         ctx,
         redis,

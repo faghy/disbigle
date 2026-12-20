@@ -328,7 +328,10 @@
       "iosIntro": "Auf iPhone und iPad funktionieren Mitteilungen, sobald Disbigle auf deinem Home-Bildschirm ist:",
       "iosStep1": "Tippe in Safari auf die Teilen-Taste.",
       "iosStep2": "Wähle \"Zum Home-Bildschirm\".",
-      "iosStep3": "Öffne Disbigle vom Home-Bildschirm aus und komm zu dieser Seite zurück."
+      "iosStep3": "Öffne Disbigle vom Home-Bildschirm aus und komm zu dieser Seite zurück.",
+      "emailTitle": "E-Mail",
+      "emailHint": "Bleibt eine Erwähnung, eine Antwort, eine Folgeanfrage oder eine Gruppeneinladung einen Tag lang ungelesen, schicken wir dir eine E-Mail. Höchstens eine am Tag.",
+      "emailDigest": "Schick mir eine E-Mail zu ungelesenen Benachrichtigungen"
     }
   },
   "validation": {

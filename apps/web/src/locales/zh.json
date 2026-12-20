@@ -320,7 +320,10 @@
       "iosIntro": "在 iPhone 和 iPad 上，需要把 Disbigle 添加到主屏幕后才能接收通知：",
       "iosStep1": "在 Safari 中轻点“共享”按钮。",
       "iosStep2": "选择“添加到主屏幕”。",
-      "iosStep3": "从主屏幕打开 Disbigle，再回到此页面。"
+      "iosStep3": "从主屏幕打开 Disbigle，再回到此页面。",
+      "emailTitle": "邮件",
+      "emailHint": "如果提及、回复、关注请求或群组邀请一天未读，我们会给你发一封邮件。每天最多一封。",
+      "emailDigest": "未读通知发邮件提醒我"
     }
   },
   "validation": {

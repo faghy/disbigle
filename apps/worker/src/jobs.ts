@@ -6,12 +6,14 @@ import {
   listUncachedRemoteMedia,
   listUncachedRemoteProfileImages,
   MAX_IMAGE_BYTES,
+  type Mailer,
   type MediaStorage,
   notifyEndedPolls,
   parseBlocklistCsv,
   publishDueScheduledPosts,
   purgeDeletedAccounts,
   purgeOldModerationRecords,
+  sendNotificationDigests,
   storeCachedProfileImage,
   storeCachedRemoteImage,
   syncSharedBlocklist,
@@ -41,8 +43,22 @@ function recentFailures(now = Date.now()): Set<string> {
   return new Set(failedMedia.keys());
 }
 
-export function scheduledJobs(ctx: CoreContext & { storage: MediaStorage }): Job[] {
+export function scheduledJobs(
+  ctx: CoreContext & { storage: MediaStorage; mailer?: Mailer | undefined },
+): Job[] {
+  const { mailer } = ctx;
   return [
+    {
+      // Mentions, requests and invitations left unread for a day, by email (one a day at most).
+      name: 'notification-digests',
+      every: 10 * 60 * 1000,
+      run: async () => {
+        if (!mailer) return 'no mailer';
+        if (process.env.EMAIL_DIGESTS === 'false') return 'disabled';
+        const { emailed, failed } = await sendNotificationDigests({ ...ctx, mailer });
+        return `emailed ${emailed} notification digests, ${failed} failed`;
+      },
+    },
     {
       // Posts scheduled by their authors (issue #28): one indexed query a minute, 100 at most
       // per run, so a crowd choosing the same minute is spread over a few runs.

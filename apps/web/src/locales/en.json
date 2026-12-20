@@ -328,7 +328,10 @@
       "iosIntro": "On iPhone and iPad, notifications work once Disbigle is on your Home Screen:",
       "iosStep1": "Tap the Share button in Safari.",
       "iosStep2": "Choose \"Add to Home Screen\".",
-      "iosStep3": "Open Disbigle from the Home Screen and come back to this page."
+      "iosStep3": "Open Disbigle from the Home Screen and come back to this page.",
+      "emailTitle": "Email",
+      "emailHint": "If a mention, a reply, a follow request or a group invitation stays unread for a day, we send you an email. At most one a day.",
+      "emailDigest": "Email me about unread notifications"
     }
   },
   "validation": {

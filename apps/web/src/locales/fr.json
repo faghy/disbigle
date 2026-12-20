@@ -335,7 +335,10 @@
       "iosIntro": "Sur iPhone et iPad, les notifications fonctionnent une fois Disbigle sur ton écran d'accueil :",
       "iosStep1": "Touche le bouton Partager dans Safari.",
       "iosStep2": "Choisis « Sur l'écran d'accueil ».",
-      "iosStep3": "Ouvre Disbigle depuis l'écran d'accueil et reviens sur cette page."
+      "iosStep3": "Ouvre Disbigle depuis l'écran d'accueil et reviens sur cette page.",
+      "emailTitle": "E-mail",
+      "emailHint": "Si une mention, une réponse, une demande d'abonnement ou une invitation dans un groupe reste non lue pendant un jour, on t'envoie un e-mail. Au plus un par jour.",
+      "emailDigest": "M'envoyer un e-mail pour les notifications non lues"
     }
   },
   "validation": {

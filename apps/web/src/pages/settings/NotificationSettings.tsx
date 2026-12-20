@@ -1,7 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { endpoints } from '../../api/endpoints.ts';
 import { errorMessage } from '../../api/errors.ts';
+import { queryKeys, useCurrentUser } from '../../api/queries.ts';
 import {
   Alert,
   Button,
@@ -43,7 +45,37 @@ export function NotificationSettingsPage() {
         {t('settings.notifications.title')}
       </PageTitle>
       <PushCard />
+      <EmailDigestCard />
     </>
+  );
+}
+
+/** The email about mentions, requests and invitations left unread for a day. */
+function EmailDigestCard() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const user = useCurrentUser();
+  const update = useMutation({
+    mutationFn: (emailDigest: boolean) => endpoints.updateSettings({ emailDigest }),
+    onSuccess: (me) => queryClient.setQueryData(queryKeys.me, me),
+  });
+  if (!user) return null;
+  return (
+    <Card aria-labelledby="email-digest-title" className="space-y-4">
+      <div>
+        <h2 id="email-digest-title" className="font-semibold">
+          {t('settings.notifications.emailTitle')}
+        </h2>
+        <p className="text-sm text-fg-muted">{t('settings.notifications.emailHint')}</p>
+      </div>
+      <CheckboxField
+        label={t('settings.notifications.emailDigest')}
+        checked={user.emailDigest}
+        disabled={update.isPending}
+        onChange={(event) => update.mutate(event.target.checked)}
+      />
+      {update.error ? <Alert>{errorMessage(update.error)}</Alert> : null}
+    </Card>
   );
 }
 

@@ -11,6 +11,7 @@ import {
   PushPublisher,
   processAccountImports,
   recordFailedDelivery,
+  SmtpMailer,
 } from '@disbigle/core';
 import { createDatabase } from '@disbigle/db';
 import {
@@ -29,7 +30,6 @@ import { RedisKvStore, RedisMessageQueue } from '@fedify/redis';
 import { Redis } from 'ioredis';
 import { buildApp } from './app.ts';
 import { RedisDailyCounters, RedisKeyValueStore } from './kv.ts';
-import { SmtpMailer } from './mailer.ts';
 import { findRemoteAccount } from './resolve.ts';
 import {
   connectLiveEvents,

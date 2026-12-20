@@ -40,6 +40,7 @@ export const aliceUser: CurrentUser = {
   passkeyCount: 0,
   presence: 'hidden',
   homeReplies: 'following',
+  emailDigest: true,
   moveFrom: null,
   aliases: [],
 };

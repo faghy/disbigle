@@ -54,6 +54,7 @@ export async function getCurrentUser(ctx: CoreContext, userId: string): Promise<
     passkeyCount: row.passkeyCount,
     presence: (row.user.presence as PresenceSetting | undefined) ?? 'hidden',
     homeReplies: (row.user.homeReplies as HomeRepliesSetting | undefined) ?? 'following',
+    emailDigest: row.user.emailDigest,
     moveFrom: row.user.moveFrom ?? null,
     aliases,
   };
@@ -89,13 +90,14 @@ export async function updateSettings(
   request: UpdateSettingsRequest,
 ) {
   const input = updateSettingsRequestSchema.parse(request);
-  if (input.locale || input.presence || input.homeReplies) {
+  if (input.locale || input.presence || input.homeReplies || input.emailDigest !== undefined) {
     await ctx.db
       .update(schema.users)
       .set({
         ...(input.locale ? { locale: input.locale } : {}),
         ...(input.presence ? { presence: input.presence } : {}),
         ...(input.homeReplies ? { homeReplies: input.homeReplies } : {}),
+        ...(input.emailDigest !== undefined ? { emailDigest: input.emailDigest } : {}),
         updatedAt: new Date(),
       })
       .where(eq(schema.users.id, userId));

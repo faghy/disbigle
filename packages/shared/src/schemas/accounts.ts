@@ -30,6 +30,8 @@ export const updateSettingsRequestSchema = z.object({
   locale: z.enum(supportedLocales).optional(),
   presence: z.enum(presenceSettings).optional(),
   homeReplies: z.enum(homeRepliesSettings).optional(),
+  /** The email about mentions, requests and invitations left unread for a day. */
+  emailDigest: z.boolean().optional(),
 });
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;
 
@@ -71,6 +73,8 @@ export interface CurrentUser {
   passkeyCount: number;
   presence: PresenceSetting;
   homeReplies: HomeRepliesSetting;
+  /** Whether notifications left unread for a day come by email. */
+  emailDigest: boolean;
   /** The account given at sign-up as the one this person moves from. */
   moveFrom: string | null;
   /** Former accounts linked to this one (`alsoKnownAs`), as addresses. */

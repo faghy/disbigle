@@ -20,6 +20,7 @@
     "drizzle-orm": "^0.45.4",
     "eld": "2.1.0",
     "marked": "^18.1.0",
+    "nodemailer": "^10.1.0",
     "otplib": "^13.5.0",
     "qrcode": "^1.5.4",
     "sanitize-html": "^2.18.0",
@@ -28,6 +29,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.6",
     "@types/sanitize-html": "^2.16.2",
     "@types/web-push": "^3.6.4"

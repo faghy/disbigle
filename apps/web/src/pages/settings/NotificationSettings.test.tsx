@@ -61,6 +61,25 @@ const calls = (fetchMock: ReturnType<typeof mockApi>, method: string, path: stri
   );
 
 describe('notification settings', () => {
+  it('turns the email about unread notifications off', async () => {
+    installPush();
+    const fetchMock = mockApi({
+      'GET /me': { body: aliceUser },
+      'GET /instance': instance(),
+      'PATCH /me/settings': (body) => ({ body: { ...aliceUser, ...(body as object) } }),
+    });
+    renderApp('/settings/notifications');
+    const user = userEvent.setup();
+    const box = await screen.findByRole('checkbox', {
+      name: 'Email me about unread notifications',
+    });
+    expect(box).toBeChecked();
+    await user.click(box);
+    await waitFor(() => expect(box).not.toBeChecked());
+    const [patch] = calls(fetchMock, 'PATCH', '/api/v1/me/settings');
+    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ emailDigest: false });
+  });
+
   it('subscribes this device with the VAPID key and saves the chosen alerts', async () => {
     const push = installPush();
     const fetchMock = mockApi({

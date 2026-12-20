@@ -161,6 +161,10 @@ export const users = pgTable(
     /** Set when the user deletes their account; data is purged once the deletion has federated. */
     deletionRequestedAt: timestamp('deletion_requested_at', { withTimezone: true }),
     lastSignInAt: timestamp('last_sign_in_at', { withTimezone: true }),
+    /** An email with the mentions, requests and invitations left unread for a day (on by default). */
+    emailDigest: boolean('email_digest').notNull().default(true),
+    /** When the last of those emails went out: at most one a day. */
+    lastDigestAt: timestamp('last_digest_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -772,9 +776,16 @@ export const notifications = pgTable(
     /** For group notifications (requests, invitations, approvals). */
     groupId: uuid('group_id').references(() => groups.id, { onDelete: 'cascade' }),
     readAt: timestamp('read_at', { withTimezone: true }),
+    /** Sent in an email because it stayed unread (see notification-digest.ts): never twice. */
+    emailedAt: timestamp('emailed_at', { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [index('notifications_actor_idx').on(t.actorId, t.id)],
+  (t) => [
+    index('notifications_actor_idx').on(t.actorId, t.id),
+    index('notifications_unread_unemailed_idx')
+      .on(t.createdAt)
+      .where(sql`${t.readAt} is null and ${t.emailedAt} is null`),
+  ],
 );
 
 /** URIs of deleted federated objects, so they are never re-created from stale copies. */

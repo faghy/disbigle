@@ -250,9 +250,6 @@ importers:
       ioredis:
         specifier: ^5.11.1
         version: 5.11.1
-      nodemailer:
-        specifier: ^10.1.0
-        version: 10.1.0
       zod:
         specifier: ^4.3.3
         version: 4.6.5
@@ -260,9 +257,6 @@ importers:
       '@logtape/logtape':
         specifier: ^2.4.0
         version: 2.4.0
-      '@types/nodemailer':
-        specifier: ^8.0.2
-        version: 8.0.2
       otplib:
         specifier: ^13.5.0
         version: 13.5.0
@@ -451,6 +445,9 @@ importers:
       marked:
         specifier: ^18.1.0
         version: 18.1.0
+      nodemailer:
+        specifier: ^10.1.0
+        version: 10.1.0
       otplib:
         specifier: ^13.5.0
         version: 13.5.0
@@ -470,6 +467,9 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
     devDependencies:
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
       '@types/qrcode':
         specifier: ^1.5.6
         version: 1.5.6

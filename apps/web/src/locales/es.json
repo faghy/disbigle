@@ -334,7 +334,10 @@
       "iosIntro": "En iPhone y iPad, las notificaciones funcionan cuando Disbigle está en tu pantalla de inicio:",
       "iosStep1": "Toca el botón Compartir en Safari.",
       "iosStep2": "Elige \"Añadir a pantalla de inicio\".",
-      "iosStep3": "Abre Disbigle desde la pantalla de inicio y vuelve a esta página."
+      "iosStep3": "Abre Disbigle desde la pantalla de inicio y vuelve a esta página.",
+      "emailTitle": "Correo",
+      "emailHint": "Si una mención, una respuesta, una solicitud de seguimiento o una invitación a un grupo lleva un día sin leer, te enviamos un correo. Como mucho uno al día.",
+      "emailDigest": "Envíame un correo con las notificaciones sin leer"
     }
   },
   "validation": {

@@ -46,6 +46,7 @@ export * from './social/filters.ts';
 export * from './social/groups.ts';
 export * from './social/hiding.ts';
 export * from './social/language.ts';
+export * from './social/notification-digest.ts';
 export * from './social/notification-list.ts';
 export * from './social/notifications.ts';
 export * from './social/pins.ts';

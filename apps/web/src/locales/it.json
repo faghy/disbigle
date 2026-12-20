@@ -328,7 +328,10 @@
       "iosIntro": "Su iPhone e iPad le notifiche funzionano dopo aver aggiunto Disbigle alla schermata Home:",
       "iosStep1": "Tocca il pulsante Condividi in Safari.",
       "iosStep2": "Scegli «Aggiungi alla schermata Home».",
-      "iosStep3": "Apri Disbigle dalla schermata Home e torna su questa pagina."
+      "iosStep3": "Apri Disbigle dalla schermata Home e torna su questa pagina.",
+      "emailTitle": "Email",
+      "emailHint": "Se una menzione, una risposta, una richiesta di follow o un invito in un gruppo resta non letto per un giorno, ti mandiamo un'email. Al massimo una al giorno.",
+      "emailDigest": "Mandami un'email per le notifiche non lette"
     }
   },
   "validation": {

@@ -8,8 +8,10 @@ import { loadConfig } from '@disbigle/config';
 import {
   type CoreContext,
   LocalMediaStorage,
+  MemoryMailer,
   PushPublisher,
   recordFailedDelivery,
+  SmtpMailer,
 } from '@disbigle/core';
 import { createDatabase } from '@disbigle/db';
 import {
@@ -77,7 +79,13 @@ void startDiasporaQueue(diaspora, { signal: abort.signal, concurrency: 8 });
 console.log('worker: diaspora queue started');
 
 const jobs = [
-  ...scheduledJobs({ ...ctx, storage: new LocalMediaStorage(config.MEDIA_DIR) }),
+  ...scheduledJobs({
+    ...ctx,
+    storage: new LocalMediaStorage(config.MEDIA_DIR),
+    mailer: config.SMTP_URL
+      ? new SmtpMailer(config.SMTP_URL, config.MAIL_FROM)
+      : new MemoryMailer(true),
+  }),
   {
     // Pods that know a bridged person only as `user_at_server@…` get their real name and address.
     name: 'bridged-profiles',

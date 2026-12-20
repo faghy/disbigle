@@ -260,6 +260,13 @@
       "when": 1795938496835,
       "tag": "0036_post_indexable",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797759698157,
+      "tag": "0037_notification_digest",
+      "breakpoints": true
     }
   ]
 }
