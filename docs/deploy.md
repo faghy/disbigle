@@ -142,7 +142,10 @@ The server's reverse DNS (PTR) should name a host that resolves back to its addr
 ## 8. Backups
 
 `deploy/backup.sh` saves the database (`pg_dump -Fc`), the media directory and the configuration
-to `/var/backups/disbigle`, keeping the last 14:
+to `/var/backups/disbigle`, keeping the last 14. Each backup holds a full copy of the media, but
+files unchanged since the previous one are hard links, so a night costs only what changed. To
+use another disk or back up several instances, set `DEST`, `KEEP` or `ENV_FILES` in
+`/etc/disbigle/backup.conf` (see the top of the script):
 
 ```sh
 sudo cp deploy/disbigle-backup.service deploy/disbigle-backup.timer /etc/systemd/system/
@@ -160,7 +163,7 @@ To restore (try it once on a scratch database, and compare a few counts):
 B=/var/backups/disbigle/<date>
 sudo -u postgres createdb --maintenance-db=template1 -w disbigle_restore
 cat $B/database.dump | sudo -u postgres pg_restore -w --no-owner -d disbigle_restore
-sudo tar -C /var/lib/disbigle -xzf $B/media.tar.gz      # media
+sudo rsync -a $B/media/ /var/lib/disbigle/media/          # media
 ```
 
 (`--maintenance-db=template1 -w`: on Plesk, connecting to the `postgres` database asks for a
