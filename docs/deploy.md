@@ -169,6 +169,20 @@ sudo rsync -a $B/media/ /var/lib/disbigle/media/          # media
 (`--maintenance-db=template1 -w`: on Plesk, connecting to the `postgres` database asks for a
 password; `-w` makes the command fail instead of waiting for one.)
 
+### Remote backups
+
+`deploy/backup-remote.sh` sends the same data to another machine with duplicity: a full backup
+every week, only the changes on the other nights, one month kept, all encrypted with GPG before it
+leaves the server. Install `duplicity` and `lftp`, then write `/etc/disbigle/backup-remote.conf`
+(mode 600) as described at the top of the script, and point `disbigle-backup.service` at it.
+Keep a copy of `PASSPHRASE` off the server: without it nothing can be restored.
+
+```sh
+set -a; . /etc/disbigle/backup-remote.conf; set +a
+duplicity collection-status $TARGET                 # chains and dates
+duplicity restore $TARGET /root/disbigle-restore    # latest; --time 3D for an older one
+```
+
 ## 9. Monitoring
 
 `deploy/healthcheck.sh` runs every 5 minutes: it checks the services, the app (locally and at its
