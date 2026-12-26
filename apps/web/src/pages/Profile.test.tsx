@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aliceUser, makeAccount, relationship } from '../test/fixtures.ts';
 import { instance, mockApi, renderApp, signedOut } from '../test/utils.tsx';
@@ -111,5 +112,34 @@ describe('public profile', () => {
     expect(await screen.findByRole('heading', { name: 'Dora' })).toBeInTheDocument();
     await screen.findByRole('button', { name: /Unfollow/ });
     expect(screen.queryByText(/You only see Dora's public posts here/)).not.toBeInTheDocument();
+  });
+
+  it('hides and shows the reshares of someone you follow (issue #39)', async () => {
+    const dora = makeAccount({ id: 'dora-1', username: 'dora', acct: 'dora', displayName: 'Dora' });
+    const sent: unknown[] = [];
+    mockApi({
+      'GET /me': { body: aliceUser },
+      'GET /instance': instance(),
+      'GET /accounts/lookup/dora': { body: dora },
+      'GET /accounts/relationships': {
+        body: [relationship(dora.id, { following: true, showingReblogs: true })],
+      },
+      [`GET /accounts/${dora.id}/statuses`]: { body: [] },
+      [`POST /accounts/${dora.id}/follow`]: (body: unknown) => {
+        sent.push(body);
+        const { reblogs } = body as { reblogs: boolean };
+        return { body: relationship(dora.id, { following: true, showingReblogs: reblogs }) };
+      },
+    });
+    const user = userEvent.setup();
+    renderApp('/@dora');
+    await user.click(await screen.findByRole('button', { name: 'More actions' }));
+    await user.click(screen.getByRole('button', { name: 'Hide reshares by Dora' }));
+    expect(await screen.findByText('Reshares hidden')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(screen.getByRole('button', { name: 'Show reshares by Dora' }));
+    await waitFor(() => expect(screen.queryByText('Reshares hidden')).not.toBeInTheDocument());
+    expect(sent).toEqual([{ reblogs: false }, { reblogs: true }]);
   });
 });

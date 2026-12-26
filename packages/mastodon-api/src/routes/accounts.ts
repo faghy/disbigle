@@ -376,8 +376,17 @@ export async function accountRoutes(app: FastifyInstance, deps: Deps) {
     });
   }
 
+  // Following again with `reblogs` turns their reshares on or off in the home.
+  app.post('/api/v1/accounts/:id/follow', async (request) => {
+    const user = requireUser(request, 'write:follows');
+    const id = idParam(request);
+    await loadActor(ctx, id);
+    const { fields } = await readInput(request);
+    await follow(ctx, user.actorId, id, { showReblogs: bool(fields.reblogs) });
+    return new Presenter(ctx, user.actorId).relationship(id);
+  });
+
   const actions = {
-    follow: { run: follow, scopes: ['write:follows'] },
     unfollow: { run: unfollow, scopes: ['write:follows'] },
     block: { run: block, scopes: ['write:blocks'] },
     unblock: { run: unblock, scopes: ['write:blocks'] },

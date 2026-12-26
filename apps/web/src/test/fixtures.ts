@@ -93,6 +93,7 @@ export function makeNotification(overrides: Partial<Notification> = {}): Notific
 export const relationship = (id: string, overrides: Partial<Relationship> = {}): Relationship => ({
   id,
   following: false,
+  showingReblogs: false,
   requested: false,
   followedBy: false,
   blocking: false,

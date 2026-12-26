@@ -21,6 +21,7 @@ describe('notifications page', () => {
         body: {
           id: bob.id,
           following: false,
+          showingReblogs: false,
           requested: false,
           followedBy: true,
           blocking: false,

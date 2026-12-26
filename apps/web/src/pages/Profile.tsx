@@ -276,10 +276,23 @@ function useRelationshipAction(account: Account) {
   });
 }
 
+/** Shows or hides in Home the reshares of an account you follow. */
+function useShowReblogs(account: Account) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (show: boolean) => social.showReblogs(account.id, show),
+    onSuccess: (relationship) => {
+      queryClient.setQueryData(socialKeys.relationship(account.id), relationship);
+      void queryClient.invalidateQueries({ queryKey: socialKeys.timelines });
+    },
+  });
+}
+
 function RelationshipBar({ account }: { account: Account }) {
   const { t } = useTranslation();
   const relationship = useQuery(relationshipQueryOptions(account.id));
   const action = useRelationshipAction(account);
+  const showReblogs = useShowReblogs(account);
 
   if (relationship.isPending) return <div className="mt-4 h-10" aria-hidden="true" />;
   if (relationship.isError)
@@ -349,17 +362,33 @@ function RelationshipBar({ account }: { account: Account }) {
         )}
         {rel.followedBy && <Badge>{t('profile.followsYou')}</Badge>}
         {rel.muting && <Badge>{t('profile.muted')}</Badge>}
-        <ProfileMenu account={account} relationship={rel} />
+        {(rel.following || rel.requested) && !rel.showingReblogs && (
+          <Badge>{t('profile.resharesHidden')}</Badge>
+        )}
+        <ProfileMenu
+          account={account}
+          relationship={rel}
+          onShowReblogs={(show) => showReblogs.mutate(show)}
+        />
       </div>
       {account.locked && !rel.following && !rel.requested && !rel.blocking && (
         <p className="text-sm text-fg-muted">{t('profile.lockedHint')}</p>
       )}
       {action.error && <Alert>{errorMessage(action.error)}</Alert>}
+      {showReblogs.error && <Alert>{errorMessage(showReblogs.error)}</Alert>}
     </div>
   );
 }
 
-function ProfileMenu({ account, relationship }: { account: Account; relationship: Relationship }) {
+function ProfileMenu({
+  account,
+  relationship,
+  onShowReblogs,
+}: {
+  account: Account;
+  relationship: Relationship;
+  onShowReblogs: (show: boolean) => void;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
@@ -393,6 +422,20 @@ function ProfileMenu({ account, relationship }: { account: Account; relationship
         hidden={!open}
         className="absolute right-0 z-30 mt-2 w-56 sticker rounded-2xl bg-surface p-1.5"
       >
+        {(relationship.following || relationship.requested) && (
+          <button
+            type="button"
+            className={itemClass}
+            onClick={() => {
+              setOpen(false);
+              onShowReblogs(!relationship.showingReblogs);
+            }}
+          >
+            {relationship.showingReblogs
+              ? t('profile.hideReshares', { name })
+              : t('profile.showReshares', { name })}
+          </button>
+        )}
         <button
           type="button"
           className={itemClass}

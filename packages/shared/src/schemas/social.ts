@@ -96,6 +96,11 @@ export const aspectRequestSchema = z.object({
   name: z.string().trim().min(1).max(100),
 });
 
+export const followRequestSchema = z.object({
+  /** Whether their reshares show in your home; left out, an existing choice stays. */
+  reblogs: z.boolean().optional(),
+});
+
 export const aspectMembershipsRequestSchema = z.object({
   /** Full set of aspects the account should belong to (replaces the current set). */
   aspectIds: z.array(z.uuid()).max(100),
@@ -258,6 +263,8 @@ export interface StatusContext {
 export interface Relationship {
   id: string;
   following: boolean;
+  /** Whether their reshares show in your home (you follow them, or asked to). */
+  showingReblogs: boolean;
   requested: boolean;
   followedBy: boolean;
   blocking: boolean;

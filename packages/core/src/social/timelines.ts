@@ -49,6 +49,14 @@ function homeRepliesFor(viewerActorId: string): SQL {
   )`;
 }
 
+/** Leaves out reshares by accounts whose reshares the viewer turned off (issue #39). */
+function reblogsWantedBy(viewerActorId: string): SQL {
+  return sql`(${posts.reblogOfId} is null or not exists (
+    select 1 from ${follows} where ${follows.actorId} = ${viewerActorId}
+      and ${follows.targetActorId} = ${posts.actorId} and not ${follows.showReblogs}
+  ))`;
+}
+
 /** Excludes posts from servers the admins silenced or suspended (public and tag timelines). */
 const notFromBlockedDomain = sql`not exists (
   select 1 from ${actors} inner join ${domainBlocks} on ${domainBlocks.domain} = lower(${actors.domain})
@@ -86,6 +94,7 @@ export async function streamableTo(
         notHiddenFor(viewerActorId),
         context === 'public' ? notFromBlockedDomain : undefined,
         context === 'home' && viewerActorId ? homeRepliesFor(viewerActorId) : undefined,
+        context === 'home' && viewerActorId ? reblogsWantedBy(viewerActorId) : undefined,
       ),
     );
   return Boolean(row);
@@ -142,7 +151,7 @@ export function homeTimeline(ctx: CoreContext, viewerActorId: string, query: Pag
         select 1 from ${postTags} inner join ${tagFollows} on ${tagFollows.tagId} = ${postTags.tagId}
         where ${postTags.postId} = ${posts.id} and ${tagFollows.actorId} = ${viewerActorId}
       ))
-    ) and ${homeRepliesFor(viewerActorId)}`,
+    ) and ${homeRepliesFor(viewerActorId)} and ${reblogsWantedBy(viewerActorId)}`,
     query,
     'home',
   );
@@ -208,6 +217,7 @@ export async function aspectTimeline(
     ownerActorId,
     and(
       isNull(posts.groupId),
+      reblogsWantedBy(ownerActorId),
       sql`exists (select 1 from ${aspectMemberships} where ${aspectMemberships.aspectId} = ${aspectId} and ${aspectMemberships.actorId} = ${posts.actorId})`,
     ),
     query,

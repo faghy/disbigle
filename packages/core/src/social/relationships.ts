@@ -31,12 +31,14 @@ async function isBlockedEitherWay(ctx: CoreContext, a: string, b: string): Promi
  * Follows an account. Locked accounts and every remote account get a follow request first:
  * a remote follow only becomes a follow when the other server accepts it.
  * `options.apUri` is the id of an incoming Follow activity (remote follower).
+ * `options.showReblogs` says whether their reshares show in the follower's home; following
+ * again with it changes the choice, without it leaves the choice as it is.
  */
 export async function follow(
   ctx: CoreContext,
   actorId: string,
   targetActorId: string,
-  options: { apUri?: string } = {},
+  options: { apUri?: string; showReblogs?: boolean } = {},
 ): Promise<Relationship> {
   if (actorId === targetActorId) throw new DomainError('bad_request', 'You cannot follow yourself');
   const [actor, target] = await Promise.all([getActor(ctx, actorId), getActor(ctx, targetActorId)]);
@@ -51,7 +53,11 @@ export async function follow(
     .select({ id: follows.id })
     .from(follows)
     .where(and(eq(follows.actorId, actorId), eq(follows.targetActorId, targetActorId)));
-  if (!existing) {
+  const { showReblogs } = options;
+  if (existing) {
+    if (showReblogs !== undefined)
+      await ctx.db.update(follows).set({ showReblogs }).where(eq(follows.id, existing.id));
+  } else {
     const id = uuidv7();
     const apUri = options.apUri ?? (actor.domain === null ? `${actor.apUri}#follows/${id}` : null);
     // diaspora* has no accept step: following someone there takes effect at once.
@@ -60,7 +66,7 @@ export async function follow(
     if (awaitsAccept) {
       const inserted = await ctx.db
         .insert(followRequests)
-        .values({ id, actorId, targetActorId, apUri })
+        .values({ id, actorId, targetActorId, apUri, showReblogs })
         .onConflictDoNothing()
         .returning({ id: followRequests.id });
       if (inserted.length > 0) {
@@ -70,9 +76,19 @@ export async function follow(
           fromActorId: actorId,
         });
         await emit(ctx, { type: 'follow.requested', actorId, targetActorId, apUri });
+      } else if (showReblogs !== undefined) {
+        await ctx.db
+          .update(followRequests)
+          .set({ showReblogs })
+          .where(
+            and(
+              eq(followRequests.actorId, actorId),
+              eq(followRequests.targetActorId, targetActorId),
+            ),
+          );
       }
     } else {
-      await insertFollow(ctx, actorId, targetActorId, apUri);
+      await insertFollow(ctx, actorId, targetActorId, apUri, showReblogs);
     }
   }
   return getRelationship(ctx, actorId, targetActorId);
@@ -83,11 +99,12 @@ async function insertFollow(
   actorId: string,
   targetActorId: string,
   apUri: string | null,
+  showReblogs?: boolean,
 ) {
   const id = uuidv7();
   const inserted = await ctx.db
     .insert(follows)
-    .values({ id, actorId, targetActorId, apUri })
+    .values({ id, actorId, targetActorId, apUri, showReblogs })
     .onConflictDoNothing()
     .returning({ id: follows.id });
   if (inserted.length === 0) return;
@@ -137,11 +154,11 @@ export async function acceptFollowRequest(
     .where(
       and(eq(followRequests.actorId, requesterId), eq(followRequests.targetActorId, targetActorId)),
     )
-    .returning({ apUri: followRequests.apUri });
+    .returning({ apUri: followRequests.apUri, showReblogs: followRequests.showReblogs });
   const request = removed[0];
   if (!request) throw new DomainError('not_found', 'Follow request not found');
   await clearFollowRequestNotification(ctx, targetActorId, requesterId);
-  await insertFollow(ctx, requesterId, targetActorId, request.apUri);
+  await insertFollow(ctx, requesterId, targetActorId, request.apUri, request.showReblogs);
   return getRelationship(ctx, targetActorId, requesterId);
 }
 
@@ -265,7 +282,7 @@ export async function getRelationships(
   const [following, followedBy, requested, blocking, blockedBy, muting, memberships] =
     await Promise.all([
       ctx.db
-        .select({ id: follows.targetActorId })
+        .select({ id: follows.targetActorId, showReblogs: follows.showReblogs })
         .from(follows)
         .where(and(eq(follows.actorId, actorId), inArray(follows.targetActorId, targetIds))),
       ctx.db
@@ -273,7 +290,7 @@ export async function getRelationships(
         .from(follows)
         .where(and(eq(follows.targetActorId, actorId), inArray(follows.actorId, targetIds))),
       ctx.db
-        .select({ id: followRequests.targetActorId })
+        .select({ id: followRequests.targetActorId, showReblogs: followRequests.showReblogs })
         .from(followRequests)
         .where(
           and(
@@ -310,9 +327,11 @@ export async function getRelationships(
     blockedBy,
     muting,
   ].map(set);
+  const showing = set([...following, ...requested].filter((r) => r.showReblogs));
   return targetIds.map((id) => ({
     id,
     following: fo?.has(id) ?? false,
+    showingReblogs: showing.has(id),
     requested: rq?.has(id) ?? false,
     followedBy: fb?.has(id) ?? false,
     blocking: bl?.has(id) ?? false,

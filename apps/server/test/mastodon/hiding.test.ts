@@ -59,4 +59,21 @@ describe('Mastodon API: hiding posts and hashtags', () => {
     const own = (await alice.api.post('/api/v1/statuses', form({ status: 'Mio' }))).json();
     expect((await alice.api.post(`/api/v1/statuses/${own.id}/hide`)).statusCode).toBe(400);
   });
+
+  it('turns the reshares of a followed account off with `reblogs`', async () => {
+    const alice = await mastodonUser(app);
+    const bruno = await mastodonUser(app);
+    const carla = await mastodonUser(app);
+    const follow = `/api/v1/accounts/${await accountOf(bruno)}/follow`;
+    expect((await alice.api.post(follow)).json()).toMatchObject({ showing_reblogs: true });
+    const photo = (await carla.api.post('/api/v1/statuses', form({ status: 'Una foto' }))).json();
+    await bruno.api.post(`/api/v1/statuses/${photo.id}/reblog`);
+    expect(await home(alice)).toHaveLength(1);
+
+    expect((await alice.api.post(follow, form({ reblogs: 'false' }))).json()).toMatchObject({
+      following: true,
+      showing_reblogs: false,
+    });
+    expect(await home(alice)).toHaveLength(0);
+  });
 });

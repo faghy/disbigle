@@ -267,6 +267,13 @@
       "when": 1797759698157,
       "tag": "0037_notification_digest",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798274326762,
+      "tag": "0038_follow_show_reblogs",
+      "breakpoints": true
     }
   ]
 }

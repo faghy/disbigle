@@ -354,7 +354,7 @@ export function mapRelationship(rel: Relationship, requestedBy: boolean): MRelat
   return {
     id: rel.id,
     following: rel.following,
-    showing_reblogs: rel.following,
+    showing_reblogs: rel.showingReblogs,
     notifying: false,
     languages: null,
     followed_by: rel.followedBy,

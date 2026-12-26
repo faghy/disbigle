@@ -39,7 +39,7 @@ export async function setAccountAliases(
 /** Moves followers from one account to another (both already verified). */
 async function transferLocalFollowers(ctx: CoreContext, originId: string, targetId: string) {
   const followers = await ctx.db
-    .select({ id: actors.id })
+    .select({ id: actors.id, showReblogs: follows.showReblogs })
     .from(follows)
     .innerJoin(actors, eq(actors.id, follows.actorId))
     .where(eq(follows.targetActorId, originId));
@@ -48,7 +48,8 @@ async function transferLocalFollowers(ctx: CoreContext, originId: string, target
     const [local] = await ctx.db.select().from(actors).where(eq(actors.id, follower.id));
     if (!local || local.domain !== null || local.id === targetId) continue;
     try {
-      await follow(ctx, local.id, targetId);
+      // Reshares turned off stay off after the move.
+      await follow(ctx, local.id, targetId, follower.showReblogs ? {} : { showReblogs: false });
       await unfollow(ctx, local.id, originId);
       moved += 1;
     } catch {

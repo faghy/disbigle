@@ -7,6 +7,7 @@ import { instance, mockApi, renderApp } from '../test/utils.tsx';
 const relationship = (id: string, following = false) => ({
   id,
   following,
+  showingReblogs: following,
   requested: false,
   followedBy: false,
   blocking: false,

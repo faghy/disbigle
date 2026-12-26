@@ -23,7 +23,11 @@ import {
   unmute,
 } from '@disbigle/core';
 import { schema } from '@disbigle/db';
-import { aspectMembershipsRequestSchema, paginationQuerySchema } from '@disbigle/shared';
+import {
+  aspectMembershipsRequestSchema,
+  followRequestSchema,
+  paginationQuerySchema,
+} from '@disbigle/shared';
 import type { Federation } from '@fedify/fedify';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -115,7 +119,14 @@ export async function accountRoutes(
     return (await listFollowing(ctx, (await loadActor(id)).id, page)).map(serializeAccount);
   });
 
-  const actions = { follow, unfollow, block, unblock, mute, unmute } as const;
+  app.post('/:id/follow', async (request) => {
+    const session = requireUser(request);
+    const { id } = parse(idParams, request.params);
+    const { reblogs } = parse(followRequestSchema, request.body ?? {});
+    return follow(ctx, session.actorId, id, { showReblogs: reblogs });
+  });
+
+  const actions = { unfollow, block, unblock, mute, unmute } as const;
   for (const [name, action] of Object.entries(actions)) {
     app.post(`/:id/${name}`, async (request) => {
       const session = requireUser(request);

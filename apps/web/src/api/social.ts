@@ -152,6 +152,9 @@ export const social = {
     api.get<Relationship[]>(`/accounts/relationships${queryString({ 'id[]': ids })}`),
   accountAction: (accountId: string, action: AccountAction) =>
     api.post<Relationship>(`/accounts/${id(accountId)}/${action}`),
+  /** Shows or hides in Home the reshares of an account you follow (issue #39). */
+  showReblogs: (accountId: string, reblogs: boolean) =>
+    api.post<Relationship>(`/accounts/${id(accountId)}/follow`, { reblogs }),
   setAspectMemberships: (accountId: string, aspectIds: string[]) =>
     api.put<Relationship>(`/accounts/${id(accountId)}/aspects`, { aspectIds }),
   followers: (accountId: string, page: OffsetPage = {}) =>

@@ -262,6 +262,8 @@ export const follows = pgTable(
     targetActorId: actorRef('target_actor_id'),
     /** URI of the Follow activity, when federated. */
     apUri: text('ap_uri'),
+    /** Off: their reshares stay out of the follower's home. */
+    showReblogs: boolean('show_reblogs').notNull().default(true),
     createdAt: createdAt(),
   },
   (t) => [
@@ -278,6 +280,8 @@ export const followRequests = pgTable(
     actorId: actorRef('actor_id'),
     targetActorId: actorRef('target_actor_id'),
     apUri: text('ap_uri'),
+    /** Kept for the follow, once accepted. */
+    showReblogs: boolean('show_reblogs').notNull().default(true),
     createdAt: createdAt(),
   },
   (t) => [
