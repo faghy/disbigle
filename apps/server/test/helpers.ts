@@ -34,7 +34,7 @@ export const testMailer = new MemoryMailer();
 
 export function useTestApp(
   overrides: Partial<Config> = {},
-  options: { registrationGuard?: boolean } = {},
+  options: { registrationGuard?: boolean; rateLimit?: boolean } = {},
 ) {
   let app: FastifyInstance | undefined;
   let core: CoreContext | undefined;
@@ -62,7 +62,7 @@ export function useTestApp(
       hub,
       federation,
       mailer: testMailer,
-      disableRateLimit: true,
+      disableRateLimit: !options.rateLimit,
       disableRegistrationGuard: !options.registrationGuard,
       serveMedia: true,
     });

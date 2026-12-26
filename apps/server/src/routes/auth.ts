@@ -57,6 +57,8 @@ export async function authRoutes(
   }: { ctx: CoreContext; mailer: Mailer; registrationGuard?: boolean },
 ) {
   const strict = { config: { rateLimit: { max: 10, timeWindow: '5 minutes' } } };
+  // Per address, right passwords included; wrong ones also lock the account (see core sessions).
+  const signIn = { config: { rateLimit: { max: 5, timeWindow: '5 minutes' } } };
 
   // A fresh anti-robot challenge for the sign-up form (see registration-guard.ts).
   app.get('/register/challenge', strict, async (_request, reply) => {
@@ -85,7 +87,7 @@ export async function authRoutes(
     return reply.status(201).send({ status: 'ok', user: await getCurrentUser(ctx, result.userId) });
   });
 
-  app.post('/login', strict, async (request, reply) => {
+  app.post('/login', signIn, async (request, reply) => {
     const input = parse(loginRequestSchema, request.body);
     const result = await login(ctx, input, clientInfo(request), {
       onLockout: (userId) => sendLoginWarning({ ...ctx, mailer }, userId),
