@@ -60,6 +60,9 @@ final class Notifier {
   private(set) var unread = 0
   private(set) var authorization: UNAuthorizationStatus = .notDetermined
 
+  /** Read here up to this one: a check that started before must not count them again. */
+  private var readHere = ""
+
   /** The newest notification already announced (or seen in the app). */
   private var lastAlertedId: String? {
     get { defaults.string(forKey: "lastAlertedId") }
@@ -96,7 +99,7 @@ final class Notifier {
     else { return }
     let notifications = page.items
     let marker = try? await client.notificationsReadMarker()
-    unread = notifications.filter { $0.isUnread(marker: marker) }.count
+    unread = notifications.filter { $0.isUnread(marker: marker) && $0.id > readHere }.count
     // Read on the web or on another device: no longer news here either.
     UNUserNotificationCenter.current().removeDeliveredNotifications(
       withIdentifiers: notifications.filter { !$0.isUnread(marker: marker) }.map(\.id))
@@ -128,6 +131,7 @@ final class Notifier {
 
   /** Everything up to the newest notification is read, here and on other devices. */
   func markAllRead(client: Client?, newestId: String?) async {
+    if let newestId { readHere = max(readHere, newestId) }
     unread = 0
     try? await UNUserNotificationCenter.current().setBadgeCount(0)
     UNUserNotificationCenter.current().removeAllDeliveredNotifications()
@@ -138,6 +142,7 @@ final class Notifier {
 
   func signedOut() {
     unread = 0
+    readHere = ""
     lastAlertedId = nil
     UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     Task { try? await UNUserNotificationCenter.current().setBadgeCount(0) }

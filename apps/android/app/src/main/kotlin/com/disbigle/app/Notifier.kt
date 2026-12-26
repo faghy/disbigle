@@ -108,6 +108,9 @@ class Notifier(private val context: Context) {
   var unread by mutableIntStateOf(0)
     private set
 
+  /** Read here up to this one: a check that started before must not count them again. */
+  private var readHere = ""
+
   /** The newest notification already announced (or seen in the app). */
   private var lastAlertedId: String?
     get() = prefs.getString("lastAlertedId", null)
@@ -138,7 +141,7 @@ class Notifier(private val context: Context) {
     client ?: return
     val notifications = runCatching { client.notifications(listOf("limit" to "30")).items }.getOrNull() ?: return
     val marker = runCatching { client.notificationsReadMarker() }.getOrNull()
-    unread = notifications.count { it.unread(marker) }
+    unread = notifications.count { it.unread(marker) && it.id > readHere }
     // Read on the web or on another device: no longer news here either.
     val shown = NotificationManagerCompat.from(context)
     for (n in notifications) if (!n.unread(marker)) shown.cancel(n.id, 0)
@@ -188,6 +191,7 @@ class Notifier(private val context: Context) {
 
   /** Everything up to the newest notification is read, here and on other devices. */
   suspend fun markAllRead(client: Client?, newestId: String?) {
+    if (newestId != null) readHere = maxOf(readHere, newestId)
     unread = 0
     NotificationManagerCompat.from(context).cancelAll()
     client ?: return
@@ -198,6 +202,7 @@ class Notifier(private val context: Context) {
 
   fun signedOut() {
     unread = 0
+    readHere = ""
     lastAlertedId = null
     schedule(false)
     NotificationManagerCompat.from(context).cancelAll()
