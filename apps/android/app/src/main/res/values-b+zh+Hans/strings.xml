@@ -427,4 +427,12 @@
   <string name="email">电子邮件</string>
   <string name="email_unread_notifications">未读通知的电子邮件</string>
   <string name="email_unread_notifications_footer">在服务器上设置，应用和网页版通用。</string>
+  <!-- 0.4.9 -->
+  <string name="delete_conversation">删除对话</string>
+  <string name="delete_conversation_question">要删除这个对话吗？</string>
+  <string name="delete_conversation_note">仅对你删除：其他人仍保留他们的副本。如果对方再次发来消息，你只会看到新消息。如需举报消息，请在删除前举报。</string>
+  <string name="opening_note">保存后无法撤回。到目前为止的回复和点赞者的名字仍保持私密。在其他服务器上已收到该帖子的人可能仍会看到它是私密的。</string>
+  <string name="opening_unlisted_note">保存后无法撤回。</string>
+  <string name="hide_reshares">隐藏转发</string>
+  <string name="show_reshares">显示转发</string>
 </resources>

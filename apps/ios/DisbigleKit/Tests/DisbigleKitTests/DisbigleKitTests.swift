@@ -122,6 +122,15 @@ final class ClientTests: XCTestCase {
     XCTAssertEqual(internet["indexable"].map(describe), "true")
     // Only public posts can be "Internet" posts.
     XCTAssertNil(PostDraft(text: "x", visibility: .private, indexable: true).json["indexable"])
+    var edit = PostDraft(text: "Nuovo", inReplyToId: "42", indexable: true)
+    for key in ["visibility", "in_reply_to_id", "indexable", "disbigle_visibility"] {
+      XCTAssertNil(edit.editJSON[key])
+    }
+    edit.openTo = .public
+    XCTAssertEqual(edit.editJSON["disbigle_visibility"].map(describe), "public")
+    XCTAssertEqual(edit.editJSON["indexable"].map(describe), "true")
+    edit.openTo = .unlisted
+    XCTAssertEqual(edit.editJSON["indexable"].map(describe), "false")
   }
 
   func testRequestsCarryTheTokenAndDecodeErrors() async throws {

@@ -290,6 +290,8 @@ public struct Relationship: Codable, Hashable, Identifiable, Sendable {
   public let requested: Bool
   public let blocking: Bool
   public let muting: Bool
+  /** Whether their reshares show in the home (nil: the server does not say). */
+  public let showingReblogs: Bool?
 }
 
 /** An aspect, presented by the API as a list. */

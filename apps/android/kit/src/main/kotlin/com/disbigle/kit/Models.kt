@@ -314,6 +314,8 @@ data class Relationship(
   val requested: Boolean = false,
   val blocking: Boolean = false,
   val muting: Boolean = false,
+  /** Whether their reshares show in the home (null: the server does not say). */
+  val showingReblogs: Boolean? = null,
 )
 
 /** An aspect, presented by the API as a list. */

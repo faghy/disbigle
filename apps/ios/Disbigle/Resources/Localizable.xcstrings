@@ -12673,6 +12673,244 @@
           }
         }
       }
+    },
+    "Delete conversation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterhaltung löschen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar conversación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la conversation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina conversazione"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除对话"
+          }
+        }
+      }
+    },
+    "Delete this conversation?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Unterhaltung löschen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar esta conversación?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette conversation ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare questa conversazione?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要删除这个对话吗？"
+          }
+        }
+      }
+    },
+    "It disappears only for you: the other people keep their copy. If they write again, you will see only the new messages. To report a message, do it before deleting.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie verschwindet nur für dich: Die anderen behalten ihre Kopie. Wenn sie dir wieder schreiben, siehst du nur die neuen Nachrichten. Wenn du eine Nachricht melden möchtest, tu es vor dem Löschen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desaparece solo para ti: las demás personas conservan su copia. Si te vuelven a escribir, verás solo los mensajes nuevos. Si quieres denunciar un mensaje, hazlo antes de eliminarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle disparaît seulement pour toi : les autres personnes gardent leur copie. Si elles t'écrivent à nouveau, tu ne verras que les nouveaux messages. Pour signaler un message, fais-le avant de la supprimer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparisce solo per te: le altre persone conservano la loro copia. Se ti riscrivono, vedrai solo i messaggi nuovi. Se vuoi segnalare un messaggio, fallo prima di eliminarla."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅对你删除：其他人仍保留他们的副本。如果对方再次发来消息，你只会看到新消息。如需举报消息，请在删除前举报。"
+          }
+        }
+      }
+    },
+    "Once saved, you can't go back. Replies and names of likes so far stay private. People who already got the post on other servers may still see it as private.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Speichern gibt es kein Zurück. Bisherige Antworten und die Namen hinter den Likes bleiben privat. Wer den Beitrag auf anderen Servern schon hat, sieht ihn dort vielleicht weiter als privat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez guardado, no podrás volver atrás. Las respuestas y los nombres de los Me gusta recibidos hasta ahora siguen siendo privados. Quien ya recibió la publicación en otros servidores puede seguir viéndola como privada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois enregistré, tu ne pourras pas revenir en arrière. Les réponses et les noms des j'aime reçus jusqu'ici restent privés. Les personnes qui ont déjà reçu la publication sur d'autres serveurs peuvent continuer à la voir comme privée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo aver salvato non potrai tornare indietro. Chi ha risposto o messo mi piace finora resta privato. Chi ha già ricevuto il post su altri server può continuare a vederlo come privato."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存后无法撤回。到目前为止的回复和点赞者的名字仍保持私密。在其他服务器上已收到该帖子的人可能仍会看到它是私密的。"
+          }
+        }
+      }
+    },
+    "Once saved, you can't go back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Speichern gibt es kein Zurück."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez guardado, no podrás volver atrás."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois enregistré, tu ne pourras pas revenir en arrière."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo aver salvato non potrai tornare indietro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存后无法撤回。"
+          }
+        }
+      }
+    },
+    "Hide reshares": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geteilte Beiträge ausblenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar lo que comparte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer les repartages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondi le ricondivisioni"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏转发"
+          }
+        }
+      }
+    },
+    "Show reshares": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geteilte Beiträge anzeigen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar lo que comparte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les repartages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra le ricondivisioni"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示转发"
+          }
+        }
+      }
     }
   }
 }

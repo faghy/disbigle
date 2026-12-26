@@ -442,4 +442,12 @@
   <string name="email">Correo</string>
   <string name="email_unread_notifications">Correos sobre notificaciones sin leer</string>
   <string name="email_unread_notifications_footer">Se configura en el servidor, igual para la app y la web.</string>
+  <!-- 0.4.9 -->
+  <string name="delete_conversation">Eliminar conversación</string>
+  <string name="delete_conversation_question">¿Eliminar esta conversación?</string>
+  <string name="delete_conversation_note">Desaparece solo para ti: las demás personas conservan su copia. Si te vuelven a escribir, verás solo los mensajes nuevos. Si quieres denunciar un mensaje, hazlo antes de eliminarla.</string>
+  <string name="opening_note">Una vez guardado, no podrás volver atrás. Las respuestas y los nombres de los Me gusta recibidos hasta ahora siguen siendo privados. Quien ya recibió la publicación en otros servidores puede seguir viéndola como privada.</string>
+  <string name="opening_unlisted_note">Una vez guardado, no podrás volver atrás.</string>
+  <string name="hide_reshares">Ocultar lo que comparte</string>
+  <string name="show_reshares">Mostrar lo que comparte</string>
 </resources>

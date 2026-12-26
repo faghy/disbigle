@@ -31,10 +31,12 @@ final class ChatTests: XCTestCase {
     XCTAssertEqual(page.presence, ["1": "busy"])
     _ = try await client.chat("c1", maxId: "m1")
     try await client.presence(active: true)
+    try await client.delete(conversation: "c1")
     XCTAssertEqual(log.lines, [
       "GET /api/v1/conversations/c1/messages",
       "GET /api/v1/conversations/c1/messages?max_id=m1",
       "POST /api/v1/disbigle/presence",
+      "DELETE /api/v1/conversations/c1",
     ])
   }
 

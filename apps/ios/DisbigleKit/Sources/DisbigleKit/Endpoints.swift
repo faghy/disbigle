@@ -39,6 +39,8 @@ public struct PostDraft: Sendable {
   public var indexable: Bool
   /** A post in a group, which decides who reads it (Disbigle extension). */
   public var groupId: String?
+  /** Editing: opens the post to more people, public or unlisted (Disbigle extension). Nil leaves its audience alone. */
+  public var openTo: Visibility?
 
   public init(
     text: String = "", visibility: Visibility = .public, spoilerText: String = "",
@@ -101,6 +103,19 @@ public struct PostDraft: Sendable {
     }
     return body
   }
+
+  /** The body of an edit: who reads the post stays as it is, unless `openTo` widens it. */
+  var editJSON: [String: JSONValue] {
+    var body = json
+    for key in ["visibility", "in_reply_to_id", "aspect_ids", "group_id", "indexable"] {
+      body.removeValue(forKey: key)
+    }
+    if let openTo {
+      body["disbigle_visibility"] = .string(openTo.rawValue)
+      body["indexable"] = .bool(indexable && openTo == .public)
+    }
+    return body
+  }
 }
 
 extension Client {
@@ -154,12 +169,7 @@ extension Client {
    * left out are removed.
    */
   public func edit(_ id: String, _ draft: PostDraft) async throws -> Status {
-    var body = draft.json
-    body.removeValue(forKey: "visibility")
-    body.removeValue(forKey: "in_reply_to_id")
-    body.removeValue(forKey: "aspect_ids")
-    body.removeValue(forKey: "group_id")
-    return try await call("PUT", "api/v1/statuses/\(id)", body: .json(body))
+    try await call("PUT", "api/v1/statuses/\(id)", body: .json(draft.editJSON))
   }
 
   /** The markdown source of one of your posts, to edit it. */
@@ -273,6 +283,11 @@ extension Client {
     try await perform("POST", "api/v1/reports", body: .form(form))
   }
 
+  /** Deletes a conversation for you only: the other people keep their copy. */
+  public func delete(conversation id: String) async throws {
+    try await perform("DELETE", "api/v1/conversations/\(id)")
+  }
+
   public func markRead(conversation id: String) async throws {
     try await perform("POST", "api/v1/conversations/\(id)/read")
   }
@@ -299,6 +314,11 @@ extension Client {
 
   public func follow(_ accountId: String) async throws -> Relationship {
     try await call("POST", "api/v1/accounts/\(accountId)/follow")
+  }
+
+  /** Shows or hides, in the home, what someone you follow reshares. */
+  public func showReshares(_ show: Bool, of accountId: String) async throws -> Relationship {
+    try await call("POST", "api/v1/accounts/\(accountId)/follow", body: .json(["reblogs": .bool(show)]))
   }
 
   public func unfollow(_ accountId: String) async throws -> Relationship {

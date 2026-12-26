@@ -438,4 +438,12 @@
   <string name="email">Email</string>
   <string name="email_unread_notifications">Emails about unread notifications</string>
   <string name="email_unread_notifications_footer">Set on the server, the same for the app and the web.</string>
+  <!-- 0.4.9 -->
+  <string name="delete_conversation">Delete conversation</string>
+  <string name="delete_conversation_question">Delete this conversation?</string>
+  <string name="delete_conversation_note">It disappears only for you: the other people keep their copy. If they write again, you will see only the new messages. To report a message, do it before deleting.</string>
+  <string name="opening_note">Once saved, you can\'t go back. Replies and names of likes so far stay private. People who already got the post on other servers may still see it as private.</string>
+  <string name="opening_unlisted_note">Once saved, you can\'t go back.</string>
+  <string name="hide_reshares">Hide reshares</string>
+  <string name="show_reshares">Show reshares</string>
 </resources>

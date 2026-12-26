@@ -1,5 +1,3 @@
-• Notifications des groupes : invitations, demandes pour rejoindre, demandes acceptées et publications à valider, aussi en notifications sur le téléphone
-• Copiez le texte d'une publication ou un lien qu'elle contient, par un appui long ou depuis le menu « … »
-• Qui a aimé ou repartagé : touchez les nombres sous une publication ouverte
-• Dans les notifications, touchez la photo ou le nom pour ouvrir le profil
-• Rechercher : touchez à nouveau l'onglet pour revenir en haut des résultats
+• En modifiant une publication, tu peux changer qui la voit : ouvre-la à plus de monde, jusqu'à tout le web
+• Supprime une conversation de tes messages, seulement pour toi
+• Masque les repartages d'une personne que tu suis, depuis le menu de son profil

@@ -1,5 +1,3 @@
-• Gruppen-Benachrichtigungen: Einladungen, Beitrittsanfragen, angenommene Anfragen und Beiträge zur Freigabe, auch als Mitteilungen auf dem Handy
-• Text eines Beitrags oder einen Link darin kopieren, per langem Drücken oder über das „…“-Menü
-• Wer es mag oder geteilt hat: tippe auf die Zahlen unter einem geöffneten Beitrag
-• In den Benachrichtigungen öffnet ein Tipp auf Bild oder Namen das Profil
-• Suche: tippe erneut auf den Tab, um zum Anfang der Ergebnisse zu springen
+• Beim Bearbeiten eines Beitrags kannst du ändern, wer ihn sieht: für mehr Leute, bis zum ganzen Web
+• Lösche eine Unterhaltung aus deinen Nachrichten, nur für dich
+• Blende im Profilmenü aus, was jemand teilt, dem du folgst

@@ -44,6 +44,8 @@ data class PostDraft(
   val indexable: Boolean = false,
   /** Posts in a group, which decides who reads it (Disbigle extension; `visibility` is then ignored). */
   val groupId: String? = null,
+  /** Editing: opens the post to more people, public or unlisted (Disbigle extension). Null leaves its audience alone. */
+  val openTo: Visibility? = null,
 ) {
   data class PollDraft(val options: List<String>, val expiresIn: Int, val multiple: Boolean)
 
@@ -64,6 +66,9 @@ data class PostDraft(
       }
       if (indexable && groupId == null && aspectIds.isEmpty() && visibility == Visibility.PUBLIC) put("indexable", true)
       inReplyToId?.let { put("in_reply_to_id", it) }
+    } else if (openTo != null) {
+      put("disbigle_visibility", openTo.raw)
+      put("indexable", indexable && openTo == Visibility.PUBLIC)
     }
     poll?.let {
       put("poll", buildJsonObject {
@@ -182,6 +187,9 @@ suspend fun Client.conversations(query: Query = emptyList()): Page<Conversation>
 
 suspend fun Client.markConversationRead(id: String) = perform("POST", "api/v1/conversations/$id/read")
 
+/** Deletes a conversation for you only: the other people keep their copy. */
+suspend fun Client.deleteConversation(id: String) = perform("DELETE", "api/v1/conversations/$id")
+
 /** A page of a conversation's messages, newest first (`maxId` for older ones), with who saw them and who is around. */
 suspend fun Client.chat(id: String, maxId: String? = null): ChatPage =
   get("api/v1/conversations/$id/messages", listOfNotNull(maxId?.let { "max_id" to it }))
@@ -225,6 +233,10 @@ suspend fun Client.relationship(accountId: String): Relationship? =
   get<List<Relationship>>("api/v1/accounts/relationships", listOf("id[]" to accountId)).firstOrNull()
 
 suspend fun Client.follow(accountId: String): Relationship = call("POST", "api/v1/accounts/$accountId/follow")
+
+/** Shows or hides, in the home, what someone you follow reshares. */
+suspend fun Client.showReshares(accountId: String, show: Boolean): Relationship =
+  call("POST", "api/v1/accounts/$accountId/follow", body = Client.Body.Form(listOf("reblogs" to show.toString())))
 
 suspend fun Client.unfollow(accountId: String): Relationship = call("POST", "api/v1/accounts/$accountId/unfollow")
 

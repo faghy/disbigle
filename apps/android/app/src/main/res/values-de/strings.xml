@@ -436,4 +436,12 @@
   <string name="email">E-Mail</string>
   <string name="email_unread_notifications">E-Mails zu ungelesenen Benachrichtigungen</string>
   <string name="email_unread_notifications_footer">Wird auf dem Server eingestellt, gleich für App und Web.</string>
+  <!-- 0.4.9 -->
+  <string name="delete_conversation">Unterhaltung löschen</string>
+  <string name="delete_conversation_question">Diese Unterhaltung löschen?</string>
+  <string name="delete_conversation_note">Sie verschwindet nur für dich: Die anderen behalten ihre Kopie. Wenn sie dir wieder schreiben, siehst du nur die neuen Nachrichten. Wenn du eine Nachricht melden möchtest, tu es vor dem Löschen.</string>
+  <string name="opening_note">Nach dem Speichern gibt es kein Zurück. Bisherige Antworten und die Namen hinter den Likes bleiben privat. Wer den Beitrag auf anderen Servern schon hat, sieht ihn dort vielleicht weiter als privat.</string>
+  <string name="opening_unlisted_note">Nach dem Speichern gibt es kein Zurück.</string>
+  <string name="hide_reshares">Geteilte Beiträge ausblenden</string>
+  <string name="show_reshares">Geteilte Beiträge anzeigen</string>
 </resources>

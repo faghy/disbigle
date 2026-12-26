@@ -442,4 +442,12 @@
   <string name="email">Email</string>
   <string name="email_unread_notifications">Email per le notifiche non lette</string>
   <string name="email_unread_notifications_footer">Si imposta sul server, vale per l\'app e per il web.</string>
+  <!-- 0.4.9 -->
+  <string name="delete_conversation">Elimina conversazione</string>
+  <string name="delete_conversation_question">Eliminare questa conversazione?</string>
+  <string name="delete_conversation_note">Sparisce solo per te: le altre persone conservano la loro copia. Se ti riscrivono, vedrai solo i messaggi nuovi. Se vuoi segnalare un messaggio, fallo prima di eliminarla.</string>
+  <string name="opening_note">Dopo aver salvato non potrai tornare indietro. Chi ha risposto o messo mi piace finora resta privato. Chi ha già ricevuto il post su altri server può continuare a vederlo come privato.</string>
+  <string name="opening_unlisted_note">Dopo aver salvato non potrai tornare indietro.</string>
+  <string name="hide_reshares">Nascondi le ricondivisioni</string>
+  <string name="show_reshares">Mostra le ricondivisioni</string>
 </resources>

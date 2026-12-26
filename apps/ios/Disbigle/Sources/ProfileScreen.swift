@@ -101,6 +101,15 @@ struct ProfileScreen: View {
             if let url = URL(string: account.url) {
               ShareLink(item: url)
             }
+            if let relationship, relationship.following, let reshares = relationship.showingReblogs {
+              Button {
+                Task { await showReshares(!reshares) }
+              } label: {
+                Label(
+                  reshares ? LocalizedStringKey("Hide reshares") : "Show reshares",
+                  systemImage: "arrow.2.squarepath")
+              }
+            }
             Button {
               Task { await act(relationship?.muting == true ? .unmute : .mute) }
             } label: {
@@ -330,6 +339,10 @@ struct ProfileScreen: View {
       Text(value, format: .number.notation(.compactName)).bold()
       Text(label).foregroundStyle(.secondary)
     }
+  }
+
+  private func showReshares(_ show: Bool) async {
+    if let updated = try? await model.client?.showReshares(show, of: account.id) { relationship = updated }
   }
 
   private func followButton(_ relationship: Relationship) -> some View {

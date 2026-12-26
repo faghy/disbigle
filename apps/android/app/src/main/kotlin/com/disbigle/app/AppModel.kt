@@ -65,6 +65,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     private set
   /** The last post scheduled from this app, for the scheduled list to reload. */
   var lastScheduled by mutableStateOf<com.disbigle.kit.ScheduledStatus?>(null)
+  /** The conversation just deleted from its chat, for the list to drop it. */
+  var deletedConversation by mutableStateOf<String?>(null)
   /** A sign-in waiting for the browser to come back with the code (kept on disk: Android may stop the app meanwhile). */
   private var signingIn: SignIn?
     get() = SessionStore.loadPending(getApplication())

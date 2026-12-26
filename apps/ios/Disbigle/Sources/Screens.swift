@@ -274,6 +274,8 @@ struct ConversationsScreen: View {
   @Environment(Router.self) private var router
   @State private var list: PagedList<Conversation>?
   @State private var openedDebugChat = false
+  @State private var deleting: Conversation?
+  @State private var error: String?
 
   var body: some View {
     Group {
@@ -281,6 +283,15 @@ struct ConversationsScreen: View {
         List {
           ForEach(list.items) { conversation in
             ConversationRow(conversation: conversation)
+              .swipeActions {
+                // Not `.destructive`: the row must stay until it is confirmed.
+                Button {
+                  deleting = conversation
+                } label: {
+                  Label("Delete conversation", systemImage: "trash")
+                }
+                .tint(.red)
+              }
               .task { await list.reached(conversation) }
           }
           ListFooter(
@@ -296,6 +307,29 @@ struct ConversationsScreen: View {
       }
     }
     .navigationTitle("Messages")
+    .confirmationDialog(
+      "Delete this conversation?",
+      isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+      titleVisibility: .visible, presenting: deleting
+    ) { conversation in
+      Button("Delete", role: .destructive) { Task { await delete(conversation) } }
+    } message: { _ in
+      Text(
+        "It disappears only for you: the other people keep their copy. If they write again, you will see only the new messages. To report a message, do it before deleting."
+      )
+    }
+    .alert(
+      "Something went wrong",
+      isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } }), presenting: error
+    ) { _ in
+      Button("OK") {}
+    } message: { Text($0) }
+    .onChange(of: model.deletedConversation, initial: true) { _, id in
+      // Deleted from its chat: gone from here too.
+      guard let id else { return }
+      list?.remove(id: id)
+      model.deletedConversation = nil
+    }
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Button {
@@ -314,6 +348,15 @@ struct ConversationsScreen: View {
       guard model.debugScreen == "chat", !openedDebugChat, let id else { return }
       openedDebugChat = true
       router.go(.chat(id))
+    }
+  }
+
+  private func delete(_ conversation: Conversation) async {
+    do {
+      try await model.client?.delete(conversation: conversation.id)
+      list?.remove(id: conversation.id)
+    } catch {
+      self.error = error.localizedDescription
     }
   }
 }

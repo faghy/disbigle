@@ -142,6 +142,7 @@ struct ComposeView: View {
         if !media.isEmpty { mediaSection }
         if poll != nil { pollSection }
         if editing == nil && replyTo == nil && group == nil { audienceSection }
+        if let opening { openingSection(opening) }
         if canSchedule { scheduleSection }
         Section {
           Toggle("Content warning", isOn: $warningOn.animation())
@@ -359,6 +360,47 @@ struct ComposeView: View {
     }
   }
 
+  /** The post being edited, when its audience can grow: not replies, messages and group posts. */
+  private var opening: Status? {
+    guard let editing, editing.inReplyToId == nil, editing.group == nil, editing.visibility != .direct
+    else { return nil }
+    return editing
+  }
+
+  /** The new audience of an edited post, when it changed. */
+  private var openTo: Visibility? {
+    guard let opening, visibility == .public || visibility == .unlisted,
+      visibility != opening.visibility || indexable != (opening.indexable == true)
+    else { return nil }
+    return visibility
+  }
+
+  /** Editing: the audience the post has, and only wider ones. */
+  private func openingSection(_ status: Status) -> some View {
+    Section("Who can see it") {
+      Picker("Visibility", selection: audience) {
+        Label("Internet", systemImage: "globe").tag(Audience.internet)
+        Label("Fediverse", systemImage: "point.3.connected.trianglepath.dotted").tag(Audience.fediverse)
+        if status.visibility != .public {
+          Label("Everyone, not in timelines", systemImage: "lock.open").tag(Audience.unlisted)
+        }
+        // The API shows aspects as followers: the name covers both.
+        if status.visibility == .private {
+          Label("Followers or aspects only", systemImage: "lock").tag(Audience.followers)
+        }
+      }
+      if visibility != status.visibility {
+        Text(
+          status.visibility == .unlisted
+            ? LocalizedStringKey("Once saved, you can't go back.")
+            : "Once saved, you can't go back. Replies and names of likes so far stay private. People who already got the post on other servers may still see it as private."
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+      }
+    }
+  }
+
   private var audienceSection: some View {
     Section("Who can see it") {
       Picker("Visibility", selection: audience) {
@@ -368,7 +410,7 @@ struct ComposeView: View {
         Label("Followers", systemImage: "lock").tag(Audience.followers)
         Label("Only people mentioned", systemImage: "at").tag(Audience.direct)
       }
-      .disabled(!aspectIds.isEmpty || editing != nil)
+      .disabled(!aspectIds.isEmpty)
       if aspectIds.isEmpty && visibility == .public {
         Text(
           indexable
@@ -482,7 +524,7 @@ struct ComposeView: View {
             body: .json(["description": .string(item.description)]))
         }
       }
-      let draft = PostDraft(
+      var draft = PostDraft(
         text: text,
         visibility: visibility,
         spoilerText: warningOn ? warning.trimmingCharacters(in: .whitespaces) : "",
@@ -493,6 +535,7 @@ struct ComposeView: View {
         aspectIds: visibility == .direct ? [] : Array(aspectIds),
         indexable: indexable && visibility == .public && aspectIds.isEmpty && group == nil,
         groupId: group?.id)
+      draft.openTo = openTo
       if scheduling && canSchedule {
         let post = try await client.schedule(draft, at: scheduledAt, idempotencyKey: idempotencyKey)
         model.scheduled(post)

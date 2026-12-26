@@ -442,4 +442,12 @@
   <string name="email">E-mail</string>
   <string name="email_unread_notifications">E-mails pour les notifications non lues</string>
   <string name="email_unread_notifications_footer">Se règle sur le serveur, pareil pour l\'app et le web.</string>
+  <!-- 0.4.9 -->
+  <string name="delete_conversation">Supprimer la conversation</string>
+  <string name="delete_conversation_question">Supprimer cette conversation ?</string>
+  <string name="delete_conversation_note">Elle disparaît seulement pour toi : les autres personnes gardent leur copie. Si elles t\'écrivent à nouveau, tu ne verras que les nouveaux messages. Pour signaler un message, fais-le avant de la supprimer.</string>
+  <string name="opening_note">Une fois enregistré, tu ne pourras pas revenir en arrière. Les réponses et les noms des j\'aime reçus jusqu\'ici restent privés. Les personnes qui ont déjà reçu la publication sur d\'autres serveurs peuvent continuer à la voir comme privée.</string>
+  <string name="opening_unlisted_note">Une fois enregistré, tu ne pourras pas revenir en arrière.</string>
+  <string name="hide_reshares">Masquer les repartages</string>
+  <string name="show_reshares">Afficher les repartages</string>
 </resources>

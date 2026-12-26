@@ -48,6 +48,8 @@ final class AppModel {
   private(set) var lastSaved: Status?
   /** The last post scheduled from this app, for the list of scheduled posts. */
   private(set) var lastScheduled: ScheduledStatus?
+  /** The conversation just deleted from its chat, for the list to drop it. */
+  var deletedConversation: String?
   /** Source language → languages the server can translate it into (nil: no translation). */
   private(set) var translationLanguages: [String: [String]]?
   /** Translations already asked for, by post id (kept until the app closes). */

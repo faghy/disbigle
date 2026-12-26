@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VolumeOff
@@ -87,6 +88,7 @@ import com.disbigle.kit.mediaStatuses
 import com.disbigle.kit.relationship
 import com.disbigle.kit.removeMember
 import com.disbigle.kit.statuses
+import com.disbigle.kit.showReshares
 import com.disbigle.kit.unfollow
 import kotlinx.coroutines.launch
 
@@ -189,6 +191,23 @@ fun ProfileScreen(nav: Nav, id: String, isMe: Boolean) {
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shown.url), null))
               },
             )
+            val reshares = relationship?.takeIf { it.following }?.showingReblogs
+            if (reshares != null) {
+              DropdownMenuItem(
+                text = { Text(stringResource(if (reshares) R.string.hide_reshares else R.string.show_reshares)) },
+                leadingIcon = { Icon(Icons.Outlined.Repeat, null) },
+                onClick = {
+                  menu = false
+                  scope.launch {
+                    try {
+                      client?.showReshares(id, !reshares)?.let { relationship = it }
+                    } catch (e: Exception) {
+                      android.widget.Toast.makeText(context, context.messageOf(e), android.widget.Toast.LENGTH_LONG).show()
+                    }
+                  }
+                },
+              )
+            }
             val muting = relationship?.muting == true
             DropdownMenuItem(
               text = { Text(stringResource(if (muting) R.string.unmute else R.string.mute)) },

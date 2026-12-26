@@ -1,5 +1,3 @@
-• Group notifications: invitations, join requests, accepted requests and posts to approve, also as phone notifications
-• Copy a post's text or a link in it, with a long press or from the "…" menu
-• Who liked or reshared: tap the numbers under an open post
-• In notifications, tap the picture or the name to open the profile
-• Search: tap the tab again to go back to the top of the results
+• Change who can see a post when you edit it: open it to more people, up to the whole web
+• Delete a conversation from your messages, only for you
+• Hide the reshares of someone you follow, from the menu of their profile

@@ -223,6 +223,10 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
     }
   }
 
+  // Editing, a post can only reach more people; replies, messages and group posts stay as they are.
+  val canOpen = editing != null && editing.inReplyToId == null && editing.group == null && editing.visibility != Visibility.DIRECT
+  val audienceChanged = canOpen && (visibility != editing?.visibility || indexable != (editing.indexable == true))
+
   fun send() {
     if (!canSend || client == null) return
     sending = true
@@ -245,6 +249,7 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
           aspectIds = if (visibility == Visibility.DIRECT || inGroup != null) emptyList() else aspectIds.toList(),
           indexable = inGroup == null && indexable && visibility == Visibility.PUBLIC && aspectIds.isEmpty(),
           groupId = inGroup?.groupId,
+          openTo = visibility.takeIf { audienceChanged && (it == Visibility.PUBLIC || it == Visibility.UNLISTED) },
         )
         val at = scheduleAt
         if (at != null && editing == null) {
@@ -371,6 +376,15 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
         if (editing == null && replyTo == null && inGroup == null) {
           AudiencePicker(visibility, indexable, { v, i -> visibility = v; indexable = i }, aspects, aspectIds) { id, on -> aspectIds = if (on) aspectIds + id else aspectIds - id }
         }
+        if (canOpen && editing != null) {
+          AudiencePicker(visibility, indexable, { v, i -> visibility = v; indexable = i }, emptyList(), emptySet(), from = editing.visibility) { _, _ -> }
+          if (visibility != editing.visibility) {
+            Text(
+              stringResource(if (editing.visibility == Visibility.UNLISTED) R.string.opening_unlisted_note else R.string.opening_note),
+              style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
         if (media.isNotEmpty()) {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.sensitive_media), Modifier.weight(1f))
@@ -459,6 +473,8 @@ private fun AudiencePicker(
   onVisibility: (Visibility, Boolean) -> Unit,
   aspects: List<AspectList>,
   chosen: Set<String>,
+  /** Editing: the audience the post has, and only wider ones. */
+  from: Visibility? = null,
   onAspect: (String, Boolean) -> Unit,
 ) {
   Column {
@@ -471,7 +487,9 @@ private fun AudiencePicker(
       (Visibility.UNLISTED to false) to R.string.visibility_unlisted_long,
       (Visibility.PRIVATE to false) to R.string.visibility_followers,
       (Visibility.DIRECT to false) to R.string.visibility_direct,
-    )
+    ).filter { (value, _) -> from == null || value.first <= from }
+      // The API shows aspects as followers: the name covers both.
+      .map { if (from != null && it.first.first == Visibility.PRIVATE) it.first to R.string.visibility_private_icon else it }
     val current = visibility to (indexable && visibility == Visibility.PUBLIC)
     ExposedDropdownMenuBox(open, { if (chosen.isEmpty()) open = it }) {
       OutlinedTextField(

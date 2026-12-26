@@ -1,5 +1,3 @@
-• Notificaciones de grupos: invitaciones, solicitudes, aceptaciones y publicaciones por aprobar
-• Copia el texto de una publicación (pulsación larga, o selecciónalo en su pantalla) y sus enlaces desde el menú ⋯
-• Toca los números de me gusta y compartidos para ver quién los dio
-• En las notificaciones, la foto y el nombre abren el perfil
-• La barra de búsqueda vuelve en cuanto desplazas hacia arriba; toca Buscar otra vez para volver arriba
+• Al editar una publicación puedes cambiar quién la ve: ábrela a más personas, hasta toda la web
+• Elimina una conversación de tus mensajes, solo para ti
+• Oculta lo que comparte una persona a la que sigues, desde el menú de su perfil

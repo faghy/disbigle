@@ -24,6 +24,7 @@ func presenceLabel(_ state: String) -> LocalizedStringKey {
 struct ChatScreen: View {
   @Environment(AppModel.self) private var model
   @Environment(Router.self) private var router
+  @Environment(\.dismiss) private var dismiss
   let id: String
 
   @State private var page: ChatPage?
@@ -32,6 +33,7 @@ struct ChatScreen: View {
   @State private var error: String?
   @State private var text = ""
   @State private var sending = false
+  @State private var confirmDelete = false
 
   private var people: [Account] { page?.accounts ?? [] }
   /** Oldest first, as the chat reads. */
@@ -95,7 +97,23 @@ struct ChatScreen: View {
       }
     }
     .navigationBarTitleDisplayMode(.inline)
+    .confirmationDialog("Delete this conversation?", isPresented: $confirmDelete, titleVisibility: .visible) {
+      Button("Delete", role: .destructive) { Task { await delete() } }
+    } message: {
+      Text(
+        "It disappears only for you: the other people keep their copy. If they write again, you will see only the new messages. To report a message, do it before deleting."
+      )
+    }
     .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        if page != nil {
+          Button {
+            confirmDelete = true
+          } label: {
+            Label("Delete conversation", systemImage: "trash")
+          }
+        }
+      }
       ToolbarItem(placement: .principal) {
         VStack(spacing: 0) {
           Text(people.isEmpty ? "Only you" : people.map(\.name).joined(separator: ", "))
@@ -145,6 +163,16 @@ struct ChatScreen: View {
       }
     } catch {
       if page == nil { self.error = error.localizedDescription }
+    }
+  }
+
+  private func delete() async {
+    do {
+      try await model.client?.delete(conversation: id)
+      model.deletedConversation = id
+      dismiss()
+    } catch {
+      self.error = error.localizedDescription
     }
   }
 

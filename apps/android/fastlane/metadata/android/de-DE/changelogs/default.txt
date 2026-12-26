@@ -1,5 +1,3 @@
-• Gruppen-Benachrichtigungen: Einladungen, Beitrittsanfragen, Aufnahmen und Beiträge zur Freigabe
-• Text eines Beitrags kopieren (lange drücken oder auf der Beitragsseite markieren), Links über das ⋯-Menü
-• Tippe auf die Zahl der Likes und Teilungen, um zu sehen, wer sie vergeben hat
-• In den Benachrichtigungen öffnen Bild und Name das Profil
-• Die Suchleiste erscheint wieder, sobald du nach oben scrollst; tippe erneut auf Suche, um nach oben zu springen
+• Beim Bearbeiten eines Beitrags kannst du ändern, wer ihn sieht: für mehr Leute, bis zum ganzen Web
+• Lösche eine Unterhaltung aus deinen Nachrichten, nur für dich
+• Blende im Profilmenü aus, was jemand teilt, dem du folgst

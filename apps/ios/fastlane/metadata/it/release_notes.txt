@@ -1,5 +1,3 @@
-• Notifiche dei gruppi: inviti, richieste di entrare, ingresso accettato e post da approvare, anche come notifiche sul telefono
-• Copia il testo di un post o un link che contiene, con una pressione prolungata o dal menu «…»
-• Chi ha messo mi piace o ricondiviso: tocca i numeri sotto un post aperto
-• Nelle notifiche, tocca la foto o il nome per aprire il profilo
-• Cerca: tocca di nuovo la scheda per tornare in cima ai risultati
+• Modificando un post puoi cambiare chi lo vede: aprilo a più persone, fino a tutto il web
+• Elimina una conversazione dai messaggi, solo per te
+• Nascondi le ricondivisioni di una persona che segui, dal menu del suo profilo

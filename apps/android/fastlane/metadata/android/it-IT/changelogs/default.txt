@@ -1,5 +1,3 @@
-• Notifiche dei gruppi: inviti, richieste di entrare, accettazioni e post da approvare
-• Copia il testo di un post (pressione lunga, o selezionalo nella pagina del post) e i link dal menu ⋯
-• Tocca i numeri dei mi piace e delle condivisioni per vedere chi li ha messi
-• Nelle notifiche, foto e nome aprono il profilo
-• La barra di ricerca ricompare appena scorri verso l'alto; tocca di nuovo Cerca per tornare in cima
+• Modificando un post puoi cambiare chi lo vede: aprilo a più persone, fino a tutto il web
+• Elimina una conversazione dai messaggi, solo per te
+• Nascondi le ricondivisioni di una persona che segui, dal menu del suo profilo

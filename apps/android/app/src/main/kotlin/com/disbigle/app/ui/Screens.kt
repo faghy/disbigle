@@ -2,6 +2,7 @@ package com.disbigle.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Home
@@ -461,6 +463,18 @@ fun ConversationsScreen(nav: Nav) {
   val scope = rememberCoroutineScope()
   val list = store.list<Conversation>("conversations", { it.id }) { q -> client!!.conversations(q) }
   LaunchedEffect(list) { if (!list.loaded) list.refresh() }
+  // Deleted from its chat: gone from here too.
+  LaunchedEffect(model.deletedConversation) {
+    model.deletedConversation?.let { list.remove(it) }
+    model.deletedConversation = null
+  }
+  var deleting by remember { mutableStateOf<String?>(null) }
+  deleting?.let { id ->
+    DeleteConversationDialog(id, onClose = { deleting = null }) {
+      deleting = null
+      list.remove(id)
+    }
+  }
   // Screenshots (`--es screen chat`): the newest conversation, open.
   var openedDebugChat by rememberSaveable { mutableStateOf(false) }
   LaunchedEffect(list.items.firstOrNull()?.id) {
@@ -480,7 +494,7 @@ fun ConversationsScreen(nav: Nav) {
       LazyColumn(Modifier.fillMaxSize()) {
         itemsIndexed(list.items, key = { _, c -> c.id }) { index, conversation ->
           LaunchedEffect(index) { list.reached(index) }
-          ConversationRow(conversation) {
+          ConversationRow(conversation, onDelete = { deleting = conversation.id }) {
             // The chat marks it read as it opens.
             nav.chat(conversation.id)
             if (conversation.unread) list.replace(conversation.copy(unread = false))
@@ -495,11 +509,25 @@ fun ConversationsScreen(nav: Nav) {
   }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun ConversationRow(conversation: Conversation, onClick: () -> Unit) {
-  Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp, 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+fun ConversationRow(conversation: Conversation, onDelete: () -> Unit, onClick: () -> Unit) {
+  var menu by remember { mutableStateOf(false) }
+  Row(
+    Modifier.fillMaxWidth()
+      .combinedClickable(onLongClickLabel = stringResource(R.string.more_actions), onLongClick = { menu = true }, onClick = onClick)
+      .padding(16.dp, 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
     Box {
       Avatar(conversation.accounts.firstOrNull(), 44.dp)
+      DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        DropdownMenuItem(
+          text = { Text(stringResource(R.string.delete_conversation), color = MaterialTheme.colorScheme.error) },
+          leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
+          onClick = { menu = false; onDelete() },
+        )
+      }
       if (conversation.unread) {
         val label = stringResource(R.string.unread)
         Box(

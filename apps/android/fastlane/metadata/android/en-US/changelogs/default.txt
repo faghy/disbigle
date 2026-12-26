@@ -1,5 +1,3 @@
-• Group notifications: invitations, join requests, acceptances and posts to approve
-• Copy a post's text (long press, or select it in the post screen) and its links from the ⋯ menu
-• Tap the like and boost counts to see who liked or boosted
-• In notifications, the picture and the name open the profile
-• The search bar comes back as soon as you scroll up; tap Search again to go back to the top
+• Change who can see a post when you edit it: open it to more people, up to the whole web
+• Delete a conversation from your messages, only for you
+• Hide the reshares of someone you follow, from the menu of their profile

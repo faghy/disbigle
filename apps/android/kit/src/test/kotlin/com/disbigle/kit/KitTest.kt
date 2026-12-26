@@ -101,6 +101,12 @@ class ClientTest {
     assertEquals("a1", (aspects["aspect_ids"] as JsonArray)[0].jsonPrimitive.content)
     val edit = PostDraft(text = "Nuovo", inReplyToId = "42", aspectIds = listOf("a1")).json(forEdit = true)
     assertFalse(edit.containsKey("visibility") || edit.containsKey("in_reply_to_id") || edit.containsKey("aspect_ids"))
+    assertFalse(edit.containsKey("disbigle_visibility") || edit.containsKey("indexable"))
+    val opened = PostDraft(text = "Nuovo", indexable = true, openTo = Visibility.PUBLIC).json(forEdit = true)
+    assertEquals("public", opened["disbigle_visibility"]!!.jsonPrimitive.content)
+    assertEquals("true", opened["indexable"]!!.jsonPrimitive.content)
+    val unlisted = PostDraft(text = "Nuovo", indexable = true, openTo = Visibility.UNLISTED).json(forEdit = true)
+    assertEquals("false", unlisted["indexable"]!!.jsonPrimitive.content)
     // "Internet": public posts only.
     val internet = PostDraft(text = "Per tutti", indexable = true).json()
     assertEquals("true", internet["indexable"]!!.jsonPrimitive.content)
@@ -261,6 +267,24 @@ class InteractionsTest {
         ),
         calls,
       )
+    } finally {
+      server.shutdown()
+    }
+  }
+
+  @Test fun hidesResharesAndDeletesConversations() = runTest {
+    val server = MockWebServer()
+    server.enqueue(MockResponse().setBody("""{"id":"7","following":true,"showing_reblogs":false}"""))
+    server.enqueue(MockResponse().setBody("{}"))
+    server.start()
+    try {
+      val client = Client(server.url("/").toString(), "t0k")
+      assertEquals(false, client.showReshares("7", false).showingReblogs)
+      val follow = server.takeRequest()
+      assertEquals("POST /api/v1/accounts/7/follow reblogs=false", "${follow.method} ${follow.path} ${follow.body.readUtf8()}")
+      client.deleteConversation("c1")
+      val delete = server.takeRequest()
+      assertEquals("DELETE /api/v1/conversations/c1", "${delete.method} ${delete.path}")
     } finally {
       server.shutdown()
     }

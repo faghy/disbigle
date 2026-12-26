@@ -1,5 +1,3 @@
-• Notifications des groupes : invitations, demandes, acceptations et publications à approuver
-• Copiez le texte d'une publication (appui long, ou sélection dans sa page) et ses liens depuis le menu ⋯
-• Touchez les compteurs de j'aime et de partages pour voir qui les a mis
-• Dans les notifications, la photo et le nom ouvrent le profil
-• La barre de recherche revient dès que vous remontez ; touchez Rechercher pour revenir en haut
+• En modifiant une publication, tu peux changer qui la voit : ouvre-la à plus de monde, jusqu'à tout le web
+• Supprime une conversation de tes messages, seulement pour toi
+• Masque les repartages d'une personne que tu suis, depuis le menu de son profil

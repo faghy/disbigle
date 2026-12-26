@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +48,7 @@ import com.disbigle.kit.PostDraft
 import com.disbigle.kit.Status
 import com.disbigle.kit.Visibility
 import com.disbigle.kit.chat
+import com.disbigle.kit.deleteConversation
 import com.disbigle.kit.markConversationRead
 import com.disbigle.kit.publish
 import com.disbigle.kit.withoutLeadingMentions
@@ -71,6 +74,45 @@ fun presenceLabel(state: String): String = stringResource(
   },
 )
 
+/** Asks before deleting a conversation, and says it goes away for you only. */
+@Composable
+fun DeleteConversationDialog(id: String, onClose: () -> Unit, onDeleted: () -> Unit) {
+  val client = LocalApp.current.client
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var deleting by remember { mutableStateOf(false) }
+  var error by remember { mutableStateOf<String?>(null) }
+  AlertDialog(
+    onDismissRequest = { if (!deleting) onClose() },
+    title = { Text(stringResource(R.string.delete_conversation_question)) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.delete_conversation_note))
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+      }
+    },
+    confirmButton = {
+      TextButton(
+        enabled = !deleting,
+        onClick = {
+          val c = client ?: return@TextButton
+          deleting = true
+          scope.launch {
+            try {
+              c.deleteConversation(id)
+              onDeleted()
+            } catch (e: Exception) {
+              error = context.messageOf(e)
+              deleting = false
+            }
+          }
+        },
+      ) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+    },
+    dismissButton = { TextButton(enabled = !deleting, onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+  )
+}
+
 /** A private conversation as a chat: bubbles, newest at the bottom, refreshed every few seconds. */
 @Composable
 fun ChatScreen(nav: Nav, id: String) {
@@ -85,6 +127,7 @@ fun ChatScreen(nav: Nav, id: String) {
   var error by remember(id) { mutableStateOf<String?>(null) }
   var text by remember(id) { mutableStateOf("") }
   var sending by remember { mutableStateOf(false) }
+  var confirmDelete by remember { mutableStateOf(false) }
   val listState = rememberLazyListState()
 
   suspend fun refresh() {
@@ -147,8 +190,20 @@ fun ChatScreen(nav: Nav, id: String) {
     }
   }
 
+  if (confirmDelete) {
+    DeleteConversationDialog(id, onClose = { confirmDelete = false }) {
+      confirmDelete = false
+      model.deletedConversation = id
+      nav.back()
+    }
+  }
   Screen(
     names, nav,
+    actions = {
+      if (current != null) {
+        IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete_conversation)) }
+      }
+    },
     titleContent = {
       Column {
         Text(names, maxLines = 1, style = MaterialTheme.typography.titleMedium)
