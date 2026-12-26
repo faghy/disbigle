@@ -502,6 +502,7 @@
     "unreshare": "Teilen rückgängig machen",
     "reshareUnavailable": "Dieser Beitrag kann nicht geteilt werden",
     "like": "Gefällt mir",
+    "hug": "Umarmung schicken",
     "unlike": "Like entfernen",
     "bookmark": "Lesezeichen",
     "unbookmark": "Lesezeichen entfernen",
@@ -539,7 +540,9 @@
       "reshares_one": "{{count}}-mal geteilt",
       "reshares_other": "{{count}}-mal geteilt",
       "likes_one": "{{count}} Like",
-      "likes_other": "{{count}} Likes"
+      "likes_other": "{{count}} Likes",
+      "hugs_one": "{{count}} Umarmung",
+      "hugs_other": "{{count}} Umarmungen"
     },
     "inGroup": "In {{name}}",
     "sharedInGroup": "{{name}} hat geteilt in",
@@ -551,8 +554,10 @@
     "interactions": {
       "title": "Likes und Geteilt",
       "likes": "Likes",
+      "hugs": "Umarmungen",
       "reshares": "Geteilt",
       "noLikes": "Noch keine Likes.",
+      "noHugs": "Noch keine Umarmungen.",
       "noReshares": "Noch nicht geteilt."
     },
     "removeReply": "Aus deinem Beitrag entfernen",
@@ -635,6 +640,7 @@
       "follow_request": "{{name}} möchte dir folgen",
       "reblog": "{{name}} hat deinen Beitrag geteilt",
       "like": "{{name}} gefällt dein Beitrag",
+      "hug": "{{name}} hat dir eine Umarmung geschickt",
       "poll": "Eine Umfrage ist beendet"
     },
     "verbs": {
@@ -644,6 +650,7 @@
       "follow_request": "möchte dir folgen",
       "reblog": "hat deinen Beitrag geteilt",
       "like": "gefällt dein Beitrag",
+      "hug": "hat dir eine Umarmung geschickt",
       "poll": "hat eine Umfrage beendet",
       "group_request": "möchte {{group}} beitreten",
       "group_invite": "hat dich in {{group}} eingeladen",
@@ -1610,6 +1617,7 @@
     },
     "did": {
       "like": "Dir gefällt",
+      "hug": "Du hast eine Umarmung geschickt",
       "reply": "Du hast kommentiert",
       "reblog": "Du hast geteilt",
       "bookmark": "Du hast gespeichert"

@@ -37,6 +37,8 @@ const pageQuery = z.object({
   offset: z.coerce.number().int().min(0).max(100_000).default(0),
 });
 
+type Page = z.infer<typeof pageQuery>;
+
 export async function statusRoutes(app: FastifyInstance, { ctx }: { ctx: CoreContext }) {
   app.post(
     '/',
@@ -95,7 +97,14 @@ export async function statusRoutes(app: FastifyInstance, { ctx }: { ctx: CoreCon
   });
 
   // Who liked or reshared a post: anyone who may see the post may see these.
-  const lists = { liked_by: listLikedBy, reshared_by: listResharedBy } as const;
+  const lists = {
+    liked_by: listLikedBy,
+    hearted_by: (c: CoreContext, viewer: string | null, id: string, page: Page) =>
+      listLikedBy(c, viewer, id, { ...page, hug: false }),
+    hugged_by: (c: CoreContext, viewer: string | null, id: string, page: Page) =>
+      listLikedBy(c, viewer, id, { ...page, hug: true }),
+    reshared_by: listResharedBy,
+  } as const;
   for (const [name, list] of Object.entries(lists)) {
     app.get(`/:id/${name}`, async (request) => {
       const { id } = parse(idParams, request.params);
@@ -112,7 +121,8 @@ export async function statusRoutes(app: FastifyInstance, { ctx }: { ctx: CoreCon
   });
 
   const actions = {
-    like,
+    like: (c: CoreContext, actorId: string, id: string) => like(c, actorId, id, { hug: false }),
+    hug: (c: CoreContext, actorId: string, id: string) => like(c, actorId, id, { hug: true }),
     unlike,
     reblog,
     unreblog,

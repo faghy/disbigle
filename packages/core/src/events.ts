@@ -31,7 +31,15 @@ export type DomainEvent =
   | { type: 'follow.requested'; actorId: string; targetActorId: string; apUri: string | null }
   | { type: 'follow.removed'; actorId: string; targetActorId: string; apUri: string | null }
   | { type: 'follow.rejected'; actorId: string; targetActorId: string; apUri: string | null }
-  | { type: 'like.created'; likeId: string; actorId: string; postId: string; apUri: string | null }
+  | {
+      type: 'like.created';
+      likeId: string;
+      actorId: string;
+      postId: string;
+      apUri: string | null;
+      /** A hug instead of a heart. */
+      hug: boolean;
+    }
   | {
       type: 'like.removed';
       actorId: string;

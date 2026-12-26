@@ -48,6 +48,7 @@ import {
   Block,
   Create,
   Delete,
+  EmojiReact,
   Endpoints,
   Flag,
   Follow,
@@ -74,6 +75,7 @@ import {
   questionPoll,
   remoteActorData,
 } from './convert.ts';
+import { isHug } from './hugs.ts';
 import {
   getBridgeKeyPairs,
   getInstanceKeyPairs,
@@ -213,6 +215,23 @@ async function fetchMissingAncestors(
     const data = await noteToPostData(ctx, note, authorRow);
     if (data) await ingestRemotePost(ctx.data, data);
   }
+}
+
+/** A like (or a hug) from another server, on a post of ours or in a thread started here. */
+async function receiveLike(
+  ctx: InboxContext<CoreContext>,
+  activity: Like | EmojiReact,
+  hug: boolean,
+): Promise<void> {
+  if (!activity.id || !activity.objectId) return;
+  const post = await findPostByUri(ctx.data, activity.objectId.href);
+  if (!post) return;
+  // Our posts, and replies from other networks in threads started here (they are bridged).
+  if (!post.local && !(post.threadRootId && (await localThreadRoot(ctx.data, post.threadRootId))))
+    return;
+  const sender = await storeActor(ctx, await activity.getActor(ctx));
+  if (!sender) return;
+  await like(ctx.data, sender.id, post.id, { apUri: activity.id.href, hug }).catch(() => undefined);
 }
 
 export function createDisbigleFederation(options: FederationOptions): Federation<CoreContext> {
@@ -698,7 +717,10 @@ export function createDisbigleFederation(options: FederationOptions): Federation
         const target = await localActorByIdentifier(ctx.data, parsed.identifier);
         if (target?.isGroup) await remoteLeaveGroup(ctx.data, target.id, sender.id);
         else if (target) await rejectFollowRequest(ctx.data, target.id, sender.id);
-      } else if ((object instanceof Like || object instanceof Announce) && object.id) {
+      } else if (
+        (object instanceof Like || object instanceof EmojiReact || object instanceof Announce) &&
+        object.id
+      ) {
         await undoRemoteActivity(ctx.data, sender.id, object.id.href);
       } else if (activity.objectId) {
         await undoRemoteActivity(ctx.data, sender.id, activity.objectId.href);
@@ -775,19 +797,10 @@ export function createDisbigleFederation(options: FederationOptions): Federation
       // The followers who got the reply forwarded get its deletion too.
       if (removed && post) await forwardToThreadFollowers(ctx, post);
     })
-    .on(Like, async (ctx, activity) => {
-      if (!activity.id || !activity.objectId) return;
-      const post = await findPostByUri(ctx.data, activity.objectId.href);
-      if (!post) return;
-      // Our posts, and replies from other networks in threads started here (they are bridged).
-      if (
-        !post.local &&
-        !(post.threadRootId && (await localThreadRoot(ctx.data, post.threadRootId)))
-      )
-        return;
-      const sender = await storeActor(ctx, await activity.getActor(ctx));
-      if (!sender) return;
-      await like(ctx.data, sender.id, post.id, { apUri: activity.id.href }).catch(() => undefined);
+    .on(Like, (ctx, activity) => receiveLike(ctx, activity, isHug(activity.content)))
+    // Of the emoji reactions some servers send on their own, only hugs exist here.
+    .on(EmojiReact, async (ctx, activity) => {
+      if (isHug(activity.content)) await receiveLike(ctx, activity, true);
     })
     .on(Announce, async (ctx, activity) => {
       if (!activity.id || !activity.objectId) return;

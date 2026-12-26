@@ -40,6 +40,7 @@ const status = (id: string, author: Account, media = false): Status => ({
   repliesCount: 0,
   reblogsCount: 0,
   likesCount: 0,
+  hugsCount: 0,
   mentions: [],
   tags: [],
   media: media
@@ -58,6 +59,7 @@ const status = (id: string, author: Account, media = false): Status => ({
     : [],
   poll: null,
   liked: false,
+  hugged: false,
   reblogged: false,
   bookmarked: false,
 });

@@ -37,6 +37,7 @@ const {
   postTags,
   mediaAttachments,
   likes,
+  notifications,
   bookmarks,
 } = schema;
 const { aspects, aspectMemberships, tombstones } = schema;
@@ -941,11 +942,15 @@ export async function unshareFromGroup(
   }
 }
 
+/**
+ * Likes a post, with a heart or with a hug: one per person and post, so choosing the other one
+ * replaces it. Without `hug` (Mastodon apps, diaspora*) an existing like stays what it is.
+ */
 export async function like(
   ctx: CoreContext,
   actorId: string,
   postId: string,
-  options: { apUri?: string; diasporaGuid?: string } = {},
+  options: { apUri?: string; diasporaGuid?: string; hug?: boolean } = {},
 ): Promise<Status> {
   const post = await getVisiblePost(ctx, actorId, postId);
   if (post.reblogOfId) return like(ctx, actorId, post.reblogOfId, options);
@@ -953,33 +958,73 @@ export async function like(
   if (!actor) throw new DomainError('not_found', 'Account not found');
   const id = uuidv7();
   const apUri = options.apUri ?? (actor.domain === null ? `${actor.apUri}#likes/${id}` : null);
-  const inserted = await ctx.db
-    .insert(likes)
-    .values({
-      id,
-      actorId,
-      postId: post.id,
-      apUri,
-      diasporaGuid: options.diasporaGuid ?? randomBytes(16).toString('hex'),
-    })
-    .onConflictDoNothing()
-    .returning({ id: likes.id });
-  if (inserted.length > 0) {
-    await ctx.db
-      .update(posts)
-      .set({ likesCount: sql`${posts.likesCount} + 1` })
-      .where(eq(posts.id, post.id));
+  const { inserted, replaced } = await ctx.db.transaction(async (tx) => {
+    const other =
+      options.hug === undefined
+        ? []
+        : await tx
+            .delete(likes)
+            .where(
+              and(
+                eq(likes.actorId, actorId),
+                eq(likes.postId, post.id),
+                eq(likes.hug, !options.hug),
+              ),
+            )
+            .returning({ apUri: likes.apUri, diasporaGuid: likes.diasporaGuid });
+    const added = await tx
+      .insert(likes)
+      .values({
+        id,
+        actorId,
+        postId: post.id,
+        apUri,
+        diasporaGuid: options.diasporaGuid ?? randomBytes(16).toString('hex'),
+        hug: options.hug ?? false,
+      })
+      .onConflictDoNothing()
+      .returning({ id: likes.id });
+    const change = added.length - other.length;
+    if (change !== 0)
+      await tx
+        .update(posts)
+        .set({ likesCount: sql`greatest(${posts.likesCount} + ${change}, 0)` })
+        .where(eq(posts.id, post.id));
+    // Changing your mind leaves one notification, not two.
+    if (other.length > 0)
+      await tx
+        .delete(notifications)
+        .where(
+          and(
+            eq(notifications.actorId, post.actorId),
+            eq(notifications.fromActorId, actorId),
+            eq(notifications.postId, post.id),
+            inArray(notifications.type, ['like', 'hug']),
+          ),
+        );
+    return { inserted: added.length > 0, replaced: other[0] };
+  });
+  if (replaced) await emit(ctx, { type: 'like.removed', actorId, postId: post.id, ...replaced });
+  if (inserted) {
     await createNotification(ctx, {
       actorId: post.actorId,
-      type: 'like',
+      type: options.hug ? 'hug' : 'like',
       fromActorId: actorId,
       postId: post.id,
     });
-    await emit(ctx, { type: 'like.created', likeId: id, actorId, postId: post.id, apUri });
+    await emit(ctx, {
+      type: 'like.created',
+      likeId: id,
+      actorId,
+      postId: post.id,
+      apUri,
+      hug: options.hug ?? false,
+    });
   }
   return getStatus(ctx, actorId, post.id);
 }
 
+/** Takes back a like, heart or hug. */
 export async function unlike(ctx: CoreContext, actorId: string, postId: string): Promise<Status> {
   const removed = await ctx.db
     .delete(likes)
@@ -1019,19 +1064,28 @@ export async function unbookmark(
   return getStatus(ctx, actorId, postId);
 }
 
-/** Who liked a post the viewer may see, newest first; `offset` pages through the list. */
+/**
+ * Who liked a post the viewer may see, newest first; `offset` pages through the list. `hug`
+ * picks only the hugs or only the hearts.
+ */
 export async function listLikedBy(
   ctx: CoreContext,
   viewerActorId: string | null,
   postId: string,
-  options: { limit?: number; offset?: number } = {},
+  options: { limit?: number; offset?: number; hug?: boolean } = {},
 ) {
   const post = await getVisiblePost(ctx, viewerActorId, postId);
   return ctx.db
     .select({ actor: actors })
     .from(likes)
     .innerJoin(actors, eq(actors.id, likes.actorId))
-    .where(and(eq(likes.postId, post.id), isNull(actors.suspendedAt)))
+    .where(
+      and(
+        eq(likes.postId, post.id),
+        isNull(actors.suspendedAt),
+        options.hug === undefined ? undefined : eq(likes.hug, options.hug),
+      ),
+    )
     .orderBy(sql`${likes.id} desc`)
     .limit(Math.min(options.limit ?? 40, 80))
     .offset(options.offset ?? 0)

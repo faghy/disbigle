@@ -26,6 +26,7 @@ export function nativeAlerts(alerts: Record<string, boolean | undefined>): Requi
     follow: on('follow'),
     follow_request: on('follow_request'),
     like: on('favourite'),
+    hug: on('favourite'),
     poll: on('poll'),
     group_request: false,
     group_post_pending: false,
@@ -60,6 +61,7 @@ const titles: Record<string, Record<string, string>> = {
     follow: '{name} is now following you',
     follow_request: 'Pending follower: {name}',
     like: '{name} favourited your post',
+    hug: '{name} sent you a hug 🤗',
     poll: 'A poll by {name} has ended',
   },
   it: {
@@ -69,6 +71,7 @@ const titles: Record<string, Record<string, string>> = {
     follow: '{name} ha iniziato a seguirti',
     follow_request: '{name} vuole seguirti',
     like: '{name} ha apprezzato il tuo post',
+    hug: '{name} ti ha mandato un abbraccio 🤗',
     poll: 'Un sondaggio di {name} è terminato',
   },
   es: {
@@ -78,6 +81,7 @@ const titles: Record<string, Record<string, string>> = {
     follow: '{name} ha empezado a seguirte',
     follow_request: 'Solicitud de seguimiento: {name}',
     like: '{name} le ha dado me gusta a tu publicación',
+    hug: '{name} te ha enviado un abrazo 🤗',
     poll: 'Ha terminado una encuesta de {name}',
   },
   fr: {
@@ -87,6 +91,7 @@ const titles: Record<string, Record<string, string>> = {
     follow: '{name} te suit',
     follow_request: "Demande d'abonnement : {name}",
     like: '{name} a aimé ta publication',
+    hug: "{name} t'a envoyé un câlin 🤗",
     poll: 'Un sondage de {name} est terminé',
   },
   de: {
@@ -96,6 +101,7 @@ const titles: Record<string, Record<string, string>> = {
     follow: '{name} folgt dir jetzt',
     follow_request: 'Folgeanfrage: {name}',
     like: '{name} gefällt dein Beitrag',
+    hug: '{name} hat dir eine Umarmung geschickt 🤗',
     poll: 'Eine Umfrage von {name} ist beendet',
   },
   zh: {
@@ -105,6 +111,7 @@ const titles: Record<string, Record<string, string>> = {
     follow: '{name} 关注了你',
     follow_request: '关注申请：{name}',
     like: '{name} 赞了你的帖子',
+    hug: '{name} 给了你一个拥抱 🤗',
     poll: '{name} 发起的投票已结束',
   },
 };

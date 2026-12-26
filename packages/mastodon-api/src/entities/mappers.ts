@@ -232,6 +232,7 @@ export function mapStatus(
     emojis: [],
     reblogs_count: status.reblogsCount,
     favourites_count: status.likesCount,
+    hugs_count: status.hugsCount,
     replies_count: status.repliesCount,
     in_reply_to_id: status.inReplyToId,
     in_reply_to_account_id: status.inReplyToAccountId,
@@ -270,6 +271,7 @@ export function mapStatus(
   if (status.pendingApproval) result.pending_approval = true;
   if (options.signedIn) {
     result.favourited = status.liked;
+    result.hugged = status.hugged;
     result.reblogged = status.reblogged;
     result.bookmarked = status.bookmarked;
     result.muted = false;
@@ -299,6 +301,7 @@ export function mapNotificationType(type: NotificationType): MNotificationType {
     case 'reply':
       return 'mention';
     case 'like':
+    case 'hug':
       return 'favourite';
     default:
       // Group types keep their own name: only apps that asked for them get them.
@@ -318,8 +321,10 @@ export function nativeNotificationTypes(types: string[]): NotificationType[] {
     if (type === 'mention') {
       result.add('mention');
       result.add('reply');
-    } else if (type === 'favourite') result.add('like');
-    else if (['reblog', 'follow', 'follow_request', 'poll'].includes(type)) {
+    } else if (type === 'favourite') {
+      result.add('like');
+      result.add('hug');
+    } else if (['reblog', 'follow', 'follow_request', 'poll'].includes(type)) {
       result.add(type as NotificationType);
     } else if ((groupNotificationTypes as string[]).includes(type)) {
       result.add(type as NotificationType);

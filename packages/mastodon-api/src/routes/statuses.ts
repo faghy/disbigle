@@ -331,6 +331,8 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
     });
   };
   statusAction('favourite', ['write:favourites'], (actor, id) => like(ctx, actor, id));
+  // Disbigle extension, for the native apps: a hug, taken back with `unfavourite`.
+  statusAction('hug', ['write:favourites'], (actor, id) => like(ctx, actor, id, { hug: true }));
   statusAction('unfavourite', ['write:favourites'], (actor, id) => unlike(ctx, actor, id));
   statusAction('bookmark', ['write:bookmarks'], (actor, id) => bookmark(ctx, actor, id));
   statusAction('unbookmark', ['write:bookmarks'], (actor, id) => unbookmark(ctx, actor, id));

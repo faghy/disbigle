@@ -9,24 +9,41 @@ import {
 } from './cache.ts';
 import { type StatusAction, social } from './social.ts';
 
-export type ToggleKind = 'like' | 'reblog' | 'bookmark';
+export type ToggleKind = 'like' | 'hug' | 'reblog' | 'bookmark';
 
 const toggles: Record<
   ToggleKind,
-  { on: StatusAction; off: StatusAction; flag: 'liked' | 'reblogged' | 'bookmarked' }
+  { on: StatusAction; off: StatusAction; flag: 'liked' | 'hugged' | 'reblogged' | 'bookmarked' }
 > = {
   like: { on: 'like', off: 'unlike', flag: 'liked' },
+  // A hug is a kind of like: taking either back is the same.
+  hug: { on: 'hug', off: 'unlike', flag: 'hugged' },
   reblog: { on: 'reblog', off: 'unreblog', flag: 'reblogged' },
   bookmark: { on: 'bookmark', off: 'unbookmark', flag: 'bookmarked' },
 };
 
-const counters: Partial<Record<ToggleKind, 'likesCount' | 'reblogsCount'>> = {
-  like: 'likesCount',
+const counters: Partial<Record<ToggleKind, 'reblogsCount'>> = {
   reblog: 'reblogsCount',
 };
 
+/** Heart, hug or neither: one at a time, and the counts follow. */
+function withLike(status: Status, next: 'like' | 'hug' | null): Status {
+  const liked = next !== null;
+  const hugged = next === 'hug';
+  return {
+    ...status,
+    liked,
+    hugged,
+    likesCount: Math.max(0, status.likesCount + Number(liked) - Number(status.liked)),
+    hugsCount: Math.max(0, status.hugsCount + Number(hugged) - Number(status.hugged)),
+  };
+}
+
+const likeOf = (status: Status) => (status.hugged ? 'hug' : status.liked ? 'like' : null);
+
 /** The optimistic change for turning a toggle on or off. */
 function applyToggle(status: Status, kind: ToggleKind, value: boolean): Status {
+  if (kind === 'like' || kind === 'hug') return withLike(status, value ? kind : null);
   const { flag } = toggles[kind];
   if (status[flag] === value) return status;
   const counter = counters[kind];
@@ -49,7 +66,12 @@ export function useToggleStatus() {
       updateStatusEverywhere(queryClient, status.id, (s) => applyToggle(s, kind, value));
     },
     onError: (_error, { status, kind, value }) => {
-      updateStatusEverywhere(queryClient, status.id, (s) => applyToggle(s, kind, !value));
+      updateStatusEverywhere(queryClient, status.id, (s) =>
+        // A hug that replaced a heart goes back to the heart.
+        kind === 'like' || kind === 'hug'
+          ? withLike(s, likeOf(status))
+          : applyToggle(s, kind, !value),
+      );
     },
     onSuccess: (updated) => storeStatus(queryClient, updated),
   });

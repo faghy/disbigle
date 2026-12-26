@@ -67,7 +67,7 @@ describe('status card', () => {
   it('shows who liked and reshared your own post', async () => {
     const status = makeStatus({ account: aliceUser.account, likesCount: 1, reblogsCount: 0 });
     const article = await renderHomeWith(status, {
-      [`GET /statuses/${status.id}/liked_by`]: { body: [bob] },
+      [`GET /statuses/${status.id}/hearted_by`]: { body: [bob] },
       [`GET /statuses/${status.id}/reshared_by`]: { body: [] },
       'GET /accounts/relationships': { body: [relationship(bob.id)] },
     });
@@ -137,6 +137,24 @@ describe('status card', () => {
     await waitFor(() =>
       expect(within(article).getByRole('button', { name: 'Like, 7 likes' })).toHaveTextContent('7'),
     );
+  });
+
+  it('gives a hug instead of the heart, and goes back if it fails (issue #41)', async () => {
+    const status = makeStatus({ likesCount: 3, hugsCount: 1, liked: true });
+    const response = deferred();
+    const article = await renderHomeWith(status, {
+      [`POST /statuses/${status.id}/hug`]: () => response.promise,
+    });
+    const user = userEvent.setup();
+    const button = (name: string) => within(article).getByRole('button', { name });
+    expect(button('Like, 2 likes')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(button('Send a hug, 1 hug'));
+    expect(button('Send a hug, 2 hugs')).toHaveAttribute('aria-pressed', 'true');
+    expect(button('Like, 1 like')).toHaveAttribute('aria-pressed', 'false');
+
+    response.release({ status: 500, body: { error: 'internal_error', message: 'boom' } });
+    await waitFor(() => expect(button('Like, 2 likes')).toHaveAttribute('aria-pressed', 'true'));
+    expect(button('Send a hug, 1 hug')).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('puts things back when the like fails', async () => {

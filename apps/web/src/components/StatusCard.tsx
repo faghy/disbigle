@@ -35,6 +35,7 @@ import {
   EyeOffIcon,
   GroupIcon,
   HeartIcon,
+  HugIcon,
   MoreIcon,
   PinIcon,
   ReplyIcon,
@@ -357,7 +358,13 @@ function ActionButton({
   children: ReactNode;
   pressed?: boolean;
 }) {
+  const { i18n } = useTranslation();
   const shown = count !== undefined && count > 0;
+  // Room is short on phones: 1290 reads 1.3K (the spoken label keeps the exact number).
+  const short = new Intl.NumberFormat(i18n.language, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(count ?? 0);
   const separate = shown && onCount !== undefined;
   const button = (
     <button
@@ -368,16 +375,16 @@ function ActionButton({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-full px-2 text-sm text-fg-muted transition-colors focus-ring',
+        'inline-flex min-h-9 min-w-8 items-center justify-center gap-1 rounded-full px-1.5 text-sm transition-colors focus-ring sm:min-w-9 sm:gap-1.5 sm:px-2',
         'hover:bg-surface-muted hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
-        active && activeClass,
-        separate && 'pr-1',
+        active && activeClass ? activeClass : 'text-fg-muted',
+        separate && 'pr-1 sm:pr-1',
       )}
     >
       {children}
       {shown && !separate && (
         <span aria-hidden="true" className="min-w-3 text-left text-xs font-medium tabular-nums">
-          {count}
+          {short}
         </span>
       )}
     </button>
@@ -392,13 +399,13 @@ function ActionButton({
         title={countLabel}
         onClick={onCount}
         className={cx(
-          '-ml-1 inline-flex min-h-9 min-w-7 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums text-fg-muted transition-colors focus-ring',
+          '-ml-1 inline-flex min-h-9 min-w-6 items-center justify-center rounded-full px-1 text-xs sm:min-w-7 sm:px-1.5 font-medium tabular-nums transition-colors focus-ring',
           'hover:bg-surface-muted hover:text-fg hover:underline underline-offset-2',
-          active && activeClass,
+          active && activeClass ? activeClass : 'text-fg-muted',
         )}
       >
         <span className="sr-only">{countLabel}</span>
-        <span aria-hidden="true">{count}</span>
+        <span aria-hidden="true">{short}</span>
       </button>
     </span>
   );
@@ -880,6 +887,10 @@ export function StatusCard({
   };
   // Bumped on each new like: the heart pops then, not for posts already liked on load.
   const [likePops, setLikePops] = useState(0);
+  const [hugPops, setHugPops] = useState(0);
+  // Hugs are likes for the other servers: here each has its own button.
+  const hearted = status.liked && !status.hugged;
+  const heartsCount = status.likesCount - status.hugsCount;
   const [hidden, setHidden] = useState<HiddenNote | null>(null);
 
   if (hidden)
@@ -1038,7 +1049,7 @@ export function StatusCard({
               )}
             </p>
           )}
-          <div className="-ml-2 mt-2 flex items-center gap-1 sm:gap-3">
+          <div className="-mx-2 mt-2 flex flex-wrap items-center sm:mr-0 sm:gap-x-3">
             <ActionButton
               label={t('status.reply')}
               count={status.repliesCount}
@@ -1065,20 +1076,38 @@ export function StatusCard({
             </ActionButton>
             <ActionButton
               label={t('status.like')}
-              count={status.likesCount}
-              countLabel={t('status.counts.likes', { count: status.likesCount })}
-              active={status.liked}
-              pressed={status.liked}
+              count={heartsCount}
+              countLabel={t('status.counts.likes', { count: heartsCount })}
+              active={hearted}
+              pressed={hearted}
               activeClass="text-accent"
               onCount={isAuthor ? () => setInteractions('likes') : undefined}
               disabled={!signedIn}
               onClick={() => {
-                if (!status.liked) setLikePops((n) => n + 1);
-                act('like', !status.liked);
+                if (!hearted) setLikePops((n) => n + 1);
+                act('like', !hearted);
               }}
             >
               <span key={likePops} className={cx('inline-flex', likePops > 0 && 'like-pop')}>
-                <HeartIcon size={18} filled={status.liked} />
+                <HeartIcon size={18} filled={hearted} />
+              </span>
+            </ActionButton>
+            <ActionButton
+              label={t('status.hug')}
+              count={status.hugsCount}
+              countLabel={t('status.counts.hugs', { count: status.hugsCount })}
+              active={status.hugged}
+              pressed={status.hugged}
+              activeClass="text-accent"
+              onCount={isAuthor ? () => setInteractions('hugs') : undefined}
+              disabled={!signedIn}
+              onClick={() => {
+                if (!status.hugged) setHugPops((n) => n + 1);
+                act('hug', !status.hugged);
+              }}
+            >
+              <span key={hugPops} className={cx('inline-flex', hugPops > 0 && 'like-pop')}>
+                <HugIcon size={18} filled={status.hugged} />
               </span>
             </ActionButton>
             <ActionButton

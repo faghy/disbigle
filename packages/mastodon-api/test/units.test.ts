@@ -143,6 +143,7 @@ describe('entity mapping', () => {
       'mention',
       'reply',
       'like',
+      'hug',
     ]);
   });
 
@@ -167,11 +168,13 @@ describe('entity mapping', () => {
       repliesCount: 1,
       reblogsCount: 2,
       likesCount: 3,
+      hugsCount: 1,
       mentions: [],
       tags: [{ name: 'tag' }],
       media: [],
       poll: null,
       liked: true,
+      hugged: true,
       reblogged: false,
       bookmarked: false,
     };
@@ -179,7 +182,9 @@ describe('entity mapping', () => {
     expect(signedIn).toMatchObject({
       visibility: 'private',
       favourites_count: 3,
+      hugs_count: 1,
       favourited: true,
+      hugged: true,
       tags: [{ name: 'tag', url: 'https://disbigle.test/tags/tag' }],
       card: null,
       application: null,

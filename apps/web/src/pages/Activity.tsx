@@ -9,6 +9,7 @@ import {
   ActivityIcon,
   BookmarkIcon,
   HeartIcon,
+  HugIcon,
   ReplyIcon,
   ReshareIcon,
 } from '../components/icons.tsx';
@@ -150,6 +151,7 @@ function ActivityList({ type }: { type: ActivityKind | undefined }) {
 
 function ActivityEntry({ item, position }: { item: ActivityItem; position: number }) {
   const { t, i18n } = useTranslation();
+  const hug = item.type === 'like' && item.status.hugged;
   const Icon = icons[item.type];
   return (
     <StatusCard
@@ -157,8 +159,8 @@ function ActivityEntry({ item, position }: { item: ActivityItem; position: numbe
       position={position}
       note={
         <>
-          <Icon size={16} className="shrink-0" />
-          <span>{t(`activity.did.${item.type}`)}</span>
+          {hug ? <HugIcon size={16} /> : <Icon size={16} className="shrink-0" />}
+          <span>{t(`activity.did.${hug ? 'hug' : item.type}`)}</span>
           <span aria-hidden="true">·</span>
           <time
             dateTime={item.createdAt}

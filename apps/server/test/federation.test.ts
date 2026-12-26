@@ -228,6 +228,18 @@ describe('federation between two instances', () => {
       expect.arrayContaining(['follow', 'like']),
     );
 
+    // She changes it into a hug, then takes it back: Bob's server follows each time.
+    const counts = async () => {
+      const s = (await bob.client.get(`/api/v1/statuses/${post.id}`)).json();
+      return `${s.likesCount}/${s.hugsCount}`;
+    };
+    await alice.client.post(`/api/v1/statuses/${received.id}/hug`);
+    await eventually(async () => (await counts()) === '1/1');
+    const hugNote = (await bob.client.get('/api/v1/notifications')).json();
+    expect(hugNote.some((n: { type: string }) => n.type === 'hug')).toBe(true);
+    await alice.client.post(`/api/v1/statuses/${received.id}/unlike`);
+    await eventually(async () => (await counts()) === '0/0');
+
     // Alice replies; the reply reaches Bob's thread.
     const reply = (
       await alice.client.post('/api/v1/statuses', {

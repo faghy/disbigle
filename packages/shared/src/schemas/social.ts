@@ -232,7 +232,10 @@ export interface Status {
   reblog: Status | null;
   repliesCount: number;
   reblogsCount: number;
+  /** Hearts and hugs together: servers without hugs see a like. */
   likesCount: number;
+  /** How many of the likes are hugs. */
+  hugsCount: number;
   mentions: Mention[];
   tags: { name: string }[];
   media: MediaAttachment[];
@@ -241,6 +244,8 @@ export interface Status {
   card?: PreviewCard | null;
   /** Viewer-specific flags; false when signed out. */
   liked: boolean;
+  /** The viewer's like is a hug (then `liked` is true too). */
+  hugged: boolean;
   reblogged: boolean;
   bookmarked: boolean;
   /** Aspects a limited post was shared with; only present for the author. */
@@ -287,6 +292,7 @@ export type NotificationType =
   | 'reply'
   | 'reblog'
   | 'like'
+  | 'hug'
   | 'poll'
   | 'group_request'
   | 'group_invite'

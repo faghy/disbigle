@@ -502,6 +502,7 @@
     "unreshare": "Annulla ricondivisione",
     "reshareUnavailable": "Questo post non si può ricondividere",
     "like": "Mi piace",
+    "hug": "Manda un abbraccio",
     "unlike": "Togli mi piace",
     "bookmark": "Aggiungi ai segnalibri",
     "unbookmark": "Togli dai segnalibri",
@@ -539,7 +540,9 @@
       "reshares_one": "{{count}} ricondivisione",
       "reshares_other": "{{count}} ricondivisioni",
       "likes_one": "{{count}} mi piace",
-      "likes_other": "{{count}} mi piace"
+      "likes_other": "{{count}} mi piace",
+      "hugs_one": "{{count}} abbraccio",
+      "hugs_other": "{{count}} abbracci"
     },
     "inGroup": "In {{name}}",
     "sharedInGroup": "{{name}} ha condiviso in",
@@ -551,8 +554,10 @@
     "interactions": {
       "title": "Mi piace e ricondivisioni",
       "likes": "Mi piace",
+      "hugs": "Abbracci",
       "reshares": "Ricondivisioni",
       "noLikes": "Ancora nessun mi piace.",
+      "noHugs": "Ancora nessun abbraccio.",
       "noReshares": "Ancora nessuna ricondivisione."
     },
     "removeReply": "Rimuovi dal tuo post",
@@ -635,6 +640,7 @@
       "follow_request": "{{name}} vuole seguirti",
       "reblog": "{{name}} ha ricondiviso il tuo post",
       "like": "A {{name}} piace il tuo post",
+      "hug": "{{name}} ti ha mandato un abbraccio",
       "poll": "Un sondaggio è terminato"
     },
     "verbs": {
@@ -644,6 +650,7 @@
       "follow_request": "ha chiesto di seguirti",
       "reblog": "ha ricondiviso il tuo post",
       "like": "ha messo mi piace al tuo post",
+      "hug": "ti ha mandato un abbraccio",
       "poll": "ha chiuso un sondaggio",
       "group_request": "chiede di entrare in {{group}}",
       "group_invite": "ti ha invitato in {{group}}",
@@ -1610,6 +1617,7 @@
     },
     "did": {
       "like": "Ti è piaciuto",
+      "hug": "Hai mandato un abbraccio",
       "reply": "Hai commentato",
       "reblog": "Hai condiviso",
       "bookmark": "Hai salvato"

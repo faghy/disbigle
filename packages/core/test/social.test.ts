@@ -16,6 +16,7 @@ import {
   homeTimeline,
   like,
   listAspects,
+  listLikedBy,
   listNotifications,
   mute,
   publicTimeline,
@@ -260,6 +261,43 @@ describe('interactions', () => {
       account: { id: b.id },
     });
     expect(await unlike(ctx(), b.id, post.id)).toMatchObject({ liked: false, likesCount: 0 });
+  });
+
+  it('hugs a post: one of heart and hug at a time, with one notification', async () => {
+    const a = await newActor();
+    const b = await newActor();
+    const c = await newActor();
+    const post = await createPost(ctx(), a.id, { content: 'giornata storta' });
+    await like(ctx(), c.id, post.id, { hug: false });
+    await like(ctx(), b.id, post.id, { hug: false });
+    expect(await like(ctx(), b.id, post.id, { hug: true })).toMatchObject({
+      liked: true,
+      hugged: true,
+      likesCount: 2,
+      hugsCount: 1,
+    });
+    const fromB = (await listNotifications(ctx(), a.id)).filter((n) => n.account.id === b.id);
+    expect(fromB.map((n) => n.type)).toEqual(['hug']);
+    // A Mastodon app or diaspora* liking it again does not change the hug.
+    expect(await like(ctx(), b.id, post.id)).toMatchObject({ hugged: true, likesCount: 2 });
+
+    const people = async (hug?: boolean) =>
+      (await listLikedBy(ctx(), a.id, post.id, hug === undefined ? {} : { hug })).map((x) => x.id);
+    expect(await people()).toEqual([b.id, c.id]);
+    expect(await people(true)).toEqual([b.id]);
+    expect(await people(false)).toEqual([c.id]);
+
+    expect(await like(ctx(), b.id, post.id, { hug: false })).toMatchObject({
+      liked: true,
+      hugged: false,
+      likesCount: 2,
+      hugsCount: 0,
+    });
+    expect(await unlike(ctx(), b.id, post.id)).toMatchObject({
+      liked: false,
+      likesCount: 1,
+      hugsCount: 0,
+    });
   });
 
   it('reshares public posts only, and deleting the original removes reshares', async () => {

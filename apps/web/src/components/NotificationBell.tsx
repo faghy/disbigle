@@ -156,7 +156,7 @@ function BellItem({ notification, onPick }: { notification: Notification; onPick
             style.tone,
           )}
         >
-          <Icon size={11} filled={type === 'like'} />
+          <Icon size={11} filled={type === 'like' || type === 'hug'} />
         </span>
       </AccountLink>
       <span className="min-w-0 flex-1 text-sm">

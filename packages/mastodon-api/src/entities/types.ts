@@ -130,6 +130,8 @@ export interface MStatus {
   emojis: MCustomEmoji[];
   reblogs_count: number;
   favourites_count: number;
+  /** Disbigle extension: how many of the favourites are hugs. */
+  hugs_count: number;
   replies_count: number;
   in_reply_to_id: string | null;
   in_reply_to_account_id: string | null;
@@ -151,6 +153,8 @@ export interface MStatus {
   pending_approval?: boolean;
   text?: string | null;
   favourited?: boolean;
+  /** Disbigle extension: your favourite is a hug. */
+  hugged?: boolean;
   reblogged?: boolean;
   muted?: boolean;
   bookmarked?: boolean;

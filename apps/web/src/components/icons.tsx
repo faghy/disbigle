@@ -93,6 +93,16 @@ export const HeartIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) =>
     <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
   </Icon>
 );
+/** A hug: the emoji itself, faded until it is given. */
+export const HugIcon = ({ size = 20, filled = true }: { size?: number; filled?: boolean }) => (
+  <span
+    aria-hidden="true"
+    className={filled ? undefined : 'opacity-70 grayscale'}
+    style={{ fontSize: size * 0.95, lineHeight: `${size}px`, height: size }}
+  >
+    🤗
+  </span>
+);
 export const BookmarkIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
   <Icon {...p} fill={filled ? 'currentColor' : 'none'}>
     <path d="M6 3h12v18l-6-4.5L6 21z" />

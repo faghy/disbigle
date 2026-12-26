@@ -509,6 +509,7 @@
     "unreshare": "Dejar de compartir",
     "reshareUnavailable": "Esta publicación no se puede compartir",
     "like": "Me gusta",
+    "hug": "Enviar un abrazo",
     "unlike": "Quitar Me gusta",
     "bookmark": "Guardar",
     "unbookmark": "Quitar de guardados",
@@ -549,7 +550,10 @@
       "reshares_other": "Compartida {{count}} veces",
       "likes_one": "{{count}} Me gusta",
       "likes_many": "{{count}} Me gusta",
-      "likes_other": "{{count}} Me gusta"
+      "likes_other": "{{count}} Me gusta",
+      "hugs_one": "{{count}} abrazo",
+      "hugs_many": "{{count}} abrazos",
+      "hugs_other": "{{count}} abrazos"
     },
     "inGroup": "En {{name}}",
     "sharedInGroup": "{{name}} compartió en",
@@ -561,8 +565,10 @@
     "interactions": {
       "title": "Me gusta y compartidos",
       "likes": "Me gusta",
+      "hugs": "Abrazos",
       "reshares": "Compartidos",
       "noLikes": "Todavía no hay Me gusta.",
+      "noHugs": "Todavía no hay abrazos.",
       "noReshares": "Todavía nadie lo ha compartido."
     },
     "removeReply": "Quitar de tu publicación",
@@ -648,6 +654,7 @@
       "follow_request": "{{name}} quiere seguirte",
       "reblog": "{{name}} ha compartido tu publicación",
       "like": "A {{name}} le gusta tu publicación",
+      "hug": "{{name}} te ha enviado un abrazo",
       "poll": "Una encuesta ha finalizado"
     },
     "verbs": {
@@ -657,6 +664,7 @@
       "follow_request": "ha pedido seguirte",
       "reblog": "ha compartido tu publicación",
       "like": "ha indicado que le gusta tu publicación",
+      "hug": "te ha enviado un abrazo",
       "poll": "ha finalizado una encuesta",
       "group_request": "quiere unirse a {{group}}",
       "group_invite": "te ha invitado a {{group}}",
@@ -1636,6 +1644,7 @@
     },
     "did": {
       "like": "Te gustó",
+      "hug": "Enviaste un abrazo",
       "reply": "Comentaste",
       "reblog": "Compartiste",
       "bookmark": "Guardaste"

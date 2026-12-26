@@ -38,6 +38,7 @@ import {
   localGroupToActor,
   postToNote,
 } from './convert.ts';
+import { HUG } from './hugs.ts';
 
 type ActorRow = typeof schema.actors.$inferSelect;
 type PostRow = typeof schema.posts.$inferSelect;
@@ -63,6 +64,11 @@ const isPublicThread = (root: PostRow) =>
 
 const freshId = (ctx: Context<CoreContext>, username: string, kind: string) =>
   new URL(`${ctx.getActorUri(username).href}#${kind}/${crypto.randomUUID()}`);
+
+type LikeEvent = Extract<DomainEvent, { type: 'like.created' | 'like.removed' }>;
+const hugContent = (event: LikeEvent) =>
+  event.type === 'like.created' && event.hug ? { content: HUG } : {};
+const likeOrder = (event: LikeEvent) => `like:${event.actorId}:${event.postId}`;
 
 /**
  * Turns domain events into outgoing ActivityPub activities. Delivery goes through Fedify's queue,
@@ -184,6 +190,7 @@ export class ActivityPubPublisher implements EventBus {
           id: new URL(event.apUri),
           actor: ctx.getActorUri(local.username),
           object: new URL(post.apUri),
+          ...hugContent(event),
         });
         await ctx.sendActivity(
           { identifier: local.username },
@@ -195,6 +202,8 @@ export class ActivityPubPublisher implements EventBus {
                 actor: ctx.getActorUri(local.username),
                 object: likeActivity,
               }),
+          // Changing a like into a hug takes one back and sends the other: in this order.
+          { orderingKey: likeOrder(event) },
         );
         return;
       }
@@ -593,10 +602,7 @@ export class ActivityPubPublisher implements EventBus {
    * A like (or its removal) by someone ActivityPub can't reach, on a public thread started here:
    * sent from their bridge identity to the thread's ActivityPub audience. True when handled.
    */
-  private async bridgeLike(
-    ctx: Context<CoreContext>,
-    event: Extract<DomainEvent, { type: 'like.created' | 'like.removed' }>,
-  ): Promise<boolean> {
+  private async bridgeLike(ctx: Context<CoreContext>, event: LikeEvent): Promise<boolean> {
     const [target] = await this.core.db
       .select()
       .from(schema.posts)
@@ -624,6 +630,7 @@ export class ActivityPubPublisher implements EventBus {
       id: new URL(likeUri),
       actor: ctx.getActorUri(bridge.username),
       object: new URL(target.apUri),
+      ...hugContent(event),
     });
     await ctx.sendActivity(
       { identifier: bridge.username },
@@ -635,7 +642,7 @@ export class ActivityPubPublisher implements EventBus {
             actor: ctx.getActorUri(bridge.username),
             object: like,
           }),
-      { preferSharedInbox: shared },
+      { preferSharedInbox: shared, orderingKey: likeOrder(event) },
     );
     return true;
   }

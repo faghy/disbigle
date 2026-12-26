@@ -66,6 +66,7 @@ const id = (value: string) => encodeURIComponent(value);
 
 export type StatusAction =
   | 'like'
+  | 'hug'
   | 'unlike'
   | 'reblog'
   | 'unreblog'
@@ -88,8 +89,10 @@ export const social = {
   deleteScheduledPost: (postId: string) => api.delete<Ok>(`/scheduled_statuses/${id(postId)}`),
   status: (statusId: string) => api.get<Status>(`/statuses/${id(statusId)}`),
   context: (statusId: string) => api.get<StatusContext>(`/statuses/${id(statusId)}/context`),
-  likedBy: (statusId: string, page: OffsetPage = {}) =>
-    api.get<Account[]>(`/statuses/${id(statusId)}/liked_by${queryString({ ...page })}`),
+  heartedBy: (statusId: string, page: OffsetPage = {}) =>
+    api.get<Account[]>(`/statuses/${id(statusId)}/hearted_by${queryString({ ...page })}`),
+  huggedBy: (statusId: string, page: OffsetPage = {}) =>
+    api.get<Account[]>(`/statuses/${id(statusId)}/hugged_by${queryString({ ...page })}`),
   resharedBy: (statusId: string, page: OffsetPage = {}) =>
     api.get<Account[]>(`/statuses/${id(statusId)}/reshared_by${queryString({ ...page })}`),
   editStatus: (statusId: string, body: EditPostRequest) =>

@@ -1,6 +1,6 @@
 import { schema } from '@disbigle/db';
 import type { MediaAttachment, Status } from '@disbigle/shared';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { serializeAccount } from '../accounts/serialize.ts';
 import type { CoreContext } from '../context.ts';
 import { loadCards } from './cards.ts';
@@ -90,7 +90,7 @@ export async function hydrateStatuses(
       .orderBy(mediaAttachments.position),
     viewerActorId
       ? db
-          .select({ postId: likes.postId })
+          .select({ postId: likes.postId, hug: likes.hug })
           .from(likes)
           .where(and(eq(likes.actorId, viewerActorId), inArray(likes.postId, postIds)))
       : [],
@@ -146,7 +146,14 @@ export async function hydrateStatuses(
         ).map((p) => p.postId),
       )
     : new Set<string>();
+  const hugRows = await db
+    .select({ postId: likes.postId, count: sql<number>`count(*)::int` })
+    .from(likes)
+    .where(and(inArray(likes.postId, postIds), eq(likes.hug, true)))
+    .groupBy(likes.postId);
+  const hugs = new Map(hugRows.map((r) => [r.postId, r.count]));
   const liked = new Set(likedRows.map((r) => r.postId));
+  const hugged = new Set(likedRows.filter((r) => r.hug).map((r) => r.postId));
   const reblogged = new Set(rebloggedRows.map((r) => r.postId));
   const bookmarked = new Set(bookmarkedRows.map((r) => r.postId));
   const originalsById = new Map(originals.map((p) => [p.id, p]));
@@ -178,6 +185,7 @@ export async function hydrateStatuses(
       repliesCount: post.repliesCount,
       reblogsCount: post.reblogsCount,
       likesCount: post.likesCount,
+      hugsCount: hugs.get(post.id) ?? 0,
       mentions: mentionRows
         .filter((m) => m.postId === post.id)
         .map((m) => {
@@ -189,6 +197,7 @@ export async function hydrateStatuses(
       poll: pollsByPost.get(post.id) ?? null,
       card: cards.get(post.id) ?? null,
       liked: liked.has(post.id),
+      hugged: hugged.has(post.id),
       reblogged: reblogged.has(post.id),
       bookmarked: bookmarked.has(post.id),
     };

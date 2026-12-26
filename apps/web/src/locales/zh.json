@@ -493,6 +493,7 @@
     "unreshare": "取消转发",
     "reshareUnavailable": "这条帖子无法转发",
     "like": "赞",
+    "hug": "给个拥抱",
     "unlike": "取消赞",
     "bookmark": "加入书签",
     "unbookmark": "移除书签",
@@ -527,7 +528,8 @@
     "counts": {
       "replies_other": "{{count}} 条回复",
       "reshares_other": "{{count}} 次转发",
-      "likes_other": "{{count}} 个赞"
+      "likes_other": "{{count}} 个赞",
+      "hugs_other": "{{count}} 个拥抱"
     },
     "inGroup": "在 {{name}} 中",
     "sharedInGroup": "{{name}} 分享于",
@@ -539,8 +541,10 @@
     "interactions": {
       "title": "赞和转发",
       "likes": "赞",
+      "hugs": "拥抱",
       "reshares": "转发",
       "noLikes": "还没有赞。",
+      "noHugs": "还没有拥抱。",
       "noReshares": "还没有转发。"
     },
     "removeReply": "从你的帖子中移除",
@@ -620,6 +624,7 @@
       "follow_request": "{{name}} 想关注你",
       "reblog": "{{name}} 转发了你的帖子",
       "like": "{{name}} 赞了你的帖子",
+      "hug": "{{name}} 给了你一个拥抱",
       "poll": "一项投票已结束"
     },
     "verbs": {
@@ -629,6 +634,7 @@
       "follow_request": "申请关注你",
       "reblog": "转发了你的帖子",
       "like": "赞了你的帖子",
+      "hug": "给了你一个拥抱",
       "poll": "结束了一项投票",
       "group_request": "申请加入 {{group}}",
       "group_invite": "邀请你加入 {{group}}",
@@ -1570,6 +1576,7 @@
     },
     "did": {
       "like": "你赞了",
+      "hug": "你给了一个拥抱",
       "reply": "你评论了",
       "reblog": "你转发了",
       "bookmark": "你保存了"

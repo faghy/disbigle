@@ -92,6 +92,26 @@ describe('Mastodon API: statuses and timelines', () => {
     );
   });
 
+  it('gives and takes back a hug (Disbigle extension), a favourite for the other apps', async () => {
+    const alice = await mastodonUser(app);
+    const bob = await mastodonUser(app);
+    const post = (await alice.api.post('/api/v1/statuses', form({ status: 'uff' }))).json();
+    const hugged = (await bob.api.post(`/api/v1/statuses/${post.id}/hug`)).json();
+    expect(hugged).toMatchObject({
+      favourited: true,
+      favourites_count: 1,
+      hugged: true,
+      hugs_count: 1,
+    });
+    // An app that knows nothing about hugs: the favourite is already there.
+    const again = (await bob.api.post(`/api/v1/statuses/${post.id}/favourite`)).json();
+    expect(again).toMatchObject({ hugged: true, favourites_count: 1 });
+    const notes = (await alice.api.get('/api/v1/notifications?types[]=favourite')).json();
+    expect(notes.map((n: { type: string }) => n.type)).toEqual(['favourite']);
+    const off = (await bob.api.post(`/api/v1/statuses/${post.id}/unfavourite`)).json();
+    expect(off).toMatchObject({ favourited: false, hugged: false, favourites_count: 0 });
+  });
+
   it('replies, favourites, reblogs, bookmarks, edits and deletes', async () => {
     const alice = await mastodonUser(app);
     const bob = await mastodonUser(app);

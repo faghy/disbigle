@@ -281,6 +281,13 @@
       "when": 1798304406077,
       "tag": "0039_deleted_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798313524503,
+      "tag": "0040_hugs",
+      "breakpoints": true
     }
   ]
 }

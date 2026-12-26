@@ -17,6 +17,7 @@ export const defaultPushAlerts: Required<PushAlerts> = {
   reply: true,
   reblog: true,
   like: true,
+  hug: true,
   poll: true,
   group_request: true,
   group_invite: true,
@@ -139,6 +140,7 @@ const titles: Record<string, Record<string, string>> = {
     reply: '{name} replied to you',
     reblog: '{name} reshared your post',
     like: '{name} liked your post',
+    hug: '{name} sent you a hug 🤗',
     poll: 'A poll you took part in has ended',
     group_request: '{name} asked to join {group}',
     group_invite: '{name} invited you to {group}',
@@ -154,6 +156,7 @@ const titles: Record<string, Record<string, string>> = {
     reply: '{name} ti ha risposto',
     reblog: '{name} ha condiviso il tuo post',
     like: '{name} ha apprezzato il tuo post',
+    hug: '{name} ti ha mandato un abbraccio 🤗',
     poll: 'Un sondaggio a cui hai partecipato è terminato',
     group_request: '{name} chiede di entrare in {group}',
     group_invite: '{name} ti ha invitato in {group}',
@@ -169,6 +172,7 @@ const titles: Record<string, Record<string, string>> = {
     reply: '{name} te ha respondido',
     reblog: '{name} ha compartido tu publicación',
     like: '{name} le ha dado me gusta a tu publicación',
+    hug: '{name} te ha enviado un abrazo 🤗',
     poll: 'Ha terminado una encuesta en la que participaste',
     group_request: '{name} quiere unirse a {group}',
     group_invite: '{name} te ha invitado a {group}',
@@ -184,6 +188,7 @@ const titles: Record<string, Record<string, string>> = {
     reply: "{name} t'a répondu",
     reblog: '{name} a repartagé ta publication',
     like: '{name} a aimé ta publication',
+    hug: "{name} t'a envoyé un câlin 🤗",
     poll: 'Un sondage auquel tu as participé est terminé',
     group_request: '{name} demande à rejoindre {group}',
     group_invite: "{name} t'a invité dans {group}",
@@ -199,6 +204,7 @@ const titles: Record<string, Record<string, string>> = {
     reply: '{name} hat dir geantwortet',
     reblog: '{name} hat deinen Beitrag geteilt',
     like: '{name} gefällt dein Beitrag',
+    hug: '{name} hat dir eine Umarmung geschickt 🤗',
     poll: 'Eine Umfrage, an der du teilgenommen hast, ist beendet',
     group_request: '{name} möchte {group} beitreten',
     group_invite: '{name} hat dich in {group} eingeladen',
@@ -214,6 +220,7 @@ const titles: Record<string, Record<string, string>> = {
     reply: '{name} 回复了你',
     reblog: '{name} 转发了你的帖子',
     like: '{name} 赞了你的帖子',
+    hug: '{name} 给了你一个拥抱 🤗',
     poll: '你参与的一项投票已结束',
     group_request: '{name} 申请加入 {group}',
     group_invite: '{name} 邀请你加入 {group}',
@@ -312,7 +319,9 @@ export class PushPublisher implements EventBus {
     const vapid = await getVapidKeys(this.ctx);
     let sent = 0;
     for (const subscription of subscriptions) {
-      if (subscription.alerts[notification.type] === false) continue;
+      // Hugs follow the choice made for likes.
+      const alert = notification.type === 'hug' ? 'like' : notification.type;
+      if (subscription.alerts[alert] === false) continue;
       try {
         await this.send(
           {

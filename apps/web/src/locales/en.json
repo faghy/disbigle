@@ -502,6 +502,7 @@
     "unreshare": "Undo reshare",
     "reshareUnavailable": "This post can't be reshared",
     "like": "Like",
+    "hug": "Send a hug",
     "unlike": "Remove like",
     "bookmark": "Bookmark",
     "unbookmark": "Remove bookmark",
@@ -539,7 +540,9 @@
       "reshares_one": "{{count}} reshare",
       "reshares_other": "{{count}} reshares",
       "likes_one": "{{count}} like",
-      "likes_other": "{{count}} likes"
+      "likes_other": "{{count}} likes",
+      "hugs_one": "{{count}} hug",
+      "hugs_other": "{{count}} hugs"
     },
     "inGroup": "In {{name}}",
     "sharedInGroup": "{{name}} shared in",
@@ -551,8 +554,10 @@
     "interactions": {
       "title": "Likes and reshares",
       "likes": "Likes",
+      "hugs": "Hugs",
       "reshares": "Reshares",
       "noLikes": "No likes yet.",
+      "noHugs": "No hugs yet.",
       "noReshares": "No reshares yet."
     },
     "removeReply": "Remove from your post",
@@ -635,6 +640,7 @@
       "follow_request": "{{name}} wants to follow you",
       "reblog": "{{name}} reshared your post",
       "like": "{{name}} liked your post",
+      "hug": "{{name}} sent you a hug",
       "poll": "A poll has ended"
     },
     "verbs": {
@@ -644,6 +650,7 @@
       "follow_request": "asked to follow you",
       "reblog": "reshared your post",
       "like": "liked your post",
+      "hug": "sent you a hug",
       "poll": "ended a poll",
       "group_request": "asked to join {{group}}",
       "group_invite": "invited you to {{group}}",
@@ -1610,6 +1617,7 @@
     },
     "did": {
       "like": "You liked",
+      "hug": "You sent a hug",
       "reply": "You commented",
       "reblog": "You reshared",
       "bookmark": "You saved"

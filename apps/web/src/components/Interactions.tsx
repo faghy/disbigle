@@ -1,6 +1,6 @@
 import type { Status } from '@disbigle/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { type KeyboardEvent, useId, useState } from 'react';
+import { type ComponentType, type KeyboardEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { socialKeys } from '../api/cache.ts';
 import { errorMessage } from '../api/errors.ts';
@@ -9,15 +9,21 @@ import { useRelationships } from '../api/socialQueries.ts';
 import { AccountRow } from './AccountList.tsx';
 import { Modal } from './Dialog.tsx';
 import { FollowButton } from './FollowButton.tsx';
-import { HeartIcon, ReshareIcon } from './icons.tsx';
+import { HeartIcon, HugIcon, ReshareIcon } from './icons.tsx';
 import { Alert, Button, cx, LoadingState } from './ui.tsx';
 
-export type InteractionKind = 'likes' | 'reshares';
+export type InteractionKind = 'likes' | 'hugs' | 'reshares';
 
 const PAGE = 40;
+const lists = {
+  likes: social.heartedBy,
+  hugs: social.huggedBy,
+  reshares: social.resharedBy,
+};
+const emptyText = { likes: 'noLikes', hugs: 'noHugs', reshares: 'noReshares' } as const;
 
 /**
- * Who liked and who reshared a post, in two tabs. A sheet from the bottom on phones, a dialog on
+ * Who liked, hugged and reshared a post, in tabs. A sheet from the bottom on phones, a dialog on
  * larger screens.
  */
 export function InteractionsDialog({
@@ -33,15 +39,26 @@ export function InteractionsDialog({
   const [tab, setTab] = useState<InteractionKind>(initial);
   const baseId = useId();
   const format = (n: number) => new Intl.NumberFormat(i18n.language).format(n);
-  const tabs = [
+  const tabs: {
+    id: InteractionKind;
+    icon: ComponentType<{ size?: number; filled?: boolean }>;
+    label: string;
+    count: number;
+  }[] = [
     {
-      id: 'likes' as const,
+      id: 'likes',
       icon: HeartIcon,
       label: t('status.interactions.likes'),
-      count: status.likesCount,
+      count: status.likesCount - status.hugsCount,
     },
     {
-      id: 'reshares' as const,
+      id: 'hugs',
+      icon: HugIcon,
+      label: t('status.interactions.hugs'),
+      count: status.hugsCount,
+    },
+    {
+      id: 'reshares',
       icon: ReshareIcon,
       label: t('status.interactions.reshares'),
       count: status.reblogsCount,
@@ -50,7 +67,9 @@ export function InteractionsDialog({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    const next = tab === 'likes' ? 'reshares' : 'likes';
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const index = tabs.findIndex((item) => item.id === tab) + step;
+    const next = tabs[(index + tabs.length) % tabs.length]?.id ?? 'likes';
     setTab(next);
     document.getElementById(`${baseId}-${next}-tab`)?.focus();
   };
@@ -65,7 +84,7 @@ export function InteractionsDialog({
         role="tablist"
         aria-label={t('status.interactions.title')}
         onKeyDown={onKeyDown}
-        className="-mx-5 -mt-4 mb-2 flex border-b border-border px-3"
+        className="-mx-5 -mt-4 mb-2 flex overflow-x-auto border-b border-border px-3"
       >
         {tabs.map(({ id, icon: Icon, label, count }) => (
           <button
@@ -78,13 +97,15 @@ export function InteractionsDialog({
             tabIndex={tab === id ? 0 : -1}
             onClick={() => setTab(id)}
             className={cx(
-              'flex items-center gap-1.5 border-b-2 px-3 py-3 text-sm font-medium focus-ring',
+              'flex shrink-0 items-center gap-1.5 border-b-2 px-2 py-3 text-sm font-medium whitespace-nowrap focus-ring sm:px-3',
               tab === id
                 ? 'border-accent text-accent'
                 : 'border-transparent text-fg-muted hover:text-fg',
             )}
           >
-            <Icon size={16} filled={id === 'likes' && tab === id} />
+            <span className="hidden sm:inline-flex">
+              <Icon size={16} {...(id === 'reshares' ? {} : { filled: tab === id })} />
+            </span>
             {label}
             <span className="tabular-nums text-fg-muted">{format(count)}</span>
           </button>
@@ -102,7 +123,7 @@ function People({ statusId, kind }: { statusId: string; kind: InteractionKind })
   const query = useInfiniteQuery({
     queryKey: socialKeys.interactions(statusId, kind),
     queryFn: ({ pageParam }) =>
-      (kind === 'likes' ? social.likedBy : social.resharedBy)(statusId, {
+      lists[kind](statusId, {
         limit: PAGE,
         offset: pageParam,
       }),
@@ -119,7 +140,7 @@ function People({ statusId, kind }: { statusId: string; kind: InteractionKind })
   if (accounts.length === 0)
     return (
       <p className="px-2 py-6 text-center text-sm text-fg-muted">
-        {kind === 'likes' ? t('status.interactions.noLikes') : t('status.interactions.noReshares')}
+        {t(`status.interactions.${emptyText[kind]}`)}
       </p>
     );
   return (

@@ -48,6 +48,7 @@ export const notificationTypeEnum = pgEnum('notification_type', [
   'reply',
   'reblog',
   'like',
+  'hug',
   'poll',
   'group_request',
   'group_invite',
@@ -683,11 +684,14 @@ export const likes = pgTable(
       .references(() => posts.id, { onDelete: 'cascade' }),
     apUri: text('ap_uri'),
     diasporaGuid: text('diaspora_guid'),
+    /** A hug instead of a heart ("I read you, I'm with you"): a like everywhere else. */
+    hug: boolean('hug').notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex('likes_pair_idx').on(t.actorId, t.postId),
     index('likes_post_idx').on(t.postId),
+    index('likes_hug_idx').on(t.postId).where(sql`${t.hug}`),
   ],
 );
 
@@ -981,6 +985,7 @@ export type PushAlerts = Partial<
     | 'reply'
     | 'reblog'
     | 'like'
+    | 'hug'
     | 'poll'
     | 'group_request'
     | 'group_invite'

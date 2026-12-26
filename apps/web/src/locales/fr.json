@@ -510,6 +510,7 @@
     "unreshare": "Annuler le repartage",
     "reshareUnavailable": "Cette publication ne peut pas être repartagée",
     "like": "J'aime",
+    "hug": "Envoyer un câlin",
     "unlike": "Retirer le j'aime",
     "bookmark": "Ajouter aux signets",
     "unbookmark": "Retirer des signets",
@@ -550,6 +551,9 @@
       "reshares_many": "{{count}} repartages",
       "likes_one": "{{count}} j'aime",
       "likes_other": "{{count}} j'aime",
+      "hugs_one": "{{count}} câlin",
+      "hugs_many": "{{count}} câlins",
+      "hugs_other": "{{count}} câlins",
       "likes_many": "{{count}} j'aime"
     },
     "inGroup": "Dans {{name}}",
@@ -562,8 +566,10 @@
     "interactions": {
       "title": "J'aime et repartages",
       "likes": "J'aime",
+      "hugs": "Câlins",
       "reshares": "Repartages",
       "noLikes": "Aucun j'aime pour l'instant.",
+      "noHugs": "Aucun câlin pour l'instant.",
       "noReshares": "Aucun repartage pour l'instant."
     },
     "removeReply": "Retirer de ta publication",
@@ -649,6 +655,7 @@
       "follow_request": "{{name}} veut te suivre",
       "reblog": "{{name}} a repartagé ta publication",
       "like": "{{name}} a aimé ta publication",
+      "hug": "{{name}} t'a envoyé un câlin",
       "poll": "Un sondage est terminé"
     },
     "verbs": {
@@ -658,6 +665,7 @@
       "follow_request": "a demandé à te suivre",
       "reblog": "a repartagé ta publication",
       "like": "a aimé ta publication",
+      "hug": "t'a envoyé un câlin",
       "poll": "a clôturé un sondage",
       "group_request": "a demandé à rejoindre {{group}}",
       "group_invite": "t'a invité dans {{group}}",
@@ -1647,6 +1655,7 @@
     },
     "did": {
       "like": "Tu as aimé",
+      "hug": "Tu as envoyé un câlin",
       "reply": "Tu as commenté",
       "reblog": "Tu as repartagé",
       "bookmark": "Tu as gardé"

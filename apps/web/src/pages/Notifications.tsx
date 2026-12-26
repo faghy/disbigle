@@ -15,6 +15,7 @@ import {
   BellIcon,
   GroupIcon,
   HeartIcon,
+  HugIcon,
   PollIcon,
   ReplyIcon,
   ReshareIcon,
@@ -34,6 +35,7 @@ export const typeStyle: Record<
   reply: { icon: ReplyIcon, tone: 'bg-surface-muted text-fg' },
   reblog: { icon: ReshareIcon, tone: 'bg-success-soft text-success' },
   like: { icon: HeartIcon, tone: 'bg-danger-soft text-danger' },
+  hug: { icon: HugIcon, tone: 'bg-accent-soft text-accent' },
   poll: { icon: PollIcon, tone: 'bg-accent-soft text-accent' },
   group_request: { icon: GroupIcon, tone: 'bg-accent-soft text-accent' },
   group_invite: { icon: GroupIcon, tone: 'bg-accent-soft text-accent' },
@@ -150,7 +152,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
           style.tone,
         )}
       >
-        <Icon size={18} filled={type === 'like'} />
+        <Icon size={18} filled={type === 'like' || type === 'hug'} />
       </span>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-start gap-2">
