@@ -330,15 +330,18 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
   const statusAction = (
     path: string,
     scopes: string[],
-    run: (actorId: string, id: string) => Promise<Status>,
+    run: (actorId: string, id: string, query: FormObject) => Promise<Status>,
   ) => {
     app.post(`/api/v1/statuses/:id/${path}`, async (request) => {
       const user = requireUser(request, ...scopes);
-      const status = await run(user.actorId, idParam(request));
+      const status = await run(user.actorId, idParam(request), parseQuery(request));
       return new Presenter(ctx, user.actorId).status(status);
     });
   };
-  statusAction('favourite', ['write:favourites'], (actor, id) => like(ctx, actor, id));
+  // `hug=false` (Disbigle extension) asks for a heart, also in place of a hug already given.
+  statusAction('favourite', ['write:favourites'], (actor, id, query) =>
+    like(ctx, actor, id, bool(query.hug) === false ? { hug: false } : {}),
+  );
   // Disbigle extension, for the native apps: a hug, taken back with `unfavourite`.
   statusAction('hug', ['write:favourites'], (actor, id) => like(ctx, actor, id, { hug: true }));
   statusAction('unfavourite', ['write:favourites'], (actor, id) => unlike(ctx, actor, id));
@@ -398,7 +401,8 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
     });
   }
 
-  app.get('/api/v1/statuses/:id/favourited_by', async (request, reply) => {
+  /** Who liked a post; `hug` picks only the hugs or only the hearts. */
+  const likedBy = async (request: FastifyRequest, reply: FastifyReply, hug?: boolean) => {
     const viewer = viewerId(request, 'read:accounts');
     const post = await getVisiblePost(ctx, viewer, idParam(request));
     const page = pageParams(parseQuery(request), 40, 80);
@@ -407,7 +411,12 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
       .from(likes)
       .innerJoin(actors, eq(actors.id, likes.actorId))
       .where(
-        and(eq(likes.postId, post.id), namedLikesFor(viewer, post), cursorWhere(likes.id, page)),
+        and(
+          eq(likes.postId, post.id),
+          hug === undefined ? undefined : eq(likes.hug, hug),
+          namedLikesFor(viewer, post),
+          cursorWhere(likes.id, page),
+        ),
       )
       .orderBy(cursorOrder(likes.id, page))
       .limit(page.limit);
@@ -419,7 +428,13 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
       { actors: ordered.map((r) => r.actor), cursors: cursorsOf(ordered.map((r) => r.cursor)) },
       page,
     );
-  });
+  };
+
+  app.get('/api/v1/statuses/:id/favourited_by', (request, reply) =>
+    likedBy(request, reply, bool(parseQuery(request).hug)),
+  );
+  // Disbigle extension, for the native apps.
+  app.get('/api/v1/statuses/:id/hugged_by', (request, reply) => likedBy(request, reply, true));
 
   app.get('/api/v1/statuses/:id/reblogged_by', async (request, reply) => {
     const viewer = viewerId(request, 'read:accounts');

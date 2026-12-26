@@ -125,7 +125,10 @@ export class Presenter {
     return result;
   }
 
-  async notifications(notifications: Notification[]): Promise<MNotification[]> {
+  async notifications(
+    notifications: Notification[],
+    options: { hugs?: boolean } = {},
+  ): Promise<MNotification[]> {
     const accounts = new Map<string, Account>();
     for (const n of notifications) accounts.set(n.account.id, n.account);
     collectAccounts(
@@ -133,7 +136,7 @@ export class Presenter {
       accounts,
     );
     await this.enrich(accounts.values());
-    return notifications.map((n) => mapNotification(this.map, n));
+    return notifications.map((n) => mapNotification(this.map, n, options));
   }
 
   async relationships(targetIds: string[]): Promise<MRelationship[]> {

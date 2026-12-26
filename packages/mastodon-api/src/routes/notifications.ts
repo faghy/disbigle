@@ -82,7 +82,8 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
     setLinkHeader(request, reply, deps.baseUrl, cursorsOf(ordered.map((r) => r.id)), {
       hasNext: true,
     });
-    return new Presenter(ctx, user.actorId).notifications(list);
+    const hugs = [...strings(query.include_types), ...include].includes('hug');
+    return new Presenter(ctx, user.actorId).notifications(list, { hugs });
   });
 
   app.get('/api/v1/notifications/unread_count', async (request) => {
@@ -114,7 +115,9 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
       );
     const [notification] = await serializeNotifications(ctx, user.actorId, rows);
     if (!notification) throw new MastodonError(404, 'Record not found');
-    const [result] = await new Presenter(ctx, user.actorId).notifications([notification]);
+    const [result] = await new Presenter(ctx, user.actorId).notifications([notification], {
+      hugs: strings(query.include_types).includes('hug'),
+    });
     return result;
   });
 

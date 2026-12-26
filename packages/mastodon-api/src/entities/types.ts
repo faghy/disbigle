@@ -171,6 +171,8 @@ export type MNotificationType =
   | 'favourite'
   | 'poll'
   | 'update'
+  // Disbigle hugs: a favourite for the apps that don't ask for them with include_types[].
+  | 'hug'
   // Disbigle groups: only for apps that ask for them with include_types[].
   | 'group_request'
   | 'group_invite'

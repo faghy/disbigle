@@ -444,6 +444,15 @@ for (const world of worlds) {
   ] as const) {
     await like(ctx, who, what.id);
   }
+  // Some of them send a hug instead of a heart.
+  for (const [who, what] of [
+    [b, mine],
+    [c, sunrise],
+    [b, album],
+    [me, moved],
+  ] as const) {
+    await like(ctx, who, what.id, { hug: true });
+  }
   await reblog(ctx, club, album.id);
   await reblog(ctx, a, mine.id);
   const pollId = (poll as { poll?: { id: string } | null }).poll?.id;

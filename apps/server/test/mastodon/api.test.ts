@@ -108,6 +108,20 @@ describe('Mastodon API: statuses and timelines', () => {
     expect(again).toMatchObject({ hugged: true, favourites_count: 1 });
     const notes = (await alice.api.get('/api/v1/notifications?types[]=favourite')).json();
     expect(notes.map((n: { type: string }) => n.type)).toEqual(['favourite']);
+    // Our apps ask for hugs by name, and list them apart from the hearts.
+    const types = async () => {
+      const list = await alice.api.get('/api/v1/notifications?include_types[]=hug');
+      return list.json().map((n: { type: string }) => n.type);
+    };
+    const by = async (path: string) =>
+      (await alice.api.get(`/api/v1/statuses/${post.id}/${path}`)).json().length;
+    expect(await types()).toEqual(['hug']);
+    expect([await by('favourited_by'), await by('favourited_by?hug=false')]).toEqual([1, 0]);
+    expect(await by('hugged_by')).toBe(1);
+    const heart = (await bob.api.post(`/api/v1/statuses/${post.id}/favourite?hug=false`)).json();
+    expect(heart).toMatchObject({ favourited: true, hugged: false, favourites_count: 1 });
+    expect(await types()).toEqual(['favourite']);
+    expect([await by('favourited_by?hug=false'), await by('hugged_by')]).toEqual([1, 0]);
     const off = (await bob.api.post(`/api/v1/statuses/${post.id}/unfavourite`)).json();
     expect(off).toMatchObject({ favourited: false, hugged: false, favourites_count: 0 });
   });

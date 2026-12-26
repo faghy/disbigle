@@ -324,7 +324,7 @@ export function nativeNotificationTypes(types: string[]): NotificationType[] {
     } else if (type === 'favourite') {
       result.add('like');
       result.add('hug');
-    } else if (['reblog', 'follow', 'follow_request', 'poll'].includes(type)) {
+    } else if (['hug', 'reblog', 'follow', 'follow_request', 'poll'].includes(type)) {
       result.add(type as NotificationType);
     } else if ((groupNotificationTypes as string[]).includes(type)) {
       result.add(type as NotificationType);
@@ -333,10 +333,16 @@ export function nativeNotificationTypes(types: string[]): NotificationType[] {
   return [...result];
 }
 
-export function mapNotification(ctx: MapContext, notification: Notification): MNotification {
+export function mapNotification(
+  ctx: MapContext,
+  notification: Notification,
+  /** `hugs`: the app asked for hugs by name; the others see a favourite. */
+  options: { hugs?: boolean } = {},
+): MNotification {
   return {
     id: notification.id,
-    type: mapNotificationType(notification.type),
+    type:
+      options.hugs && notification.type === 'hug' ? 'hug' : mapNotificationType(notification.type),
     group_key: `ungrouped-${notification.id}`,
     created_at: notification.createdAt,
     account: mapAccount(ctx, notification.account),
