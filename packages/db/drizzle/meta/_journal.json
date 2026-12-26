@@ -274,6 +274,13 @@
       "when": 1798274326762,
       "tag": "0038_follow_show_reblogs",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798304406077,
+      "tag": "0039_deleted_messages",
+      "breakpoints": true
     }
   ]
 }

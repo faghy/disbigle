@@ -14,6 +14,7 @@ import { accountQueryOptions, queryKeys, useCurrentUser } from '../api/queries.t
 import { type Conversation, PAGE_SIZE, social } from '../api/social.ts';
 import { Avatar } from '../components/Avatar.tsx';
 import { Composer } from '../components/Composer.tsx';
+import { DeleteConversation } from '../components/DeleteConversation.tsx';
 import { FeedHeader, FeedSection } from '../components/FeedSection.tsx';
 import { CloseIcon, MailIcon } from '../components/icons.tsx';
 import { displayName } from '../components/StatusCard.tsx';
@@ -79,8 +80,15 @@ export function MessagesPage() {
         ) : (
           <ul aria-label={t('messages.title')}>
             {conversations.map((conversation) => (
-              <li key={conversation.id} className="border-b border-border last:border-b-0">
+              <li
+                key={conversation.id}
+                className="flex items-center border-b border-border pr-2 last:border-b-0"
+              >
                 <ConversationRow conversation={conversation} />
+                <DeleteConversation
+                  conversationId={conversation.id}
+                  people={conversation.accounts}
+                />
               </li>
             ))}
           </ul>
@@ -148,7 +156,7 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
     <Link
       to="/messages/$conversationId"
       params={{ conversationId: conversation.id }}
-      className="flex items-center gap-3 px-4 py-3 hover:bg-surface-muted focus-ring sm:px-5"
+      className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 pl-4 hover:bg-surface-muted focus-ring sm:pl-5"
     >
       <span className="relative flex shrink-0">
         {people.slice(0, 3).map((account, index) => (

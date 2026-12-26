@@ -632,6 +632,24 @@ export const conversationReads = pgTable(
   (t) => [primaryKey({ columns: [t.actorId, t.threadRootId] })],
 );
 
+/**
+ * Private messages someone deleted for themselves, with their whole conversation: the other
+ * people keep them. One row per message, so that whatever arrives later still shows.
+ */
+export const deletedMessages = pgTable(
+  'deleted_messages',
+  {
+    actorId: actorRef('actor_id'),
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => posts.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.actorId, t.postId] }),
+    index('deleted_messages_post_idx').on(t.postId),
+  ],
+);
+
 /** Hashtags someone chose not to see: from everyone, or only from one account. */
 export const tagHides = pgTable(
   'tag_hides',

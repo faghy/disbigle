@@ -126,4 +126,40 @@ describe('a conversation as a chat', () => {
     );
     expect(withoutLeadingMentions('<p>niente</p>')).toBe('<p>niente</p>');
   });
+
+  it('deletes the conversation after asking, and goes back to the list (issue #40)', async () => {
+    const fromBob = makeStatus({
+      id: '01900000-0000-7000-8000-000000000021',
+      account: bob,
+      visibility: 'direct',
+      content: '<p>Offerta imperdibile</p>',
+    });
+    let deleted = false;
+    mockApi({
+      'GET /me': { body: aliceUser },
+      'GET /instance': instance(),
+      'GET /timelines/conversations': () => ({
+        body: deleted
+          ? []
+          : [{ id: fromBob.id, accounts: [bob], lastStatus: fromBob, unread: false }],
+      }),
+      [`GET /timelines/conversations/${fromBob.id}`]: {
+        body: { id: fromBob.id, accounts: [bob], messages: [fromBob], seen: [] },
+      },
+      [`POST /timelines/conversations/${fromBob.id}/read`]: { body: { lastReadId: fromBob.id } },
+      [`DELETE /timelines/conversations/${fromBob.id}`]: () => {
+        deleted = true;
+        return { body: { status: 'ok' } };
+      },
+    });
+    renderApp(`/messages/${fromBob.id}`);
+    const user = userEvent.setup();
+    await screen.findByText('Offerta imperdibile');
+    await user.click(screen.getByRole('button', { name: 'Delete the conversation with Bob' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete this conversation?' });
+    expect(deleted).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Delete conversation' }));
+    expect(await screen.findByText(/No conversations yet/)).toBeInTheDocument();
+    expect(deleted).toBe(true);
+  });
 });

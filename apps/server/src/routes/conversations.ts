@@ -2,6 +2,7 @@ import {
   type CoreContext,
   conversationParticipants,
   countUnreadConversations,
+  deleteConversation,
   getConversation,
   markConversationRead,
   presenceOf,
@@ -33,6 +34,13 @@ export async function conversationRoutes(
   app.get('/:id', async (request) => {
     const { id } = parse(idParams, request.params);
     return getConversation(ctx, requireUser(request).actorId, id, parse(pageQuery, request.query));
+  });
+
+  // For the person asking only: the others keep their copy (issue #40).
+  app.delete('/:id', async (request) => {
+    const { id } = parse(idParams, request.params);
+    await deleteConversation(ctx, requireUser(request).actorId, id);
+    return { status: 'ok' };
   });
 
   // Who of the others is around now, for those who share it (asked again every half minute).

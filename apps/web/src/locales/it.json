@@ -1334,6 +1334,10 @@
     "write": "Scrivi un messaggio",
     "send": "Invia",
     "unread": "Messaggi nuovi",
+    "delete": "Elimina conversazione",
+    "deleteWith": "Elimina la conversazione con {{names}}",
+    "deleteTitle": "Eliminare questa conversazione?",
+    "deleteDescription": "Sparisce solo per te: le altre persone conservano la loro copia. Se ti riscrivono, vedrai solo i messaggi nuovi. Se vuoi segnalare un messaggio, fallo prima di eliminarla.",
     "presence": {
       "label": "Il tuo stato",
       "hidden": "Nascosto",

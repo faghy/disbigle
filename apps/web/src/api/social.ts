@@ -193,6 +193,9 @@ export const social = {
     ),
   readConversation: (conversationId: string) =>
     api.post<{ lastReadId: string | null }>(`/timelines/conversations/${id(conversationId)}/read`),
+  /** Deletes it for you only; the others keep their copy. */
+  deleteConversation: (conversationId: string) =>
+    api.delete<Ok>(`/timelines/conversations/${id(conversationId)}`),
   typing: (conversationId: string) =>
     api.post<Ok>(`/timelines/conversations/${id(conversationId)}/typing`),
   conversationPresence: (conversationId: string) =>

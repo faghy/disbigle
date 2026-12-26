@@ -1334,6 +1334,10 @@
     "write": "Nachricht schreiben",
     "send": "Senden",
     "unread": "Neue Nachrichten",
+    "delete": "Unterhaltung löschen",
+    "deleteWith": "Unterhaltung mit {{names}} löschen",
+    "deleteTitle": "Diese Unterhaltung löschen?",
+    "deleteDescription": "Sie verschwindet nur für dich: Die anderen behalten ihre Kopie. Wenn sie dir wieder schreiben, siehst du nur die neuen Nachrichten. Wenn du eine Nachricht melden möchtest, tu es vor dem Löschen.",
     "presence": {
       "label": "Dein Status",
       "hidden": "Versteckt",

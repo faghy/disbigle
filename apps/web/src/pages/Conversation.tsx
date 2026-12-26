@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Link, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -22,6 +22,7 @@ import { useCreateStatus } from '../api/mutations.ts';
 import { useCurrentUser } from '../api/queries.ts';
 import { social } from '../api/social.ts';
 import { Avatar } from '../components/Avatar.tsx';
+import { DeleteConversation } from '../components/DeleteConversation.tsx';
 import { FeedSection } from '../components/FeedSection.tsx';
 import { ChevronLeftIcon } from '../components/icons.tsx';
 import {
@@ -81,6 +82,7 @@ export function ConversationPage() {
   const { t } = useTranslation();
   const { conversationId } = useParams({ from: '/messages/$conversationId' });
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const me = useCurrentUser();
   const [typing, setTyping] = useState<Record<string, { account: Account; until: number }>>({});
   const bottom = useRef<HTMLDivElement>(null);
@@ -243,6 +245,15 @@ export function ConversationPage() {
             );
           })}
         </h1>
+        <DeleteConversation
+          conversationId={conversationId}
+          people={people}
+          onDeleted={() => {
+            void navigate({ to: '/messages', search: {}, replace: true }).then(() =>
+              queryClient.removeQueries({ queryKey: key }),
+            );
+          }}
+        />
       </header>
 
       <FeedSection>

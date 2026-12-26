@@ -1360,6 +1360,10 @@
     "write": "Escribe un mensaje",
     "send": "Enviar",
     "unread": "Mensajes nuevos",
+    "delete": "Eliminar conversación",
+    "deleteWith": "Eliminar la conversación con {{names}}",
+    "deleteTitle": "¿Eliminar esta conversación?",
+    "deleteDescription": "Desaparece solo para ti: las demás personas conservan su copia. Si te vuelven a escribir, verás solo los mensajes nuevos. Si quieres denunciar un mensaje, hazlo antes de eliminarla.",
     "presence": {
       "label": "Tu estado",
       "hidden": "Oculto",

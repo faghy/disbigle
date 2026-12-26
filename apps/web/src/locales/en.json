@@ -1334,6 +1334,10 @@
     "write": "Write a message",
     "send": "Send",
     "unread": "New messages",
+    "delete": "Delete conversation",
+    "deleteWith": "Delete the conversation with {{names}}",
+    "deleteTitle": "Delete this conversation?",
+    "deleteDescription": "It disappears only for you: the other people keep their copy. If they write again, you will see only the new messages. To report a message, do it before deleting.",
     "presence": {
       "label": "Your status",
       "hidden": "Hidden",

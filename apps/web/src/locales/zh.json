@@ -1296,6 +1296,10 @@
     "write": "写一条消息",
     "send": "发送",
     "unread": "新消息",
+    "delete": "删除对话",
+    "deleteWith": "删除与 {{names}} 的对话",
+    "deleteTitle": "要删除这个对话吗？",
+    "deleteDescription": "仅对你删除：其他人仍保留他们的副本。如果对方再次发来消息，你只会看到新消息。如需举报消息，请在删除前举报。",
     "presence": {
       "label": "你的状态",
       "hidden": "隐藏",

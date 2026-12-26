@@ -1,23 +1,26 @@
 import { schema } from '@disbigle/db';
 import type { Account, Conversation, ConversationDetail, ConversationSeen } from '@disbigle/shared';
-import { and, desc, eq, inArray, lt, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, ne, type SQL, sql } from 'drizzle-orm';
 import { serializeAccount } from '../accounts/serialize.ts';
 import type { CoreContext } from '../context.ts';
 import { DomainError } from '../errors.ts';
 import { hydrateStatuses } from './statuses.ts';
 import { visibleTo } from './visibility.ts';
 
-const { posts, postAudiences, actors, conversationReads } = schema;
+const { posts, postAudiences, actors, conversationReads, deletedMessages, notifications } = schema;
 
 export type { Conversation, ConversationDetail };
 
-/** The direct posts of these threads the viewer can read. */
+/** The direct posts the viewer can read and has not deleted for themselves. */
+const messagesOf = (viewerActorId: string): SQL =>
+  sql`(${posts.visibility} = 'direct' and ${visibleTo(viewerActorId)} and not exists (
+    select 1 from ${deletedMessages}
+    where ${deletedMessages.actorId} = ${viewerActorId} and ${deletedMessages.postId} = ${posts.id}
+  ))`;
+
+/** The messages of these threads the viewer can read. */
 const readableIn = (viewerActorId: string, rootIds: string[]) =>
-  and(
-    inArray(posts.threadRootId, rootIds),
-    eq(posts.visibility, 'direct'),
-    visibleTo(viewerActorId),
-  );
+  and(inArray(posts.threadRootId, rootIds), messagesOf(viewerActorId));
 
 /**
  * Everyone in each conversation (authors and recipients of the messages the viewer can read,
@@ -79,13 +82,7 @@ export async function listConversations(
   const latest = await ctx.db
     .select({ threadRootId: posts.threadRootId, lastId: sql<string>`max(${posts.id}::text)` })
     .from(posts)
-    .where(
-      and(
-        eq(posts.visibility, 'direct'),
-        visibleTo(viewerActorId),
-        options.maxId ? lt(posts.id, options.maxId) : undefined,
-      ),
-    )
+    .where(and(messagesOf(viewerActorId), options.maxId ? lt(posts.id, options.maxId) : undefined))
     .groupBy(posts.threadRootId)
     .orderBy(desc(sql`max(${posts.id}::text)`))
     .limit(limit);
@@ -156,7 +153,7 @@ export async function countUnreadConversations(
           lastAny: sql<string>`max(${posts.id}::text)`.as('last_any'),
         })
         .from(posts)
-        .where(and(eq(posts.visibility, 'direct'), visibleTo(viewerActorId)))
+        .where(messagesOf(viewerActorId))
         .groupBy(posts.threadRootId)
         .as('c'),
     )
@@ -260,4 +257,43 @@ export async function markConversationRead(
     })
     .returning({ lastReadId: conversationReads.lastReadId });
   return saved ? { lastReadId: saved.lastReadId, participants } : null;
+}
+
+/**
+ * Deletes a conversation for the viewer only: its messages so far disappear from their list and
+ * chat, with the notifications about them. The others keep theirs and are not told (no read
+ * receipt either); a later message brings the conversation back with the new messages only.
+ */
+export async function deleteConversation(
+  ctx: CoreContext,
+  viewerActorId: string,
+  rootId: string,
+): Promise<void> {
+  await conversationParticipants(ctx, viewerActorId, rootId);
+  await ctx.db.transaction(async (tx) => {
+    const messages = tx
+      .select({
+        actorId: sql<string>`${viewerActorId}::uuid`.as('actor_id'),
+        postId: posts.id,
+      })
+      .from(posts)
+      .where(readableIn(viewerActorId, [rootId]));
+    await tx.insert(deletedMessages).select(messages).onConflictDoNothing();
+    await tx.delete(notifications).where(
+      and(
+        eq(notifications.actorId, viewerActorId),
+        inArray(
+          notifications.postId,
+          tx
+            .select({ id: posts.id })
+            .from(posts)
+            .innerJoin(
+              deletedMessages,
+              and(eq(deletedMessages.postId, posts.id), eq(deletedMessages.actorId, viewerActorId)),
+            )
+            .where(eq(posts.threadRootId, rootId)),
+        ),
+      ),
+    );
+  });
 }

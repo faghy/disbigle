@@ -5,6 +5,7 @@ import {
   createPost,
   createReport,
   DomainError,
+  deleteConversation,
   deletePost,
   editPost,
   getConversation,
@@ -623,9 +624,9 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
   });
 
   app.delete('/api/v1/conversations/:id', async (request) => {
-    requireUser(request, 'write:conversations');
-    idParam(request);
-    throw new MastodonError(422, 'Validation failed: removing conversations is not supported');
+    const user = requireUser(request, 'write:conversations');
+    await deleteConversation(ctx, user.actorId, idParam(request));
+    return {};
   });
 
   // --- Polls ---
