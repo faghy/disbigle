@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aliceUser, bob, makeStatus } from '../test/fixtures.ts';
+import { MockWebSocket } from '../test/mockWebSocket.ts';
 import { instance, mockApi, renderApp } from '../test/utils.tsx';
 import { withoutLeadingMentions } from './Conversation.tsx';
 
@@ -118,6 +119,41 @@ describe('a conversation as a chat', () => {
       visibility: 'direct',
       inReplyToId: mine.id,
     });
+  });
+
+  it('shows live that someone is typing and has seen the last message', async () => {
+    const mine = makeStatus({
+      id: '01900000-0000-7000-8000-000000000003',
+      account: aliceUser.account,
+      visibility: 'direct',
+      content: `<p>${mention('bob')} Ci sei?</p>`,
+    });
+    const detail: ConversationDetail = {
+      id: mine.id,
+      accounts: [bob],
+      messages: [mine],
+      seen: [],
+    };
+    mockApi({
+      'GET /me': { body: aliceUser },
+      'GET /instance': instance(),
+      [`GET /timelines/conversations/${mine.id}`]: { body: detail },
+      [`POST /timelines/conversations/${mine.id}/read`]: { body: { lastReadId: mine.id } },
+    });
+    renderApp(`/messages/${mine.id}`);
+    await screen.findByText('Ci sei?');
+    await waitFor(() => expect(MockWebSocket.latest()?.subscriptions).toContain('user'));
+    const push = (event: string, payload: object) =>
+      MockWebSocket.latest()?.receive({ event, stream: 'user', payload });
+    push('conversation.typing', { conversationId: mine.id, account: bob });
+    expect(await screen.findByText('Bob is typing…')).toBeInTheDocument();
+    expect(screen.queryByText('Seen')).not.toBeInTheDocument();
+    push('conversation.read', {
+      conversationId: mine.id,
+      accountId: bob.id,
+      lastReadId: mine.id,
+    });
+    expect(await screen.findByText('Seen')).toBeInTheDocument();
   });
 
   it('leaves mentions in the middle of a message alone', () => {

@@ -305,6 +305,47 @@ describe('Mastodon API: accounts, notifications, lists', () => {
     expect((await alice.api.get('/api/v1/notifications')).json()).toEqual([]);
   });
 
+  it('shares what was read between the web and the apps', async () => {
+    const alice = await mastodonUser(app);
+    const bob = await mastodonUser(app);
+    const post = (await alice.api.post('/api/v1/statuses', form({ status: 'ciao' }))).json();
+    await bob.api.post(`/api/v1/accounts/${alice.account.id}/follow`);
+    await bob.api.post(`/api/v1/statuses/${post.id}/favourite`);
+    const list = async () =>
+      (await alice.api.get('/api/v1/notifications')).json() as { id: string; read: boolean }[];
+    const marker = async () =>
+      (await alice.api.get('/api/v1/markers?timeline[]=notifications')).json().notifications
+        ?.last_read_id;
+    const onTheWeb = async () =>
+      (await alice.client.get('/api/v1/notifications/unread_count')).json().count;
+    const [like, follow] = await list();
+    if (!like || !follow) throw new Error('two notifications expected');
+    expect([like.read, follow.read, await marker()]).toEqual([false, false, undefined]);
+
+    // One opened from the phone: the newer one only, so the position can't move yet.
+    await alice.api.post(`/api/v1/notifications/${like.id}/read`);
+    expect((await list()).map((n) => n.read)).toEqual([true, false]);
+    expect([await marker(), await onTheWeb()]).toEqual([undefined, 1]);
+    // Nobody else's.
+    await bob.api.post(`/api/v1/notifications/${follow.id}/read`);
+    expect(await onTheWeb()).toBe(1);
+
+    // Read on the web: read in the apps, also those that only know the marker.
+    await alice.client.post('/api/v1/notifications/read');
+    expect((await list()).map((n) => n.read)).toEqual([true, true]);
+    expect(await marker()).toBe(like.id);
+
+    // A private message read in its chat leaves no unread notification behind.
+    await bob.api.post(
+      '/api/v1/statuses',
+      form({ status: `@${alice.account.username} segreto`, visibility: 'direct' }),
+    );
+    expect((await list())[0]?.read).toBe(false);
+    const [chat] = (await alice.api.get('/api/v1/conversations')).json();
+    await alice.api.post(`/api/v1/conversations/${chat.id}/read`);
+    expect((await list())[0]?.read).toBe(true);
+  });
+
   it('handles follow requests for locked accounts', async () => {
     const alice = await mastodonUser(app);
     const bob = await mastodonUser(app);

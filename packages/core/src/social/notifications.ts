@@ -1,6 +1,6 @@
 import { schema, uuidv7 } from '@disbigle/db';
 import type { NotificationType } from '@disbigle/shared';
-import { and, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import { type CoreContext, emit } from '../context.ts';
 import { notFilteredFor } from './filters.ts';
 
@@ -112,11 +112,58 @@ export async function countUnreadNotifications(
   return row?.count ?? 0;
 }
 
-export async function markNotificationsRead(ctx: CoreContext, actorId: string): Promise<void> {
-  await ctx.db
+/**
+ * Marks notifications as read: all of them, those up to `upTo`, only `id`, or those about some
+ * posts. The person's other tabs and apps learn it (`notifications.read`).
+ */
+export async function markNotificationsRead(
+  ctx: CoreContext,
+  actorId: string,
+  only: { upTo?: string; id?: string; postIds?: string[] } = {},
+): Promise<void> {
+  if (only.postIds?.length === 0) return;
+  const read = await ctx.db
     .update(notifications)
     .set({ readAt: new Date() })
-    .where(and(eq(notifications.actorId, actorId), isNull(notifications.readAt)));
+    .where(
+      and(
+        eq(notifications.actorId, actorId),
+        isNull(notifications.readAt),
+        only.upTo ? lte(notifications.id, only.upTo) : undefined,
+        only.id ? eq(notifications.id, only.id) : undefined,
+        only.postIds ? inArray(notifications.postId, only.postIds) : undefined,
+      ),
+    )
+    .returning({ id: notifications.id });
+  if (read.length > 0) await emit(ctx, { type: 'notifications.read', recipientActorId: actorId });
+}
+
+/**
+ * The newest notification with nothing unread up to it, or null: the read position for the apps,
+ * wherever the notifications were read.
+ */
+export async function notificationsReadUpTo(
+  ctx: CoreContext,
+  actorId: string,
+): Promise<string | null> {
+  const [oldestUnread] = await ctx.db
+    .select({ id: notifications.id })
+    .from(notifications)
+    .where(and(eq(notifications.actorId, actorId), isNull(notifications.readAt)))
+    .orderBy(notifications.id)
+    .limit(1);
+  const [newest] = await ctx.db
+    .select({ id: notifications.id })
+    .from(notifications)
+    .where(
+      and(
+        eq(notifications.actorId, actorId),
+        oldestUnread ? lt(notifications.id, oldestUnread.id) : undefined,
+      ),
+    )
+    .orderBy(desc(notifications.id))
+    .limit(1);
+  return newest?.id ?? null;
 }
 
 /** Removes the follow-request notification once the request has been answered. */

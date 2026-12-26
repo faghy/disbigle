@@ -1,12 +1,14 @@
 import {
   acceptFollowRequest,
   countUnreadNotifications,
+  markNotificationsRead,
   notFilteredFor,
+  notificationsReadUpTo,
   rejectFollowRequest,
   serializeNotifications,
 } from '@disbigle/core';
 import { schema } from '@disbigle/db';
-import { and, eq, inArray, isNull, lte, notInArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { requireUser } from '../auth.ts';
 import {
@@ -129,6 +131,13 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
     return {};
   });
 
+  // Disbigle extension: one notification read, opened from the phone's own notifications.
+  app.post('/api/v1/notifications/:id/read', async (request) => {
+    const user = requireUser(request, 'write:notifications');
+    await markNotificationsRead(ctx, user.actorId, { id: idParam(request) });
+    return {};
+  });
+
   // --- Follow requests ---
 
   app.get('/api/v1/follow_requests', async (request, reply) => {
@@ -172,6 +181,15 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
       if (requested.length > 0 && !requested.includes(timeline)) continue;
       const stored = await ctx.kv.get(markerKey(user.userId, timeline));
       if (stored) result[timeline] = JSON.parse(stored) as StoredMarker;
+      if (timeline !== 'notifications') continue;
+      // Read on the web, or one by one: the position moves for the apps too.
+      const upTo = await notificationsReadUpTo(ctx, user.actorId);
+      if (upTo && upTo > (result[timeline]?.last_read_id ?? ''))
+        result[timeline] = {
+          last_read_id: upTo,
+          version: result[timeline]?.version ?? 1,
+          updated_at: new Date().toISOString(),
+        };
     }
     return result;
   });
@@ -196,16 +214,7 @@ export async function notificationRoutes(app: FastifyInstance, deps: Deps) {
       result[timeline] = marker;
       if (timeline === 'notifications') {
         // Keeps the web client's unread badge in step with what was read in the app.
-        await ctx.db
-          .update(notifications)
-          .set({ readAt: new Date() })
-          .where(
-            and(
-              eq(notifications.actorId, user.actorId),
-              isNull(notifications.readAt),
-              lte(notifications.id, marker.last_read_id),
-            ),
-          );
+        await markNotificationsRead(ctx, user.actorId, { upTo: marker.last_read_id });
       }
     }
     return result;

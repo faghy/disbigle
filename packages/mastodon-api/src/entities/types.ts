@@ -196,6 +196,8 @@ export interface MNotification {
   created_at: string;
   account: MAccount;
   status?: MStatus | null;
+  /** Disbigle extension: already read, on the web or in an app. */
+  read: boolean;
   /** Disbigle: the group of a group notification. */
   group?: MNotificationGroup;
 }

@@ -9,15 +9,21 @@ export function streamingUrl(location: Pick<Location, 'protocol' | 'host'> = win
   return `${protocol}//${location.host}${STREAMING_PATH}`;
 }
 
+/** Every event the app knows; the type makes a forgotten one an error. */
+const knownEvents: Record<StreamEvent['event'], true> = {
+  update: true,
+  'status.update': true,
+  delete: true,
+  notification: true,
+  'notifications.read': true,
+  'conversation.typing': true,
+  'conversation.read': true,
+};
+
 function isStreamEvent(value: unknown): value is StreamEvent {
   if (typeof value !== 'object' || value === null) return false;
   const event = (value as { event?: unknown }).event;
-  return (
-    event === 'update' ||
-    event === 'status.update' ||
-    event === 'delete' ||
-    event === 'notification'
-  );
+  return typeof event === 'string' && Object.hasOwn(knownEvents, event);
 }
 
 /**

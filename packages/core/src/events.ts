@@ -21,6 +21,8 @@ export type DomainEvent =
       removedBy?: string | null;
     }
   | { type: 'notification.created'; notificationId: string; recipientActorId: string }
+  /** Someone read some of their notifications, on the web or in an app. */
+  | { type: 'notifications.read'; recipientActorId: string }
   | {
       type: 'follow.created';
       followId: string;

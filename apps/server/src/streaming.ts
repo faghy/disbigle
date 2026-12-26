@@ -1,5 +1,6 @@
 import {
   type CoreContext,
+  countUnreadNotifications,
   type DomainEvent,
   type EventBus,
   getStatus,
@@ -117,10 +118,22 @@ export class StreamingHub {
         await this.onPostDeleted(event);
       } else if (event.type === 'notification.created') {
         await this.onNotification(event.notificationId, event.recipientActorId);
+      } else if (event.type === 'notifications.read') {
+        await this.onNotificationsRead(event.recipientActorId);
       }
     } catch (error) {
       console.error('streaming: failed to handle event', event.type, error);
     }
+  }
+
+  private async onNotificationsRead(actorId: string): Promise<void> {
+    const listeners = [...this.connections].filter(
+      (c) => c.actorId === actorId && c.streams.has('user'),
+    );
+    if (listeners.length === 0) return;
+    const payload = { unread: await countUnreadNotifications(this.ctx, actorId) };
+    for (const c of listeners)
+      this.send(c, { event: 'notifications.read', stream: 'user', payload });
   }
 
   private async onPostCreated(postId: string, kind: 'update' | 'status.update'): Promise<void> {

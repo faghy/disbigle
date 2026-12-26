@@ -128,8 +128,12 @@ export class MastodonStreamEncoder {
 
   encode(message: StreamEvent): string[] {
     const out: string[] = [];
-    // Typing and read receipts of private conversations are Disbigle's own: not for these clients.
-    if (message.event === 'conversation.typing' || message.event === 'conversation.read')
+    // Typing, read receipts and read notifications are Disbigle's own: not for these clients.
+    if (
+      message.event === 'conversation.typing' ||
+      message.event === 'conversation.read' ||
+      message.event === 'notifications.read'
+    )
       return out;
     const targets = this.subscriptions.filter((s) => s.native === message.stream);
     let payload: string | undefined;

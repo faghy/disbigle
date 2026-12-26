@@ -346,6 +346,7 @@ export function mapNotification(
     group_key: `ungrouped-${notification.id}`,
     created_at: notification.createdAt,
     account: mapAccount(ctx, notification.account),
+    read: notification.read,
     status: notification.status ? mapStatus(ctx, notification.status, { signedIn: true }) : null,
     ...(notification.group
       ? {

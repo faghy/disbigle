@@ -1,9 +1,10 @@
 import { schema } from '@disbigle/db';
 import type { Account, Conversation, ConversationDetail, ConversationSeen } from '@disbigle/shared';
-import { and, desc, eq, inArray, lt, ne, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, lt, ne, type SQL, sql } from 'drizzle-orm';
 import { serializeAccount } from '../accounts/serialize.ts';
 import type { CoreContext } from '../context.ts';
 import { DomainError } from '../errors.ts';
+import { markNotificationsRead } from './notifications.ts';
 import { hydrateStatuses } from './statuses.ts';
 import { visibleTo } from './visibility.ts';
 
@@ -247,6 +248,19 @@ export async function markConversationRead(
     .orderBy(desc(posts.id))
     .limit(1);
   if (!newest) return null;
+  // The notifications about these messages are read too, on the web and in the apps.
+  const mentions = await ctx.db
+    .select({ postId: posts.id })
+    .from(notifications)
+    .innerJoin(posts, eq(posts.id, notifications.postId))
+    .where(
+      and(
+        eq(notifications.actorId, viewerActorId),
+        isNull(notifications.readAt),
+        readableIn(viewerActorId, [rootId]),
+      ),
+    );
+  await markNotificationsRead(ctx, viewerActorId, { postIds: mentions.map((m) => m.postId) });
   const [saved] = await ctx.db
     .insert(conversationReads)
     .values({ actorId: viewerActorId, threadRootId: rootId, lastReadId: newest.id })

@@ -390,6 +390,8 @@ export type StreamEvent =
   | { event: 'status.update'; stream: string; payload: Status }
   | { event: 'delete'; stream: string; payload: string }
   | { event: 'notification'; stream: string; payload: Notification }
+  /** You read notifications, here or elsewhere; `unread` as in the bell. */
+  | { event: 'notifications.read'; stream: string; payload: { unread: number } }
   /** Someone in a private conversation is writing (sent every few seconds while they type). */
   | {
       event: 'conversation.typing';

@@ -47,6 +47,15 @@ export function StreamingProvider({ children }: { children: ReactNode }) {
       if (event.event === 'delete') removeStatusEverywhere(queryClient, event.payload);
       else if (event.event === 'status.update') storeStatus(queryClient, event.payload);
       else if (event.event === 'notification') addNotification(queryClient, event.payload);
+      else if (event.event === 'notifications.read') {
+        // Read in an app or another tab. The list reloads when it is next opened, so the new
+        // ones stay marked while someone is looking at them.
+        queryClient.setQueryData(socialKeys.unreadCount, event.payload.unread);
+        void queryClient.invalidateQueries({
+          queryKey: socialKeys.notifications,
+          refetchType: 'none',
+        });
+      }
     });
     const offReconnect = next.onReconnect(() => {
       void queryClient.invalidateQueries({ queryKey: socialKeys.unreadCount });
