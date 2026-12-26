@@ -1,1 +1,2 @@
 • Send a hug instead of a like when a heart doesn't fit, and see who sent you one
+• Notifications read on the web are read in the app too, and the other way round

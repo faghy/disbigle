@@ -221,6 +221,14 @@ public struct Notification: Codable, Hashable, Identifiable, Sendable {
   public let status: Status?
   /** Disbigle: the group of a group notification. */
   public let group: GroupSummary?
+  /** Already read, on the web or in an app (Disbigle extension). */
+  public let read: Bool?
+
+  /** Still to read; `marker` is the read position, for servers that don't say it one by one. */
+  public func isUnread(marker: String?) -> Bool {
+    if let read { return !read }
+    return marker.map { id > $0 } ?? true
+  }
 
   public enum Kind: String, Codable, Sendable {
     case mention, status, reblog, follow, followRequest = "follow_request", favourite, poll, update

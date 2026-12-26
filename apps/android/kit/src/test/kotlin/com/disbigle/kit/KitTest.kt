@@ -441,6 +441,20 @@ class AlertsTest {
     assertTrue(Alerts.newAlerts(list, null, Alerts.kinds.toSet()).isEmpty())
   }
 
+  @Test fun notificationsReadElsewhereAreNotNews() {
+    val new = notification("n3", "mention", 3)
+    // Servers without the flag: the read position decides.
+    assertTrue(new.unread(null))
+    assertTrue(new.unread("n2"))
+    assertFalse(new.unread("n3"))
+    val read = new.copy(read = true)
+    assertFalse(read.unread(null))
+    assertTrue(new.copy(read = false).unread("n3"))
+    val kinds = Alerts.kinds.toSet()
+    assertEquals(1, Alerts.newAlerts(listOf(new), "n1", kinds).size)
+    assertTrue(Alerts.newAlerts(listOf(read), "n1", kinds).isEmpty())
+  }
+
   @Test fun hugsAreAKindOfLike() {
     val heart = Client.json.decodeFromString(Status.serializer(), Fixtures.status)
     assertTrue(heart.hearted)

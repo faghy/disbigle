@@ -26,8 +26,9 @@ struct DisbigleApp: App {
       .id(accent)
       .task(id: model.session?.token) { await model.refresh() }
       .onAppear {
-        delegate.onOpen = { statusId, accountId, groupId in
-          model.open(statusId: statusId, accountId: accountId, groupId: groupId)
+        delegate.onOpen = { statusId, accountId, groupId, notificationId in
+          model.open(
+            statusId: statusId, accountId: accountId, groupId: groupId, notificationId: notificationId)
         }
       }
     }

@@ -37,7 +37,7 @@ public enum Alerts {
 
   /**
    * Alerts for the notifications newer than `lastAlertedId`, oldest first, only of the chosen
-   * kinds. With no `lastAlertedId` (first run) nothing is announced: old notifications are not news.
+   * kinds and not read elsewhere already. With no `lastAlertedId` (first run) nothing is announced: old notifications are not news.
    */
   public static func newAlerts(
     in notifications: [Notification], after lastAlertedId: String?, kinds: Set<Notification.Kind>
@@ -47,7 +47,7 @@ public enum Alerts {
     return
       notifications
       .filter { notification in
-        guard notification.id != lastAlertedId, isOn(notification.type, in: kinds) else { return false }
+        guard notification.id != lastAlertedId, notification.read != true, isOn(notification.type, in: kinds) else { return false }
         // Ids are time-ordered on Disbigle (UUIDv7); dates cover other servers.
         if let cutoff { return notification.createdAt > cutoff }
         return notification.id > lastAlertedId

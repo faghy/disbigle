@@ -40,14 +40,14 @@ object Alerts {
 
   /**
    * Alerts for the notifications newer than `lastAlertedId`, oldest first, only of the chosen
-   * kinds. With no `lastAlertedId` (first run) nothing is announced: old notifications are not news.
+   * kinds and not read elsewhere already. With no `lastAlertedId` (first run) nothing is announced: old notifications are not news.
    */
   fun newAlerts(notifications: List<Notification>, lastAlertedId: String?, kinds: Set<Notification.Kind>): List<LocalAlert> {
     lastAlertedId ?: return emptyList()
     val cutoff = notifications.firstOrNull { it.id == lastAlertedId }?.created
     return notifications
       .filter { n ->
-        if (n.id == lastAlertedId || n.type.setting !in kinds) return@filter false
+        if (n.id == lastAlertedId || n.read == true || n.type.setting !in kinds) return@filter false
         // Ids are time-ordered on Disbigle (UUIDv7); dates cover other servers.
         if (cutoff != null) n.created > cutoff else n.id > lastAlertedId
       }

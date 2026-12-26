@@ -157,6 +157,11 @@ extension Client {
 
   // MARK: Read markers
 
+  /** One notification read, the others stay as they are (Disbigle extension). */
+  public func markNotificationRead(_ id: String) async throws {
+    try await perform("POST", "api/v1/notifications/\(id)/read")
+  }
+
   /** The last notification read (on any device), or nil. */
   public func notificationsReadMarker() async throws -> String? {
     struct Marker: Decodable { let lastReadId: String }

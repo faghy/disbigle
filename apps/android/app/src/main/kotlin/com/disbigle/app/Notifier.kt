@@ -27,6 +27,7 @@ import com.disbigle.kit.Client
 import com.disbigle.kit.Notification
 import com.disbigle.kit.Visibility
 import com.disbigle.kit.markNotificationsRead
+import com.disbigle.kit.markNotificationRead
 import com.disbigle.kit.notifications
 import com.disbigle.kit.notificationsReadMarker
 import java.util.concurrent.TimeUnit
@@ -137,7 +138,10 @@ class Notifier(private val context: Context) {
     client ?: return
     val notifications = runCatching { client.notifications(listOf("limit" to "30")).items }.getOrNull() ?: return
     val marker = runCatching { client.notificationsReadMarker() }.getOrNull()
-    unread = notifications.count { marker == null || it.id > marker }
+    unread = notifications.count { it.unread(marker) }
+    // Read on the web or on another device: no longer news here either.
+    val shown = NotificationManagerCompat.from(context)
+    for (n in notifications) if (!n.unread(marker)) shown.cancel(n.id, 0)
     val newest = notifications.firstOrNull()?.id
     try {
       if (!announce || !preferences.notificationsOn || !permitted) return
@@ -149,6 +153,7 @@ class Notifier(private val context: Context) {
           .putExtra(MainActivity.EXTRA_ACCOUNT, alert.accountId)
           .putExtra(MainActivity.EXTRA_GROUP, alert.groupId)
           .putExtra(MainActivity.EXTRA_KIND, alert.kind.raw)
+          .putExtra(MainActivity.EXTRA_NOTIFICATION, alert.id)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val pending = PendingIntent.getActivity(
           context, alert.id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -173,6 +178,12 @@ class Notifier(private val context: Context) {
     } finally {
       if (newest != null) lastAlertedId = newest
     }
+  }
+
+  /** A system notification was tapped: that one is read, here and on other devices. */
+  suspend fun markRead(client: Client?, id: String) {
+    client ?: return
+    if (runCatching { client.markNotificationRead(id) }.isSuccess && unread > 0) unread--
   }
 
   /** Everything up to the newest notification is read, here and on other devices. */

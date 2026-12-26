@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
     if (intent.hasExtra(EXTRA_STATUS) || intent.hasExtra(EXTRA_ACCOUNT)) {
       model.open(
         intent.getStringExtra(EXTRA_STATUS), intent.getStringExtra(EXTRA_ACCOUNT),
-        intent.getStringExtra(EXTRA_GROUP), intent.getStringExtra(EXTRA_KIND),
+        intent.getStringExtra(EXTRA_GROUP), intent.getStringExtra(EXTRA_KIND), intent.getStringExtra(EXTRA_NOTIFICATION),
       )
     }
     if (BuildConfig.DEBUG) {
@@ -78,5 +78,6 @@ class MainActivity : ComponentActivity() {
     const val EXTRA_ACCOUNT = "accountId"
     const val EXTRA_GROUP = "groupId"
     const val EXTRA_KIND = "kind"
+    const val EXTRA_NOTIFICATION = "notificationId"
   }
 }

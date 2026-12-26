@@ -96,7 +96,10 @@ final class Notifier {
     else { return }
     let notifications = page.items
     let marker = try? await client.notificationsReadMarker()
-    unread = notifications.filter { marker == nil || $0.id > marker! }.count
+    unread = notifications.filter { $0.isUnread(marker: marker) }.count
+    // Read on the web or on another device: no longer news here either.
+    UNUserNotificationCenter.current().removeDeliveredNotifications(
+      withIdentifiers: notifications.filter { !$0.isUnread(marker: marker) }.map(\.id))
     if preferences.badge {
       try? await UNUserNotificationCenter.current().setBadgeCount(unread)
     }
@@ -115,6 +118,12 @@ final class Notifier {
       try? await UNUserNotificationCenter.current().add(
         UNNotificationRequest(identifier: alert.id, content: content, trigger: nil))
     }
+  }
+
+  /** A system notification was tapped: that one is read, here and on other devices. */
+  func markRead(client: Client?, id: String) async {
+    guard let client, (try? await client.markNotificationRead(id)) != nil else { return }
+    unread = max(unread - 1, 0)
   }
 
   /** Everything up to the newest notification is read, here and on other devices. */
@@ -138,7 +147,9 @@ final class Notifier {
 /** Receives taps on system notifications. */
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
   /** Set by the app: opens what a tapped notification is about. */
-  @MainActor var onOpen: ((_ statusId: String?, _ accountId: String?, _ groupId: String?) -> Void)?
+  @MainActor var onOpen: (
+    (_ statusId: String?, _ accountId: String?, _ groupId: String?, _ notificationId: String?) -> Void
+  )?
 
   func application(
     _ application: UIApplication,
@@ -155,7 +166,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     let statusId = (info["statusId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
     let accountId = info["accountId"] as? String
     let groupId = (info["groupId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-    await MainActor.run { onOpen?(statusId, accountId, groupId) }
+    let notificationId = response.notification.request.identifier
+    await MainActor.run { onOpen?(statusId, accountId, groupId, notificationId) }
   }
 
   /** In the app the notifications tab already shows them: no banner. */

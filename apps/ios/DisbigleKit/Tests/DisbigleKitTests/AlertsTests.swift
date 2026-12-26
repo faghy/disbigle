@@ -29,6 +29,20 @@ final class AlertsTests: XCTestCase {
     XCTAssertTrue(Alerts.newAlerts(in: list, after: nil, kinds: Set(Alerts.kinds)).isEmpty)
   }
 
+  func testNotificationsReadElsewhereAreNotNews() throws {
+    let new = try notification("n3", "mention", minutes: 3)
+    // Servers without the flag: the read position decides.
+    XCTAssertTrue(new.isUnread(marker: nil))
+    XCTAssertTrue(new.isUnread(marker: "n2"))
+    XCTAssertFalse(new.isUnread(marker: "n3"))
+    let json = Fixtures.notification.replacingOccurrences(of: "\"id\":\"n1\"", with: "\"id\":\"n9\",\"read\":true")
+    let read = try Client.decoder.decode(DisbigleKit.Notification.self, from: Data(json.utf8))
+    XCTAssertFalse(read.isUnread(marker: nil))
+    let kinds = Set(Alerts.kinds)
+    XCTAssertEqual(Alerts.newAlerts(in: [new], after: "n1", kinds: kinds).count, 1)
+    XCTAssertTrue(Alerts.newAlerts(in: [read], after: "n1", kinds: kinds).isEmpty)
+  }
+
   func testAlertTexts() throws {
     let mention = Alerts.alert(for: try notification("n1", "mention", minutes: 1))
     XCTAssertEqual(mention.title, "Faghy mentioned you")

@@ -251,7 +251,12 @@ data class Notification(
   val status: Status? = null,
   /** The group of a group notification (Disbigle extension). */
   val group: GroupRef? = null,
+  /** Already read, on the web or in an app (Disbigle extension). */
+  val read: Boolean? = null,
 ) {
+  /** Still to read; `marker` is the read position, for servers that don't say it one by one. */
+  fun unread(marker: String?): Boolean = read?.not() ?: (marker == null || id > marker)
+
   enum class Kind(val raw: String) {
     MENTION("mention"), STATUS("status"), REBLOG("reblog"), FOLLOW("follow"),
     FOLLOW_REQUEST("follow_request"), FAVOURITE("favourite"), POLL("poll"), UPDATE("update"),

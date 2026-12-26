@@ -314,6 +314,9 @@ suspend fun Client.removeFromAlbum(albumId: String, mediaId: String) = perform("
 
 // Read markers
 
+/** One notification read, the others stay as they are (Disbigle extension). */
+suspend fun Client.markNotificationRead(id: String) = perform("POST", "api/v1/notifications/$id/read")
+
 @Serializable
 private data class Marker(val lastReadId: String)
 

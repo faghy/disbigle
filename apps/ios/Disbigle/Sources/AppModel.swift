@@ -132,7 +132,8 @@ final class AppModel {
   }
 
   /** Opens what a tapped notification is about. */
-  func open(statusId: String?, accountId: String?, groupId: String? = nil) {
+  func open(statusId: String?, accountId: String?, groupId: String? = nil, notificationId: String? = nil) {
+    if let notificationId { Task { await notifier.markRead(client: client, id: notificationId) } }
     if let statusId {
       pendingRoute = .statusID(statusId)
     } else if let groupId {

@@ -1,1 +1,2 @@
 • Envoie un câlin à la place d'un j'aime, quand un cœur ne convient pas, et vois qui t'en a envoyé un
+• Les notifications lues sur le web sont aussi lues dans l'app, et inversement

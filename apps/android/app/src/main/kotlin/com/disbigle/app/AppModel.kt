@@ -151,7 +151,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
   }
 
   /** Opens what a tapped notification is about. */
-  fun open(statusId: String?, accountId: String?, groupId: String? = null, kind: String? = null) {
+  fun open(statusId: String?, accountId: String?, groupId: String? = null, kind: String? = null, notificationId: String? = null) {
+    if (notificationId != null) viewModelScope.launch { notifier.markRead(client, notificationId) }
     pendingRoute = when {
       statusId != null -> PendingRoute.StatusId(statusId)
       groupId != null && kind == Notification.Kind.GROUP_REQUEST.raw -> PendingRoute.GroupRequests(groupId)

@@ -1,1 +1,2 @@
 • Schicke eine Umarmung statt eines Likes, wenn ein Herz nicht passt, und sieh, wer dir eine geschickt hat
+• Im Web gelesene Benachrichtigungen sind auch in der App gelesen, und umgekehrt
