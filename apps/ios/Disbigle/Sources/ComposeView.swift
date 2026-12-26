@@ -368,7 +368,7 @@ struct ComposeView: View {
   }
 
   /** The new audience of an edited post, when it changed. */
-  private var openTo: Visibility? {
+  private var openTo: DisbigleKit.Visibility? {
     guard let opening, visibility == .public || visibility == .unlisted,
       visibility != opening.visibility || indexable != (opening.indexable == true)
     else { return nil }
