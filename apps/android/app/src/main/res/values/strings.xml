@@ -44,6 +44,7 @@
   <string name="reply">Reply</string>
   <string name="reshare">Reshare</string>
   <string name="like">Like</string>
+  <string name="hug">Send a hug</string>
   <string name="bookmark">Bookmark</string>
   <string name="more_actions">More actions</string>
   <string name="share">Share</string>
@@ -76,12 +77,14 @@
   <string name="n_follow">%1$s follows you</string>
   <string name="n_follow_request">%1$s asked to follow you</string>
   <string name="n_favourite">%1$s liked your post</string>
+  <string name="n_hug">%1$s sent you a hug</string>
   <string name="n_poll">A poll you voted in has ended</string>
   <string name="n_update">%1$s edited a post</string>
   <string name="alert_mention">%1$s mentioned you</string>
   <string name="alert_status">%1$s posted</string>
   <string name="alert_reblog">%1$s reshared your post</string>
   <string name="alert_favourite">%1$s liked your post</string>
+  <string name="alert_hug">%1$s sent you a hug 🤗</string>
   <string name="alert_follow">%1$s follows you</string>
   <string name="alert_follow_request">%1$s asked to follow you</string>
   <string name="alert_poll">A poll has ended</string>
@@ -183,7 +186,7 @@
   <string name="notify_me_about">Notify me about</string>
   <string name="kind_mention">Mentions and replies</string>
   <string name="kind_reblog">Reshares</string>
-  <string name="kind_favourite">Likes</string>
+  <string name="kind_favourite">Likes and hugs</string>
   <string name="kind_follow">New followers</string>
   <string name="kind_follow_request">Follow requests</string>
   <string name="kind_poll">Polls that ended</string>
@@ -249,14 +252,20 @@
   <string name="translation_unavailable">Translation is not available right now.</string>
 
   <!-- Who liked and reshared -->
-  <string name="likes_and_reshares">Likes and reshares</string>
+  <string name="reactions">Reactions</string>
   <string name="likes">Likes</string>
+  <string name="hugs">Hugs</string>
   <string name="reshares">Reshares</string>
   <string name="no_likes">No likes yet.</string>
+  <string name="no_hugs">No hugs yet.</string>
   <string name="no_reshares">No reshares yet.</string>
   <plurals name="likes_count">
     <item quantity="one">%1$d like</item>
     <item quantity="other">%1$d likes</item>
+  </plurals>
+  <plurals name="hugs_count">
+    <item quantity="one">%1$d hug</item>
+    <item quantity="other">%1$d hugs</item>
   </plurals>
   <plurals name="reshares_count">
     <item quantity="one">%1$d reshare</item>

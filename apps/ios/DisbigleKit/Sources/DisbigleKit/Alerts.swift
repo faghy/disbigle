@@ -18,7 +18,8 @@ public struct LocalAlert: Equatable, Sendable {
 public enum Alerts {
   /**
    * Kinds people can turn on or off, in the order the settings show them. `.groupInvite` stands
-   * for every group notification (invitations, requests, members' posts to approve).
+   * for every group notification (invitations, requests, members' posts to approve), `.favourite`
+   * for hugs too.
    */
   public static let kinds: [Notification.Kind] = [
     .mention, .reblog, .favourite, .follow, .followRequest, .groupInvite, .poll, .update, .status,
@@ -31,7 +32,7 @@ public enum Alerts {
 
   /** Whether a notification of `kind` is announced with the chosen `kinds`. */
   public static func isOn(_ kind: Notification.Kind, in kinds: Set<Notification.Kind>) -> Bool {
-    kinds.contains(kind.isGroup ? .groupInvite : kind)
+    kinds.contains(kind.isGroup ? .groupInvite : kind == .hug ? .favourite : kind)
   }
 
   /**
@@ -102,6 +103,7 @@ public enum Alerts {
       case .status: "alert.status"
       case .reblog: "alert.reblog"
       case .favourite: "alert.favourite"
+      case .hug: "alert.hug"
       case .follow: "alert.follow"
       case .followRequest: "alert.follow_request"
       case .poll: "alert.poll"

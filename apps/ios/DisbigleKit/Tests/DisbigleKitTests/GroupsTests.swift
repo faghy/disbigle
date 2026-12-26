@@ -261,7 +261,7 @@ final class GroupNotificationsTests: XCTestCase {
     let client = Client(server: URL(string: "https://x.test")!, token: "t", session: session)
     let page = try await client.notifications(query: [URLQueryItem(name: "limit", value: "30")])
     XCTAssertEqual(page.items.first?.type, .groupInvite)
-    _ = try await client.notifications(query: DisbigleKit.Notification.groupTypesQuery)
+    _ = try await client.notifications(query: DisbigleKit.Notification.extraTypesQuery)
     let first = log.lines[0]
     XCTAssertTrue(first.hasPrefix("limit=30&"))
     for kind in DisbigleKit.Notification.Kind.groupKinds {

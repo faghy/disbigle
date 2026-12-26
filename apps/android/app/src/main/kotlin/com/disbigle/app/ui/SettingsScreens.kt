@@ -270,7 +270,7 @@ private fun kindLabel(kind: Notification.Kind): String = stringResource(
   when (kind) {
     Notification.Kind.MENTION -> R.string.kind_mention
     Notification.Kind.REBLOG -> R.string.kind_reblog
-    Notification.Kind.FAVOURITE -> R.string.kind_favourite
+    Notification.Kind.FAVOURITE, Notification.Kind.HUG -> R.string.kind_favourite
     Notification.Kind.FOLLOW -> R.string.kind_follow
     Notification.Kind.FOLLOW_REQUEST -> R.string.kind_follow_request
     Notification.Kind.POLL -> R.string.kind_poll

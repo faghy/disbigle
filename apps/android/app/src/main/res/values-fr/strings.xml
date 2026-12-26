@@ -42,6 +42,7 @@
   <string name="reply">Répondre</string>
   <string name="reshare">Repartager</string>
   <string name="like">J\'aime</string>
+  <string name="hug">Envoyer un câlin</string>
   <string name="bookmark">Signet</string>
   <string name="more_actions">Plus d\'actions</string>
   <string name="share">Partager</string>
@@ -75,12 +76,14 @@
   <string name="n_follow">%1$s te suit</string>
   <string name="n_follow_request">%1$s a demandé à te suivre</string>
   <string name="n_favourite">%1$s a aimé ta publication</string>
+  <string name="n_hug">%1$s t\'a envoyé un câlin</string>
   <string name="n_poll">Un sondage auquel tu as voté est terminé</string>
   <string name="n_update">%1$s a modifié une publication</string>
   <string name="alert_mention">%1$s t\'a mentionné</string>
   <string name="alert_status">%1$s a publié</string>
   <string name="alert_reblog">%1$s a repartagé ta publication</string>
   <string name="alert_favourite">%1$s a aimé ta publication</string>
+  <string name="alert_hug">%1$s t\'a envoyé un câlin 🤗</string>
   <string name="alert_follow">%1$s te suit</string>
   <string name="alert_follow_request">%1$s a demandé à te suivre</string>
   <string name="alert_poll">Un sondage est terminé</string>
@@ -184,7 +187,7 @@
   <string name="notify_me_about">Me prévenir pour</string>
   <string name="kind_mention">Mentions et réponses</string>
   <string name="kind_reblog">Repartages</string>
-  <string name="kind_favourite">J\'aime</string>
+  <string name="kind_favourite">J\'aime et câlins</string>
   <string name="kind_follow">Nouveaux abonnés</string>
   <string name="kind_follow_request">Demandes d\'abonnement</string>
   <string name="kind_poll">Sondages terminés</string>
@@ -251,15 +254,22 @@
   <string name="translation_unavailable">La traduction n\'est pas disponible pour le moment.</string>
 
   <!-- Who liked and reshared -->
-  <string name="likes_and_reshares">J\'aime et repartages</string>
+  <string name="reactions">Réactions</string>
   <string name="likes">J\'aime</string>
+  <string name="hugs">Câlins</string>
   <string name="reshares">Repartages</string>
   <string name="no_likes">Aucun j\'aime pour l\'instant.</string>
+  <string name="no_hugs">Aucun câlin pour l\'instant.</string>
   <string name="no_reshares">Aucun repartage pour l\'instant.</string>
   <plurals name="likes_count">
     <item quantity="one">%1$d j\'aime</item>
     <item quantity="many">%1$d j\'aime</item>
     <item quantity="other">%1$d j\'aime</item>
+  </plurals>
+  <plurals name="hugs_count">
+    <item quantity="one">%1$d câlin</item>
+    <item quantity="many">%1$d câlins</item>
+    <item quantity="other">%1$d câlins</item>
   </plurals>
   <plurals name="reshares_count">
     <item quantity="one">%1$d repartage</item>

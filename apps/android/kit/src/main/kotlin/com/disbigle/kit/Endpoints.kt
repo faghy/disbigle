@@ -80,7 +80,7 @@ data class PostDraft(
   }
 }
 
-enum class StatusAction { FAVOURITE, UNFAVOURITE, REBLOG, UNREBLOG, BOOKMARK, UNBOOKMARK, PIN, UNPIN }
+enum class StatusAction { FAVOURITE, HUG, UNFAVOURITE, REBLOG, UNREBLOG, BOOKMARK, UNBOOKMARK, PIN, UNPIN }
 
 enum class AccountAction { BLOCK, UNBLOCK, MUTE, UNMUTE }
 
@@ -97,13 +97,23 @@ suspend fun Client.status(id: String): Status = get("api/v1/statuses/$id")
 
 suspend fun Client.context(id: String): StatusContext = get("api/v1/statuses/$id/context")
 
-/** Likes, reshares, bookmarks or pins a post (or undoes it); returns the updated post. */
+/**
+ * Likes, hugs, reshares, bookmarks or pins a post (or undoes it); returns the updated post.
+ * A hug and a heart replace each other, and `UNFAVOURITE` takes back either.
+ */
 suspend fun Client.act(action: StatusAction, id: String): Status =
-  call("POST", "api/v1/statuses/$id/${action.name.lowercase()}")
+  call("POST", "api/v1/statuses/$id/${action.name.lowercase()}", if (action == StatusAction.FAVOURITE) heartsOnly else emptyList())
 
-/** Who liked a post, latest first, page by page. */
+/** Disbigle extension: a heart also in place of a hug, or only the hearts of a list. */
+private val heartsOnly: Query = listOf("hug" to "false")
+
+/** Who liked a post with a heart, latest first, page by page. */
 suspend fun Client.favouritedBy(id: String, query: Query = emptyList()): Page<Account> =
-  page("api/v1/statuses/$id/favourited_by", query)
+  page("api/v1/statuses/$id/favourited_by", query.filter { it.first != "hug" } + heartsOnly)
+
+/** Who sent a hug for a post, latest first, page by page. */
+suspend fun Client.huggedBy(id: String, query: Query = emptyList()): Page<Account> =
+  page("api/v1/statuses/$id/hugged_by", query)
 
 /** Who reshared a post, latest first, page by page. */
 suspend fun Client.rebloggedBy(id: String, query: Query = emptyList()): Page<Account> =
@@ -179,9 +189,9 @@ suspend fun Client.unhideTag(id: String) = perform("DELETE", "api/v1/hidden_tags
 
 // Notifications and messages
 
-/** Notifications, group ones included (Disbigle sends those only when asked by name). */
+/** Notifications, group ones and hugs included (Disbigle sends those only when asked by name). */
 suspend fun Client.notifications(query: Query = emptyList()): Page<Notification> =
-  page("api/v1/notifications", query + Notification.Kind.groupTypesQuery)
+  page("api/v1/notifications", query + Notification.Kind.extraTypesQuery)
 
 suspend fun Client.conversations(query: Query = emptyList()): Page<Conversation> = page("api/v1/conversations", query)
 

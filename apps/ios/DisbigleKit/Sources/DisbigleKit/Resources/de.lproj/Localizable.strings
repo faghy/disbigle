@@ -4,6 +4,7 @@
 "alert.status" = "%@ hat etwas gepostet";
 "alert.reblog" = "%@ hat deinen Beitrag geteilt";
 "alert.favourite" = "%@ gefällt dein Beitrag";
+"alert.hug" = "%@ hat dir eine Umarmung geschickt 🤗";
 "alert.follow" = "%@ folgt dir";
 "alert.follow_request" = "%@ möchte dir folgen";
 "alert.poll" = "Eine Umfrage ist beendet";
@@ -11,7 +12,7 @@
 "alert.other" = "%@";
 "kind.mention" = "Erwähnungen und Antworten";
 "kind.reblog" = "Geteilte Beiträge";
-"kind.favourite" = "Likes";
+"kind.favourite" = "Likes und Umarmungen";
 "kind.follow" = "Neue Follower";
 "kind.follow_request" = "Folgeanfragen";
 "kind.poll" = "Beendete Umfragen";

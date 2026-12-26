@@ -237,12 +237,12 @@ struct StatusRow: View {
   private var reshareable: Bool { shown.visibility == .public || shown.visibility == .unlisted }
 
   private var actions: some View {
-    HStack {
+    HStack(spacing: 0) {
       ActionButton(
         systemImage: "arrowshape.turn.up.left", count: shown.repliesCount, active: false,
         label: "Reply"
       ) { model.composing = .reply(shown) }
-      Spacer()
+      Spacer(minLength: 0)
       // Only public and unlisted posts can be reshared (the server refuses the others): the
       // button says so, and asks before resharing, telling who will see it.
       ActionButton(
@@ -260,19 +260,28 @@ struct StatusRow: View {
           reshareBlocked = true
         }
       }
-      Spacer()
+      Spacer(minLength: 0)
       ActionButton(
-        systemImage: shown.favourited == true ? "heart.fill" : "heart", count: shown.favouritesCount,
-        active: shown.favourited == true, label: "Like",
+        systemImage: shown.hearted ? "heart.fill" : "heart", count: shown.heartsCount,
+        active: shown.hearted, label: "Like",
         countLabel: "Likes",
         showCount: canShowReactions ? { reactions = .likes } : nil
-      ) { await act(shown.favourited == true ? .unfavourite : .favourite) }
-      Spacer()
+      ) { await act(shown.hearted ? .unfavourite : .favourite) }
+      Spacer(minLength: 0)
+      // A heart or a hug, one per person: choosing the other one replaces it (#41).
+      if let hugs = shown.hugsCount {
+        ActionButton(
+          systemImage: "", emoji: "🤗", count: hugs, active: shown.hugged == true,
+          label: "Send a hug", countLabel: "Hugs",
+          showCount: canShowReactions ? { reactions = .hugs } : nil
+        ) { await act(shown.hugged == true ? .unfavourite : .hug) }
+        Spacer(minLength: 0)
+      }
       ActionButton(
         systemImage: shown.bookmarked == true ? "bookmark.fill" : "bookmark", count: nil,
         active: shown.bookmarked == true, label: "Bookmark"
       ) { await act(shown.bookmarked == true ? .unbookmark : .bookmark) }
-      Spacer()
+      Spacer(minLength: 0)
       Menu {
         if let url = shown.url.flatMap(URL.init(string:)) {
           ShareLink(item: url)
@@ -445,6 +454,8 @@ struct StatusRow: View {
 
 struct ActionButton: View {
   let systemImage: String
+  /** In place of the image: grey until it is active, as an emoji can't be tinted. */
+  var emoji: String? = nil
   let count: Int?
   let active: Bool
   let label: LocalizedStringKey
@@ -469,11 +480,15 @@ struct ActionButton: View {
         }
       } label: {
         HStack(spacing: 4) {
-          Image(systemName: systemImage)
+          if let emoji {
+            Text(verbatim: emoji).grayscale(active ? 0 : 1).opacity(active ? 1 : 0.7)
+          } else {
+            Image(systemName: systemImage)
+          }
           if showCount == nil, let shownCount { Text(shownCount, format: .number.notation(.compactName)) }
         }
         .foregroundStyle(active ? Color.brand : dimmed ? Color.secondary.opacity(0.4) : .secondary)
-        .frame(minWidth: 32, minHeight: 28)
+        .frame(minWidth: 30, minHeight: 28)
         .contentShape(Rectangle())
       }
       .disabled(disabled)
@@ -483,8 +498,8 @@ struct ActionButton: View {
         Button(action: showCount) {
           Text(shownCount, format: .number.notation(.compactName))
             .foregroundStyle(active ? Color.brand : .secondary)
-            .padding(.trailing, 4)
-            .frame(minWidth: 24, minHeight: 28)
+            .padding(.trailing, 2)
+            .frame(minWidth: 20, minHeight: 28)
             .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(countLabel))
@@ -500,7 +515,7 @@ struct ActionButton: View {
   }
 }
 
-/** Who liked and who reshared a post. */
+/** Who liked, hugged and reshared a post. */
 struct ReactionsSheet: View {
   @Environment(AppModel.self) private var model
   @Environment(\.dismiss) private var dismiss
@@ -513,9 +528,14 @@ struct ReactionsSheet: View {
   var body: some View {
     NavigationStack {
       List {
-        Picker("Likes and reshares", selection: $reaction) {
-          Text(verbatim: "\(String(localized: "Likes")) \(status.favouritesCount)")
+        Picker("Reactions", selection: $reaction) {
+          Text(verbatim: "\(String(localized: "Likes")) \(status.heartsCount)")
             .tag(Client.Reaction.likes)
+          // Other servers have no hugs.
+          if let hugs = status.hugsCount {
+            Text(verbatim: "\(String(localized: "Hugs")) \(hugs)")
+              .tag(Client.Reaction.hugs)
+          }
           Text(verbatim: "\(String(localized: "Reshares")) \(status.reblogsCount)")
             .tag(Client.Reaction.reshares)
         }
@@ -542,7 +562,7 @@ struct ReactionsSheet: View {
       }
       .listStyle(.plain)
       .refreshable { await lists[reaction]?.refresh() }
-      .navigationTitle("Likes and reshares")
+      .navigationTitle("Reactions")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
@@ -555,7 +575,11 @@ struct ReactionsSheet: View {
   }
 
   private var emptyText: LocalizedStringKey {
-    reaction == .likes ? "No likes yet." : "No reshares yet."
+    switch reaction {
+    case .likes: "No likes yet."
+    case .hugs: "No hugs yet."
+    case .reshares: "No reshares yet."
+    }
   }
 
   /** Loads a tab the first time it is shown. */

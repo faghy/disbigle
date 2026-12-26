@@ -157,7 +157,10 @@ data class Status(
   val mentions: List<Mention> = emptyList(),
   val tags: List<Tag> = emptyList(),
   val reblogsCount: Int = 0,
+  /** Hearts and hugs together. */
   val favouritesCount: Int = 0,
+  /** How many of the likes are hugs (Disbigle extension; null on servers without hugs). */
+  val hugsCount: Int? = null,
   val repliesCount: Int = 0,
   val inReplyToId: String? = null,
   val inReplyToAccountId: String? = null,
@@ -173,6 +176,8 @@ data class Status(
   /** In a group with post approval: waiting for a moderator (Disbigle extension). */
   val pendingApproval: Boolean? = null,
   val favourited: Boolean? = null,
+  /** Your like is a hug: `favourited` is true too (Disbigle extension). */
+  val hugged: Boolean? = null,
   val reblogged: Boolean? = null,
   val bookmarked: Boolean? = null,
   val pinned: Boolean? = null,
@@ -183,6 +188,12 @@ data class Status(
 
   /** The post to show: the original of a reblog, or this one. */
   val shown: Status get() = reblog ?: this
+
+  /** Your like is a heart, not a hug. */
+  val hearted: Boolean get() = favourited == true && hugged != true
+
+  /** The likes that are hearts. */
+  val heartsCount: Int get() = maxOf(favouritesCount - (hugsCount ?: 0), 0)
 
   /** The base language code ("it" for "it-IT"), when the post has one. */
   val baseLanguage: String? get() = language?.substringBefore('-')?.substringBefore('_')?.lowercase()?.takeIf { it.isNotEmpty() }
@@ -244,15 +255,18 @@ data class Notification(
   enum class Kind(val raw: String) {
     MENTION("mention"), STATUS("status"), REBLOG("reblog"), FOLLOW("follow"),
     FOLLOW_REQUEST("follow_request"), FAVOURITE("favourite"), POLL("poll"), UPDATE("update"),
+    // A hug, for apps that ask (`include_types[]`): a favourite for the others.
+    HUG("hug"),
     // Disbigle groups: the server sends them only to apps that ask (`include_types[]`).
     GROUP_INVITE("group_invite"), GROUP_REQUEST("group_request"), GROUP_ACCEPTED("group_accepted"),
     GROUP_POST_PENDING("group_post_pending"), GROUP_POST_APPROVED("group_post_approved"),
     GROUP_POST_REJECTED("group_post_rejected"),
     UNKNOWN("unknown");
 
-    /** The switch in the settings that covers this kind (approved and rejected posts go with pending ones). */
+    /** The switch in the settings that covers this kind (approved and rejected posts go with pending ones, hugs with likes). */
     val setting: Kind get() = when (this) {
       GROUP_POST_APPROVED, GROUP_POST_REJECTED -> GROUP_POST_PENDING
+      HUG -> FAVOURITE
       else -> this
     }
 
@@ -263,8 +277,8 @@ data class Notification(
 
       val groupKinds = setOf(GROUP_INVITE, GROUP_REQUEST, GROUP_ACCEPTED, GROUP_POST_PENDING, GROUP_POST_APPROVED, GROUP_POST_REJECTED)
 
-      /** What to add to a notifications request to get the group ones too. */
-      val groupTypesQuery: Query = groupKinds.map { "include_types[]" to it.raw }
+      /** What to add to a notifications request to get the Disbigle ones too: groups and hugs. */
+      val extraTypesQuery: Query = (groupKinds + HUG).map { "include_types[]" to it.raw }
     }
   }
 

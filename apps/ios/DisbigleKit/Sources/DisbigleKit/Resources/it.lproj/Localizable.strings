@@ -4,6 +4,7 @@
 "alert.status" = "%@ ha pubblicato";
 "alert.reblog" = "%@ ha ricondiviso il tuo post";
 "alert.favourite" = "A %@ piace il tuo post";
+"alert.hug" = "%@ ti ha mandato un abbraccio 🤗";
 "alert.follow" = "%@ ti segue";
 "alert.follow_request" = "%@ ha chiesto di seguirti";
 "alert.poll" = "Un sondaggio è chiuso";
@@ -11,7 +12,7 @@
 "alert.other" = "%@";
 "kind.mention" = "Menzioni e risposte";
 "kind.reblog" = "Ricondivisioni";
-"kind.favourite" = "Mi piace";
+"kind.favourite" = "Mi piace e abbracci";
 "kind.follow" = "Nuovi follower";
 "kind.follow_request" = "Richieste di follow";
 "kind.poll" = "Sondaggi chiusi";

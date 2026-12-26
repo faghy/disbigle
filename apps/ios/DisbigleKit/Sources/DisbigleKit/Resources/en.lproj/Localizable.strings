@@ -4,6 +4,7 @@
 "alert.status" = "%@ posted";
 "alert.reblog" = "%@ reshared your post";
 "alert.favourite" = "%@ liked your post";
+"alert.hug" = "%@ sent you a hug 🤗";
 "alert.follow" = "%@ follows you";
 "alert.follow_request" = "%@ asked to follow you";
 "alert.poll" = "A poll has ended";
@@ -11,7 +12,7 @@
 "alert.other" = "%@";
 "kind.mention" = "Mentions and replies";
 "kind.reblog" = "Reshares";
-"kind.favourite" = "Likes";
+"kind.favourite" = "Likes and hugs";
 "kind.follow" = "New followers";
 "kind.follow_request" = "Follow requests";
 "kind.poll" = "Polls that ended";

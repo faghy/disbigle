@@ -162,7 +162,10 @@ public final class Status: Codable, Hashable, Identifiable, Sendable {
   public let mentions: [Mention]
   public let tags: [Tag]
   public let reblogsCount: Int
+  /** Hearts and hugs together. */
   public let favouritesCount: Int
+  /** How many of the likes are hugs (Disbigle extension; nil on servers without hugs). */
+  public let hugsCount: Int?
   public let repliesCount: Int
   public let inReplyToId: String?
   public let inReplyToAccountId: String?
@@ -178,6 +181,8 @@ public final class Status: Codable, Hashable, Identifiable, Sendable {
   /** In a group that approves posts: waiting for a moderator (Disbigle extension). */
   public let pendingApproval: Bool?
   public let favourited: Bool?
+  /** Your like is a hug: `favourited` is true too (Disbigle extension). */
+  public let hugged: Bool?
   public let reblogged: Bool?
   public let bookmarked: Bool?
   public let pinned: Bool?
@@ -185,6 +190,7 @@ public final class Status: Codable, Hashable, Identifiable, Sendable {
   public static func == (lhs: Status, rhs: Status) -> Bool {
     lhs.id == rhs.id && lhs.editedAt == rhs.editedAt && lhs.favourited == rhs.favourited
       && lhs.reblogged == rhs.reblogged && lhs.bookmarked == rhs.bookmarked
+      && lhs.hugged == rhs.hugged && lhs.hugsCount == rhs.hugsCount
       && lhs.favouritesCount == rhs.favouritesCount && lhs.reblogsCount == rhs.reblogsCount
       && lhs.repliesCount == rhs.repliesCount && lhs.poll == rhs.poll
       && lhs.reblog == rhs.reblog
@@ -194,6 +200,12 @@ public final class Status: Codable, Hashable, Identifiable, Sendable {
 
   /** The post to show: the original of a reblog, or this one. */
   public var shown: Status { reblog ?? self }
+
+  /** Your like is a heart, not a hug. */
+  public var hearted: Bool { favourited == true && hugged != true }
+
+  /** The likes that are hearts. */
+  public var heartsCount: Int { max(favouritesCount - (hugsCount ?? 0), 0) }
 }
 
 public struct StatusContext: Codable, Sendable {
@@ -212,7 +224,9 @@ public struct Notification: Codable, Hashable, Identifiable, Sendable {
 
   public enum Kind: String, Codable, Sendable {
     case mention, status, reblog, follow, followRequest = "follow_request", favourite, poll, update
-    // Disbigle groups: sent only to apps that ask for them (`Notification.groupTypesQuery`).
+    /** A hug, for apps that ask (`Notification.extraTypesQuery`): a favourite for the others. */
+    case hug
+    // Disbigle groups: sent only to apps that ask for them (`Notification.extraTypesQuery`).
     case groupRequest = "group_request"
     case groupInvite = "group_invite"
     case groupAccepted = "group_accepted"
@@ -235,10 +249,10 @@ public struct Notification: Codable, Hashable, Identifiable, Sendable {
   }
 
   /**
-   * Asks Disbigle for the group notifications too: Mastodon has no such types, so the server
-   * sends them only to apps that name them.
+   * Asks Disbigle for the group notifications and the hugs too: Mastodon has no such types, so
+   * the server sends them only to apps that name them.
    */
-  public static let groupTypesQuery: [URLQueryItem] = Kind.groupKinds.map {
+  public static let extraTypesQuery: [URLQueryItem] = (Kind.groupKinds + [.hug]).map {
     URLQueryItem(name: "include_types[]", value: $0.rawValue)
   }
 }

@@ -134,27 +134,35 @@ extension Client {
   }
 
   public enum Action: String, Sendable {
-    case favourite, unfavourite, reblog, unreblog, bookmark, unbookmark, pin, unpin
+    case favourite, hug, unfavourite, reblog, unreblog, bookmark, unbookmark, pin, unpin
   }
 
-  /** Likes, reshares, bookmarks or pins a post (or undoes it); returns the updated post. */
+  /**
+   * Likes, hugs, reshares, bookmarks or pins a post (or undoes it); returns the updated post.
+   * A hug and a heart replace each other, and `unfavourite` takes back either.
+   */
   public func act(_ action: Action, on id: String) async throws -> Status {
-    try await call("POST", "api/v1/statuses/\(id)/\(action.rawValue)")
+    try await call("POST", "api/v1/statuses/\(id)/\(action.rawValue)", query: action == .favourite ? [Self.heartsOnly] : [])
   }
 
-  /** Who liked or who reshared a post. */
+  /** Disbigle extension: a heart also in place of a hug, or only the hearts of a list. */
+  private static let heartsOnly = URLQueryItem(name: "hug", value: "false")
+
+  /** Who liked (with a heart), hugged or reshared a post. */
   public enum Reaction: String, CaseIterable, Hashable, Identifiable, Sendable {
     case likes = "favourited_by"
+    case hugs = "hugged_by"
     case reshares = "reblogged_by"
 
     public var id: String { rawValue }
   }
 
-  /** One page of the people who liked or reshared a post, latest first. */
+  /** One page of the people who liked, hugged or reshared a post, latest first. */
   public func accounts(
     _ reaction: Reaction, on statusId: String, query: [URLQueryItem] = []
   ) async throws -> Page<Account> {
-    try await page("api/v1/statuses/\(statusId)/\(reaction.rawValue)", query: query)
+    let only = reaction == .likes ? query.filter { $0.name != "hug" } + [Self.heartsOnly] : query
+    return try await page("api/v1/statuses/\(statusId)/\(reaction.rawValue)", query: only)
   }
 
   public func publish(_ draft: PostDraft, idempotencyKey: String = UUID().uuidString) async throws -> Status {
@@ -230,11 +238,11 @@ extension Client {
 
   // MARK: Notifications and messages
 
-  /** Notifications, newest first, group ones included (see `Notification.groupTypesQuery`). */
+  /** Notifications, newest first, groups and hugs included (see `Notification.extraTypesQuery`). */
   public func notifications(query: [URLQueryItem] = []) async throws -> Page<Notification> {
     let asked = Set(query.filter { $0.name == "include_types[]" }.compactMap(\.value))
-    let groups = Notification.groupTypesQuery.filter { !asked.contains($0.value ?? "") }
-    return try await page("api/v1/notifications", query: query + groups)
+    let extra = Notification.extraTypesQuery.filter { !asked.contains($0.value ?? "") }
+    return try await page("api/v1/notifications", query: query + extra)
   }
 
   public func conversations(query: [URLQueryItem] = []) async throws -> Page<Conversation> {

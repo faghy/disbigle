@@ -4,6 +4,7 @@
 "alert.status" = "%@ ha publicado";
 "alert.reblog" = "%@ ha compartido tu publicación";
 "alert.favourite" = "A %@ le gusta tu publicación";
+"alert.hug" = "%@ te ha enviado un abrazo 🤗";
 "alert.follow" = "%@ te sigue";
 "alert.follow_request" = "%@ ha pedido seguirte";
 "alert.poll" = "Ha terminado una encuesta";
@@ -11,7 +12,7 @@
 "alert.other" = "%@";
 "kind.mention" = "Menciones y respuestas";
 "kind.reblog" = "Publicaciones compartidas";
-"kind.favourite" = "Me gusta";
+"kind.favourite" = "Me gusta y abrazos";
 "kind.follow" = "Nuevos seguidores";
 "kind.follow_request" = "Solicitudes de seguimiento";
 "kind.poll" = "Encuestas terminadas";

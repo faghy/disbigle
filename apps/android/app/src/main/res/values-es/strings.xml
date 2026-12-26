@@ -42,6 +42,7 @@
   <string name="reply">Responder</string>
   <string name="reshare">Compartir</string>
   <string name="like">Me gusta</string>
+  <string name="hug">Enviar un abrazo</string>
   <string name="bookmark">Marcador</string>
   <string name="more_actions">Más acciones</string>
   <string name="share">Compartir enlace</string>
@@ -75,12 +76,14 @@
   <string name="n_follow">%1$s te sigue</string>
   <string name="n_follow_request">%1$s ha pedido seguirte</string>
   <string name="n_favourite">A %1$s le gusta tu publicación</string>
+  <string name="n_hug">%1$s te ha enviado un abrazo</string>
   <string name="n_poll">Ha terminado una encuesta en la que votaste</string>
   <string name="n_update">%1$s ha editado una publicación</string>
   <string name="alert_mention">%1$s te ha mencionado</string>
   <string name="alert_status">%1$s ha publicado</string>
   <string name="alert_reblog">%1$s ha compartido tu publicación</string>
   <string name="alert_favourite">A %1$s le gusta tu publicación</string>
+  <string name="alert_hug">%1$s te ha enviado un abrazo 🤗</string>
   <string name="alert_follow">%1$s te sigue</string>
   <string name="alert_follow_request">%1$s ha pedido seguirte</string>
   <string name="alert_poll">Ha terminado una encuesta</string>
@@ -184,7 +187,7 @@
   <string name="notify_me_about">Avisarme de</string>
   <string name="kind_mention">Menciones y respuestas</string>
   <string name="kind_reblog">Publicaciones compartidas</string>
-  <string name="kind_favourite">Me gusta</string>
+  <string name="kind_favourite">Me gusta y abrazos</string>
   <string name="kind_follow">Nuevos seguidores</string>
   <string name="kind_follow_request">Solicitudes de seguimiento</string>
   <string name="kind_poll">Encuestas terminadas</string>
@@ -251,15 +254,22 @@
   <string name="translation_unavailable">La traducción no está disponible en este momento.</string>
 
   <!-- Who liked and reshared -->
-  <string name="likes_and_reshares">Me gusta y compartidos</string>
+  <string name="reactions">Reacciones</string>
   <string name="likes">Me gusta</string>
+  <string name="hugs">Abrazos</string>
   <string name="reshares">Compartidos</string>
   <string name="no_likes">Todavía no hay Me gusta.</string>
+  <string name="no_hugs">Todavía no hay abrazos.</string>
   <string name="no_reshares">Todavía nadie lo ha compartido.</string>
   <plurals name="likes_count">
     <item quantity="one">%1$d Me gusta</item>
     <item quantity="many">%1$d Me gusta</item>
     <item quantity="other">%1$d Me gusta</item>
+  </plurals>
+  <plurals name="hugs_count">
+    <item quantity="one">%1$d abrazo</item>
+    <item quantity="many">%1$d abrazos</item>
+    <item quantity="other">%1$d abrazos</item>
   </plurals>
   <plurals name="reshares_count">
     <item quantity="one">%1$d vez compartido</item>

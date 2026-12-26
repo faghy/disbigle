@@ -42,6 +42,7 @@
   <string name="reply">回复</string>
   <string name="reshare">转发</string>
   <string name="like">赞</string>
+  <string name="hug">给个拥抱</string>
   <string name="bookmark">书签</string>
   <string name="more_actions">更多操作</string>
   <string name="share">分享</string>
@@ -73,12 +74,14 @@
   <string name="n_follow">%1$s 关注了你</string>
   <string name="n_follow_request">%1$s 申请关注你</string>
   <string name="n_favourite">%1$s 赞了你的帖子</string>
+  <string name="n_hug">%1$s 给了你一个拥抱</string>
   <string name="n_poll">你参与的一项投票已结束</string>
   <string name="n_update">%1$s 编辑了一条帖子</string>
   <string name="alert_mention">%1$s 提及了你</string>
   <string name="alert_status">%1$s 发布了帖子</string>
   <string name="alert_reblog">%1$s 转发了你的帖子</string>
   <string name="alert_favourite">%1$s 赞了你的帖子</string>
+  <string name="alert_hug">%1$s 给了你一个拥抱 🤗</string>
   <string name="alert_follow">%1$s 关注了你</string>
   <string name="alert_follow_request">%1$s 申请关注你</string>
   <string name="alert_poll">一项投票已结束</string>
@@ -178,7 +181,7 @@
   <string name="notify_me_about">通知我以下内容</string>
   <string name="kind_mention">提及和回复</string>
   <string name="kind_reblog">转发</string>
-  <string name="kind_favourite">赞</string>
+  <string name="kind_favourite">赞和拥抱</string>
   <string name="kind_follow">新关注者</string>
   <string name="kind_follow_request">关注申请</string>
   <string name="kind_poll">已结束的投票</string>
@@ -243,13 +246,18 @@
   <string name="translation_unavailable">目前无法翻译。</string>
 
   <!-- Who liked and reshared -->
-  <string name="likes_and_reshares">赞和转发</string>
+  <string name="reactions">互动</string>
   <string name="likes">赞</string>
+  <string name="hugs">拥抱</string>
   <string name="reshares">转发</string>
   <string name="no_likes">还没有赞。</string>
+  <string name="no_hugs">还没有拥抱。</string>
   <string name="no_reshares">还没有转发。</string>
   <plurals name="likes_count">
     <item quantity="other">%1$d 个赞</item>
+  </plurals>
+  <plurals name="hugs_count">
+    <item quantity="other">%1$d 个拥抱</item>
   </plurals>
   <plurals name="reshares_count">
     <item quantity="other">%1$d 次转发</item>

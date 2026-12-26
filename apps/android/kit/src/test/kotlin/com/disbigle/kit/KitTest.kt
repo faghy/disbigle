@@ -120,7 +120,7 @@ class ClientTest {
       override fun dispatch(request: RecordedRequest): MockResponse {
         assertEquals("Bearer t0k", request.getHeader("Authorization"))
         return when (request.path) {
-          "/api/v1/statuses/1/favourite" -> {
+          "/api/v1/statuses/1/favourite?hug=false" -> {
             assertEquals("POST", request.method)
             MockResponse().setBody(Fixtures.status)
           }
@@ -165,9 +165,10 @@ class InteractionsTest {
         assertEquals("GET", request.method)
         paths += request.path!!
         return when (request.path) {
-          "/api/v1/statuses/s1/favourited_by" -> MockResponse().setBody("[${Fixtures.account}]")
-            .setHeader("Link", "<https://x.test/api/v1/statuses/s1/favourited_by?max_id=c1>; rel=\"next\"")
-          "/api/v1/statuses/s1/favourited_by?max_id=c1" -> MockResponse().setBody("[]")
+          "/api/v1/statuses/s1/favourited_by?hug=false" -> MockResponse().setBody("[${Fixtures.account}]")
+            .setHeader("Link", "<https://x.test/api/v1/statuses/s1/favourited_by?hug=false&max_id=c1>; rel=\"next\"")
+          "/api/v1/statuses/s1/favourited_by?max_id=c1&hug=false" -> MockResponse().setBody("[]")
+          "/api/v1/statuses/s1/hugged_by" -> MockResponse().setBody("[${Fixtures.account}]")
           "/api/v1/statuses/s1/reblogged_by" -> MockResponse().setBody("[${Fixtures.account}]")
           else -> MockResponse().setResponseCode(404).setBody("{\"error\":\"Record not found\"}")
         }
@@ -178,16 +179,20 @@ class InteractionsTest {
       val client = Client(server.url("/").toString(), "t0k")
       val likes = client.favouritedBy("s1")
       assertEquals("faghy", likes.items.single().acct)
-      assertEquals(listOf("max_id" to "c1"), likes.next)
+      assertEquals(listOf("hug" to "false", "max_id" to "c1"), likes.next)
       val more = client.favouritedBy("s1", likes.next!!)
       assertTrue(more.items.isEmpty())
       assertNull(more.next)
 
+      assertEquals("faghy", client.huggedBy("s1").items.single().acct)
       val reshares = client.rebloggedBy("s1")
       assertEquals("Faghy", reshares.items.single().name)
       assertNull(reshares.next)
       assertEquals(
-        listOf("/api/v1/statuses/s1/favourited_by", "/api/v1/statuses/s1/favourited_by?max_id=c1", "/api/v1/statuses/s1/reblogged_by"),
+        listOf(
+          "/api/v1/statuses/s1/favourited_by?hug=false", "/api/v1/statuses/s1/favourited_by?max_id=c1&hug=false",
+          "/api/v1/statuses/s1/hugged_by", "/api/v1/statuses/s1/reblogged_by",
+        ),
         paths,
       )
     } finally {
@@ -436,6 +441,22 @@ class AlertsTest {
     assertTrue(Alerts.newAlerts(list, null, Alerts.kinds.toSet()).isEmpty())
   }
 
+  @Test fun hugsAreAKindOfLike() {
+    val heart = Client.json.decodeFromString(Status.serializer(), Fixtures.status)
+    assertTrue(heart.hearted)
+    assertNull(heart.hugsCount)
+    assertEquals(2, heart.heartsCount)
+    val hug = Client.json.decodeFromString(
+      Status.serializer(), Fixtures.status.replace("\"favourited\":true", "\"favourited\":true,\"hugged\":true,\"hugs_count\":1"),
+    )
+    assertFalse(hug.hearted)
+    assertEquals(1, hug.heartsCount)
+    // Hugs follow the switch of likes.
+    assertEquals(Notification.Kind.HUG, Notification.Kind.of("hug"))
+    val alerts = Alerts.newAlerts(listOf(notification("n2", "hug", 2), notification("n1", "follow", 1)), "n1", setOf(Notification.Kind.FAVOURITE))
+    assertEquals(Notification.Kind.HUG, alerts.single().kind)
+  }
+
   @Test fun alertTexts() {
     val mention = Alerts.alert(notification("n1", "mention", 1))
     assertEquals("Faghy", mention.name)
@@ -457,8 +478,8 @@ class AlertsTest {
     // Approved and rejected posts follow the switch of pending ones.
     assertEquals(Notification.Kind.GROUP_POST_PENDING, Notification.Kind.of("group_post_rejected").setting)
     assertTrue(Notification.Kind.GROUP_POST_PENDING in Alerts.defaultKinds)
-    assertEquals(6, Notification.Kind.groupTypesQuery.size)
-    assertTrue(Notification.Kind.groupTypesQuery.all { it.first == "include_types[]" })
+    assertEquals(7, Notification.Kind.extraTypesQuery.size)
+    assertTrue(Notification.Kind.extraTypesQuery.all { it.first == "include_types[]" })
   }
 
   @Test fun webLinksLeaveOutMentionsAndHashtags() {

@@ -391,6 +391,7 @@ fun NotificationRow(notification: Notification, nav: Nav) {
     Notification.Kind.FOLLOW -> Icons.Outlined.PersonAdd to stringResource(R.string.n_follow, name)
     Notification.Kind.FOLLOW_REQUEST -> Icons.Outlined.Schedule to stringResource(R.string.n_follow_request, name)
     Notification.Kind.FAVOURITE -> Icons.Outlined.Favorite to stringResource(R.string.n_favourite, name)
+    Notification.Kind.HUG -> null to stringResource(R.string.n_hug, name)
     Notification.Kind.POLL -> Icons.Outlined.BarChart to stringResource(R.string.n_poll)
     Notification.Kind.UPDATE -> Icons.Outlined.Edit to stringResource(R.string.n_update, name)
     Notification.Kind.GROUP_INVITE -> Icons.Outlined.GroupWork to stringResource(R.string.n_group_invite, name, groupName)
@@ -433,7 +434,7 @@ fun NotificationRow(notification: Notification, nav: Nav) {
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+      if (icon != null) Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary) else HugIcon(active = true, size = 22.dp)
       Box(
         Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable { nav.account(notification.account) }
           .semantics { contentDescription = name },

@@ -151,10 +151,12 @@ struct NotificationRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 10) {
-        Image(systemName: icon)
-          .foregroundStyle(Color.brand)
-          .frame(width: 24)
-          .accessibilityHidden(true)
+        Group {
+          if notification.type == .hug { Text(verbatim: "🤗") } else { Image(systemName: icon) }
+        }
+        .foregroundStyle(Color.brand)
+        .frame(width: 24)
+        .accessibilityHidden(true)
         // The avatar and the name lead to the person; the rest of the row to what it is about.
         Button {
           router.go(.account(notification.account))
@@ -233,7 +235,7 @@ struct NotificationRow: View {
     case .reblog: "arrow.2.squarepath"
     case .follow: "person.badge.plus"
     case .followRequest: "person.badge.clock"
-    case .favourite: "heart.fill"
+    case .favourite, .hug: "heart.fill"
     case .poll: "chart.bar"
     case .update: "pencil"
     case .groupRequest: "person.3"
@@ -256,6 +258,7 @@ struct NotificationRow: View {
     case .follow: String(localized: "\(name) follows you")
     case .followRequest: String(localized: "\(name) asked to follow you")
     case .favourite: String(localized: "\(name) liked your post")
+    case .hug: String(localized: "\(name) sent you a hug")
     case .poll: String(localized: "A poll you voted in has ended")
     case .update: String(localized: "\(name) edited a post")
     case .groupRequest: String(localized: "\(name) asked to join \(group)")

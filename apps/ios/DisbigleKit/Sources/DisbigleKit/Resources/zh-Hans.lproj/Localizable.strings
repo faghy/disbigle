@@ -4,6 +4,7 @@
 "alert.status" = "%@ 发布了帖子";
 "alert.reblog" = "%@ 转发了你的帖子";
 "alert.favourite" = "%@ 赞了你的帖子";
+"alert.hug" = "%@ 给了你一个拥抱 🤗";
 "alert.follow" = "%@ 关注了你";
 "alert.follow_request" = "%@ 申请关注你";
 "alert.poll" = "一项投票已结束";
@@ -11,7 +12,7 @@
 "alert.other" = "%@";
 "kind.mention" = "提及和回复";
 "kind.reblog" = "转发";
-"kind.favourite" = "赞";
+"kind.favourite" = "赞和拥抱";
 "kind.follow" = "新关注者";
 "kind.follow_request" = "关注申请";
 "kind.poll" = "已结束的投票";

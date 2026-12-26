@@ -7,6 +7,11 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,15 +25,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.ui.input.pointer.positionChanged
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,19 +41,21 @@ import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.outlined.AlternateEmail
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -80,49 +80,59 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.disbigle.app.ComposeTarget
 import com.disbigle.app.R
-import com.disbigle.kit.youtubeThumbnail
 import com.disbigle.kit.MediaAttachment
 import com.disbigle.kit.Poll
+import com.disbigle.kit.RichText
 import com.disbigle.kit.Status
 import com.disbigle.kit.StatusAction
 import com.disbigle.kit.Visibility
 import com.disbigle.kit.act
 import com.disbigle.kit.delete
+import com.disbigle.kit.hide
+import com.disbigle.kit.hideTag
 import com.disbigle.kit.status
-import com.disbigle.kit.RichText
-import com.disbigle.kit.webLinks
 import com.disbigle.kit.translate
+import com.disbigle.kit.unhide
+import com.disbigle.kit.unhideTag
 import com.disbigle.kit.vote
+import com.disbigle.kit.webLinks
+import com.disbigle.kit.youtubeThumbnail
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.VisibilityOff
-import com.disbigle.kit.hide
-import com.disbigle.kit.hideTag
-import com.disbigle.kit.unhide
-import com.disbigle.kit.unhideTag
 
 /** What was just hidden in place of a post, to say so and offer to undo it. */
 private sealed interface HiddenNote {
@@ -284,36 +294,48 @@ fun StatusRow(
           val edited = shown.edited?.let { " · " + stringResource(R.string.edited_ago, relative(it)) } ?: ""
           Text(date + edited, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-          ActionButton(Icons.AutoMirrored.Outlined.Reply, shown.repliesCount, false, stringResource(R.string.reply)) {
-            model.composing = ComposeTarget.Reply(shown)
-          }
-          // The counts open who liked and reshared the post (#37).
-          // Only public and unlisted posts can be reshared (the server refuses the others): the
-          // button says so, and asks before resharing, telling who will see it.
-          val reshareable = shown.visibility == Visibility.PUBLIC || shown.visibility == Visibility.UNLISTED
-          ActionButton(
-            Icons.Outlined.Repeat, shown.reblogsCount, shown.reblogged == true, stringResource(R.string.reshare),
-            dimmed = !reshareable && shown.reblogged != true,
-            countLabel = pluralStringResource(R.plurals.reshares_count, shown.reblogsCount, shown.reblogsCount),
-            onCountClick = { interactions = InteractionTab.RESHARES },
-          ) {
-            when {
-              shown.reblogged == true -> act(StatusAction.UNREBLOG)
-              reshareable -> confirmReshare = true
-              else -> reshareBlocked = true
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+          // Its own weight: long counts on a small phone never push the menu out.
+          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            ActionButton(Icons.AutoMirrored.Outlined.Reply, shown.repliesCount, false, stringResource(R.string.reply)) {
+              model.composing = ComposeTarget.Reply(shown)
             }
+            // The counts open who liked and reshared the post (#37).
+            // Only public and unlisted posts can be reshared (the server refuses the others): the
+            // button says so, and asks before resharing, telling who will see it.
+            val reshareable = shown.visibility == Visibility.PUBLIC || shown.visibility == Visibility.UNLISTED
+            ActionButton(
+              Icons.Outlined.Repeat, shown.reblogsCount, shown.reblogged == true, stringResource(R.string.reshare),
+              dimmed = !reshareable && shown.reblogged != true,
+              countLabel = pluralStringResource(R.plurals.reshares_count, shown.reblogsCount, shown.reblogsCount),
+              onCountClick = { interactions = InteractionTab.RESHARES },
+            ) {
+              when {
+                shown.reblogged == true -> act(StatusAction.UNREBLOG)
+                reshareable -> confirmReshare = true
+                else -> reshareBlocked = true
+              }
+            }
+            ActionButton(
+              if (shown.hearted) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, shown.heartsCount,
+              shown.hearted, stringResource(R.string.like),
+              countLabel = pluralStringResource(R.plurals.likes_count, shown.heartsCount, shown.heartsCount),
+              onCountClick = { interactions = InteractionTab.LIKES },
+            ) { act(if (shown.hearted) StatusAction.UNFAVOURITE else StatusAction.FAVOURITE) }
+            // A heart or a hug, one per person: choosing the other one replaces it (#41).
+            shown.hugsCount?.let { hugs ->
+              val hugged = shown.hugged == true
+              ActionButton(
+                null, hugs, hugged, stringResource(R.string.hug),
+                countLabel = pluralStringResource(R.plurals.hugs_count, hugs, hugs),
+                onCountClick = { interactions = InteractionTab.HUGS },
+              ) { act(if (hugged) StatusAction.UNFAVOURITE else StatusAction.HUG) }
+            }
+            ActionButton(
+              if (shown.bookmarked == true) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null,
+              shown.bookmarked == true, stringResource(R.string.bookmark),
+            ) { act(if (shown.bookmarked == true) StatusAction.UNBOOKMARK else StatusAction.BOOKMARK) }
           }
-          ActionButton(
-            if (shown.favourited == true) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, shown.favouritesCount,
-            shown.favourited == true, stringResource(R.string.like),
-            countLabel = pluralStringResource(R.plurals.likes_count, shown.favouritesCount, shown.favouritesCount),
-            onCountClick = { interactions = InteractionTab.LIKES },
-          ) { act(if (shown.favourited == true) StatusAction.UNFAVOURITE else StatusAction.FAVOURITE) }
-          ActionButton(
-            if (shown.bookmarked == true) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null,
-            shown.bookmarked == true, stringResource(R.string.bookmark),
-          ) { act(if (shown.bookmarked == true) StatusAction.UNBOOKMARK else StatusAction.BOOKMARK) }
           MoreMenu(
             shown, isMine, canHide = !isMine && !focused && model.me != null,
             onEdit = { model.composing = ComposeTarget.Edit(shown) }, onDelete = { confirmDelete = true },
@@ -530,7 +552,7 @@ private fun MoreMenu(
   val context = LocalContext.current
   var open by remember { mutableStateOf(false) }
   Box {
-    IconButton(onClick = { open = true }) {
+    IconButton(onClick = { open = true }, modifier = Modifier.width(36.dp)) {
       Icon(Icons.Filled.MoreHoriz, stringResource(R.string.more_actions), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -607,7 +629,8 @@ private fun MoreMenu(
  */
 @Composable
 fun ActionButton(
-  icon: ImageVector,
+  /** Null for the hug, drawn as an emoji. */
+  icon: ImageVector?,
   count: Int?,
   active: Boolean,
   label: String,
@@ -630,8 +653,8 @@ fun ActionButton(
         Modifier.clip(shape)
           .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
           .semantics { contentDescription = label; selected = active }
-          .padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-      ) { Icon(icon, null, Modifier.size(20.dp), tint = color) }
+          .padding(start = 4.dp, end = 2.dp, top = 8.dp, bottom = 8.dp),
+      ) { ActionIcon(icon, active, color) }
       Text(
         compact(count), style = MaterialTheme.typography.labelMedium,
         // Still readable when the action itself is unavailable (a reshare of a private post).
@@ -639,7 +662,7 @@ fun ActionButton(
         modifier = Modifier.clip(shape)
           .clickable(role = Role.Button, onClick = onCountClick)
           .semantics { countLabel?.let { contentDescription = it } }
-          .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+          .padding(start = 2.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
       )
     }
     return
@@ -648,13 +671,40 @@ fun ActionButton(
     Modifier.clip(RoundedCornerShape(8.dp))
       .clickable(enabled = enabled, onClick = onClick)
       .semantics { contentDescription = label; selected = active }
-      .padding(horizontal = 8.dp, vertical = 8.dp),
+      .padding(horizontal = 4.dp, vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    Icon(icon, null, Modifier.size(20.dp), tint = color)
+    ActionIcon(icon, active, color)
     if (count != null && count > 0) Text(compact(count), style = MaterialTheme.typography.labelMedium, color = color)
   }
+}
+
+@Composable
+private fun ActionIcon(icon: ImageVector?, active: Boolean, color: Color) {
+  if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = color) else HugIcon(active, 20.dp)
+}
+
+/** The hug emoji, grey until it is given: an emoji can't be tinted like the other icons. */
+@Composable
+fun HugIcon(active: Boolean, size: Dp) {
+  val grey = remember { Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }); alpha = 0.7f } }
+  // The size of the other icons, whatever the text size of the phone.
+  val fontSize = with(LocalDensity.current) { (size * 0.8f).toSp() }
+  Box(
+    Modifier.size(size).clearAndSetSemantics {}.drawWithContent {
+      if (active) {
+        drawContent()
+      } else {
+        drawIntoCanvas { canvas ->
+          canvas.saveLayer(Rect(Offset.Zero, this.size), grey)
+          drawContent()
+          canvas.restore()
+        }
+      }
+    },
+    contentAlignment = Alignment.Center,
+  ) { Text("🤗", fontSize = fontSize, lineHeight = fontSize, maxLines = 1, softWrap = false) }
 }
 
 @Composable

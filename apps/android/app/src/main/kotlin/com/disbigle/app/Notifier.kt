@@ -197,6 +197,7 @@ class Notifier(private val context: Context) {
     Notification.Kind.STATUS -> context.getString(R.string.alert_status, name)
     Notification.Kind.REBLOG -> context.getString(R.string.alert_reblog, name)
     Notification.Kind.FAVOURITE -> context.getString(R.string.alert_favourite, name)
+    Notification.Kind.HUG -> context.getString(R.string.alert_hug, name)
     Notification.Kind.FOLLOW -> context.getString(R.string.alert_follow, name)
     Notification.Kind.FOLLOW_REQUEST -> context.getString(R.string.alert_follow_request, name)
     Notification.Kind.POLL -> context.getString(R.string.alert_poll)
