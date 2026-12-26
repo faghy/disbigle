@@ -44,6 +44,23 @@ export const visibilityOrder: Audience[] = [
   'direct',
 ];
 
+/**
+ * What the author can choose when editing a post: its audience can only grow, because copies on
+ * other servers could not be taken back. Empty when there is nothing to choose.
+ */
+export function widerAudiences(post: {
+  visibility: Visibility;
+  inReplyToId: string | null;
+  group?: unknown;
+}): Audience[] {
+  if (post.inReplyToId || post.group || post.visibility === 'direct') return [];
+  const wide: Audience[] = ['internet', 'public'];
+  if (post.visibility === 'public') return wide;
+  return post.visibility === 'unlisted'
+    ? [...wide, 'unlisted']
+    : [...wide, 'unlisted', post.visibility];
+}
+
 /** Reshares are only possible for posts anyone may see. */
 export const canReshare = (visibility: Visibility) =>
   visibility === 'public' || visibility === 'unlisted';

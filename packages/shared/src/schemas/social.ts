@@ -82,6 +82,14 @@ export const editPostRequestSchema = z.object({
    * mode starts it over without votes; with the same options only the closing time changes.
    */
   poll: pollRequestSchema.nullable().optional(),
+  /**
+   * Opens the post to more people (followers or aspects → unlisted or public, unlisted → public).
+   * Never the other way round: copies already sent out could not be taken back. Not for replies,
+   * private messages and posts in groups. Left out, the audience stays as it is.
+   */
+  visibility: z.enum(['public', 'unlisted']).optional(),
+  /** "Internet" on or off, for a public post. Left out, it stays as it is. */
+  indexable: z.boolean().optional(),
 });
 export type EditPostRequest = z.input<typeof editPostRequestSchema>;
 

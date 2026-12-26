@@ -697,7 +697,9 @@
   "edit": {
     "label": "Beitrag bearbeiten",
     "save": "Speichern",
-    "pollReset": "Wenn du die Optionen oder die Art der Umfrage änderst, werden die bisherigen Stimmen gelöscht."
+    "pollReset": "Wenn du die Optionen oder die Art der Umfrage änderst, werden die bisherigen Stimmen gelöscht.",
+    "opening": "Nach dem Speichern gibt es kein Zurück. Bisherige Antworten und die Namen hinter den Likes bleiben privat. Wer den Beitrag auf anderen Servern schon hat, sieht ihn dort vielleicht weiter als privat.",
+    "openingUnlisted": "Nach dem Speichern gibt es kein Zurück."
   },
   "search": {
     "title": "Suche",

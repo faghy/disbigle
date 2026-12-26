@@ -697,7 +697,9 @@
   "edit": {
     "label": "Modifica post",
     "save": "Salva",
-    "pollReset": "Se cambi le opzioni o il tipo di sondaggio, i voti già dati vengono azzerati."
+    "pollReset": "Se cambi le opzioni o il tipo di sondaggio, i voti già dati vengono azzerati.",
+    "opening": "Dopo aver salvato non potrai tornare indietro. Chi ha risposto o messo mi piace finora resta privato. Chi ha già ricevuto il post su altri server può continuare a vederlo come privato.",
+    "openingUnlisted": "Dopo aver salvato non potrai tornare indietro."
   },
   "search": {
     "title": "Cerca",

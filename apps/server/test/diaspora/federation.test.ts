@@ -197,6 +197,41 @@ describe('federation over diaspora* between three Disbigle instances', () => {
     });
   }, 90_000);
 
+  it('opens an aspects post to everyone, also where a private copy already is', async () => {
+    const alice = await signUp(a);
+    const bob = await signUp(b);
+    const carol = await signUp(c);
+    const bobOnA = await a.bridge.resolvePerson(bob.diasporaId);
+    const bobOnC = await c.bridge.resolvePerson(bob.diasporaId);
+    if (!bobOnA || !bobOnC) throw new Error('discovery failed');
+    await alice.client.post(`/api/v1/accounts/${bobOnA.id}/follow`);
+    await carol.client.post(`/api/v1/accounts/${bobOnC.id}/follow`);
+    const followers = await eventually(async () => {
+      const list = (await bob.client.get(`/api/v1/accounts/${bob.account.id}/followers`)).json();
+      return list.length === 2 ? list : null;
+    });
+    const aliceOnB = followers.find((f: { acct: string }) => f.acct === alice.diasporaId);
+    const [aspect] = (await bob.client.get('/api/v1/aspects')).json();
+    await bob.client.put(`/api/v1/accounts/${aliceOnB.id}/aspects`, { aspectIds: [aspect.id] });
+    const post = (
+      await bob.client.post('/api/v1/statuses', {
+        content: 'per pochi',
+        visibility: 'limited',
+        aspectIds: [aspect.id],
+      })
+    ).json();
+    const home = async (reader: typeof alice, text: string) =>
+      findIn((await reader.client.get('/api/v1/timelines/home')).json(), text);
+    const before = await eventually(() => home(alice, 'per pochi'));
+    await bob.client.request('PUT', `/api/v1/statuses/${post.id}`, {
+      content: 'per tutti',
+      visibility: 'public',
+    });
+    const opened = await eventually(() => home(alice, 'per tutti'));
+    expect(opened).toMatchObject({ id: before.id, visibility: 'public' });
+    expect((await eventually(() => home(carol, 'per tutti'))).visibility).toBe('public');
+  }, 60_000);
+
   it('carries edits of posts and of comments, relayed by the thread author', async () => {
     const alice = await signUp(a);
     const bob = await signUp(b);

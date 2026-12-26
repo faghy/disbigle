@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage, fieldErrorsFrom } from '../api/errors.ts';
 import { useEditStatus } from '../api/mutations.ts';
 import { useLimits } from '../api/queries.ts';
+import { useAspects } from '../api/socialQueries.ts';
 import { useAutoGrow } from '../lib/autoGrow.ts';
+import { audienceOf, widerAudiences } from '../lib/visibility.tsx';
+import { AudiencePicker, type AudienceValue } from './AudiencePicker.tsx';
 import { EmojiButton } from './EmojiPicker.tsx';
 import { PollIcon } from './icons.tsx';
 import { AddMediaButton, MediaList, useMediaItems } from './MediaEditor.tsx';
@@ -41,6 +44,15 @@ export function EditStatusForm({ status, onDone }: { status: Status; onDone: () 
   const [problem, setProblem] = useState<string | null>(null);
   const [pollErrors, setPollErrors] = useState<Record<string, string>>({});
   const [preparing, setPreparing] = useState(false);
+  const audiences = widerAudiences(status);
+  const aspects = useAspects();
+  const [audience, setAudience] = useState<AudienceValue>({
+    visibility: status.visibility,
+    aspectIds: status.aspectIds ?? [],
+    indexable: status.indexable,
+  });
+  const audienceChanged = audienceOf(audience) !== audienceOf(status);
+  const opening = audience.visibility !== status.visibility;
   const remaining = limits.maxPostLength - content.length;
   const hasMedia = mediaItems.media.length > 0;
   const changePoll = (next: PollDraft | null) => {
@@ -70,6 +82,10 @@ export function EditStatusForm({ status, onDone }: { status: Status; onDone: () 
       summary: warningOpen ? summary.trim() : '',
       sensitive: mediaItems.ready.length > 0 && sensitive,
       mediaIds: mediaItems.ready.map((item) => item.attachment.id),
+      ...(audienceChanged &&
+      (audience.visibility === 'public' || audience.visibility === 'unlisted')
+        ? { visibility: audience.visibility, indexable: audience.indexable ?? false }
+        : {}),
       ...(pollTouched
         ? {
             poll: poll
@@ -151,6 +167,21 @@ export function EditStatusForm({ status, onDone }: { status: Status; onDone: () 
           <PollEditor value={poll} onChange={changePoll} errors={allErrors} />
           {hadVotes && <p className="text-xs text-fg-muted">{t('edit.pollReset')}</p>}
         </>
+      )}
+      {audiences.length > 0 && (
+        <div className="space-y-1">
+          <AudiencePicker
+            value={audience}
+            onChange={setAudience}
+            aspects={aspects.data}
+            options={audiences}
+          />
+          {opening && (
+            <p role="status" className="text-xs text-fg-muted">
+              {t(status.visibility === 'unlisted' ? 'edit.openingUnlisted' : 'edit.opening')}
+            </p>
+          )}
+        </div>
       )}
       <Alert>
         {edit.error &&

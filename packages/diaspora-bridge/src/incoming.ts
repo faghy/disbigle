@@ -147,7 +147,16 @@ async function addAudience(ctx: CoreContext, postId: string, actorIds: string[])
 }
 
 /** Visibility and audience of a reply: it stays inside the conversation of its parent. */
-async function replyAudience(ctx: CoreContext, parent: PostRow, extra: string[]) {
+async function replyAudience(
+  ctx: CoreContext,
+  parent: PostRow,
+  extra: string[],
+  sentPrivately: boolean,
+) {
+  // The post was opened to everyone after they got it: on their pod it is still private, and so
+  // is what they answer.
+  if (sentPrivately && parent.audienceWidenedAt)
+    return { visibility: 'limited' as const, audience: [parent.actorId, ...extra] };
   if (isPublicVisibility(parent.visibility))
     return { visibility: parent.visibility, audience: extra };
   return {
@@ -243,7 +252,11 @@ async function statusMessage(
       ctx,
       author.id,
       { diasporaGuid: entity.guid },
-      { contentHtml: rendered.html, editedAt: entity.editedAt },
+      {
+        contentHtml: rendered.html,
+        editedAt: entity.editedAt,
+        ...(entity.public ? { visibility: 'public' } : {}),
+      },
     );
     if (!entity.public && recipient) await addAudience(ctx, known.id, [recipient.id]);
     return;
@@ -328,10 +341,12 @@ async function comment(
       { contentHtml: rendered.html, editedAt },
     );
   }
-  const { visibility, audience } = await replyAudience(ctx, parent, [
-    ...rendered.mentionIds,
-    ...(recipient ? [recipient.id] : []),
-  ]);
+  const { visibility, audience } = await replyAudience(
+    ctx,
+    parent,
+    [...rendered.mentionIds, ...(recipient ? [recipient.id] : [])],
+    recipient !== undefined,
+  );
   const id = await ingestRemotePost(ctx, {
     authorActorId: author.id,
     diasporaGuid: entity.guid,

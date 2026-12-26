@@ -29,12 +29,15 @@ export function AudiencePicker({
   aspects,
   error,
   disabled = false,
+  options,
 }: {
   value: AudienceValue;
   onChange: (value: AudienceValue) => void;
   aspects: Aspect[] | undefined;
   error?: string | undefined;
   disabled?: boolean;
+  /** Only these can be chosen, and the aspects stay as they are (editing a post). */
+  options?: Audience[];
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -50,7 +53,7 @@ export function AudiencePicker({
   const Icon = audienceIcons[current];
   const chosen = aspectNames(aspects, value.aspectIds);
   const summary =
-    value.visibility === 'limited'
+    value.visibility === 'limited' && !(options && chosen.length === 0)
       ? chosen.length > 0
         ? chosen.join(', ')
         : t('composer.audience.chooseAspects')
@@ -97,11 +100,15 @@ export function AudiencePicker({
       <div
         id={panelId}
         hidden={!open}
-        className="absolute left-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] sticker rounded-2xl bg-surface p-2"
+        className={cx(
+          'absolute left-0 z-30 mt-2 sticker rounded-2xl bg-surface p-2',
+          // The edit form sits beside the avatar: the panel keeps to its width.
+          options ? 'w-full max-w-[22rem]' : 'w-[min(22rem,calc(100vw-2rem))]',
+        )}
       >
         <fieldset>
           <legend className="sr-only">{t('composer.audience.legend')}</legend>
-          {visibilityOrder.map((audience: Audience) => {
+          {(options ?? visibilityOrder).map((audience: Audience) => {
             const OptionIcon = audienceIcons[audience];
             const checked = current === audience;
             const visibility: Visibility = audience === 'internet' ? 'public' : audience;
@@ -122,7 +129,7 @@ export function AudiencePicker({
                   onChange={() =>
                     onChange({
                       visibility,
-                      aspectIds: visibility === 'limited' ? value.aspectIds : [],
+                      aspectIds: visibility === 'limited' || options ? value.aspectIds : [],
                       indexable: audience === 'internet',
                     })
                   }
@@ -142,7 +149,7 @@ export function AudiencePicker({
           })}
         </fieldset>
 
-        {value.visibility === 'limited' && (
+        {value.visibility === 'limited' && !options && (
           <fieldset className="mt-1 border-t border-border px-1 pt-2">
             <legend className="px-2 pt-1 text-xs font-semibold tracking-wide text-fg-muted uppercase">
               {t('composer.audience.aspectsLegend')}
@@ -210,7 +217,7 @@ export function AudiencePicker({
         </div>
       </div>
 
-      {value.visibility === 'limited' && chosen.length > 0 && !disabled && (
+      {value.visibility === 'limited' && chosen.length > 0 && !disabled && !options && (
         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t('composer.audience.chosen')}>
           {(aspects ?? [])
             .filter((aspect) => value.aspectIds.includes(aspect.id))

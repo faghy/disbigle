@@ -17,6 +17,7 @@ import {
   like,
   listConversations,
   markConversationRead,
+  namedLikesFor,
   pinPost,
   presenceOf,
   previewPostContent,
@@ -259,12 +260,19 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
       if (mediaId && description !== undefined && mediaIds.includes(mediaId))
         await updateMediaDescription(ctx, user.actorId, mediaId, description);
     }
+    const widened = str(fields.disbigle_visibility);
     const edited = await editPost(ctx, user.actorId, id, {
       content: str(fields.status) ?? current.source ?? '',
       summary: str(fields.spoiler_text) ?? '',
       sensitive: bool(fields.sensitive) ?? false,
       mediaIds,
       poll: pollOf(fields) ?? null,
+      // Disbigle extension: `disbigle_visibility` (with `indexable`) opens the post to more
+      // people. The usual `visibility` stays ignored, as on Mastodon: some apps send their
+      // default with every edit.
+      ...(widened === 'public' || widened === 'unlisted'
+        ? { visibility: widened, indexable: bool(fields.indexable) ?? false }
+        : {}),
     });
     return new Presenter(ctx, user.actorId).status(edited);
   });
@@ -398,7 +406,9 @@ export async function statusRoutes(app: FastifyInstance, deps: Deps) {
       .select({ cursor: likes.id, actor: actors })
       .from(likes)
       .innerJoin(actors, eq(actors.id, likes.actorId))
-      .where(and(eq(likes.postId, post.id), cursorWhere(likes.id, page)))
+      .where(
+        and(eq(likes.postId, post.id), namedLikesFor(viewer, post), cursorWhere(likes.id, page)),
+      )
       .orderBy(cursorOrder(likes.id, page))
       .limit(page.limit);
     const ordered = newestFirst(rows, page);

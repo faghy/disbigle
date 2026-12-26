@@ -506,6 +506,38 @@ describe('federation between two instances', () => {
     expect(statuses.map((s: { uri: string }) => s.uri)).toEqual([older.uri]);
   });
 
+  it('opens a followers post to everyone, also where a private copy already is', async () => {
+    const alice = await signUp(a);
+    const bob = await signUp(b);
+    const remoteBob = (
+      await alice.client.post('/api/v1/search/resolve', {
+        q: `${b.url}/users/${bob.account.username}`,
+      })
+    ).json();
+    await alice.client.post(`/api/v1/accounts/${remoteBob.id}/follow`);
+    await eventually(
+      async () =>
+        (await alice.client.get(`/api/v1/accounts/relationships?id[]=${remoteBob.id}`)).json()[0]
+          ?.following,
+    );
+    const post = (
+      await bob.client.post('/api/v1/statuses', { content: 'per pochi', visibility: 'followers' })
+    ).json();
+    const onA = async () =>
+      (await alice.client.get('/api/v1/timelines/home'))
+        .json()
+        .filter((s: { uri: string }) => s.uri === post.uri);
+    await eventually(async () => (await onA())[0]?.visibility === 'followers');
+    await bob.client.request('PUT', `/api/v1/statuses/${post.id}`, {
+      content: 'per tutti',
+      visibility: 'public',
+    });
+    await eventually(async () => (await onA())[0]?.visibility === 'public');
+    const copies = await onA();
+    expect(copies).toHaveLength(1);
+    expect(copies[0].content).toContain('per tutti');
+  });
+
   it('federates polls and their votes', async () => {
     const alice = await signUp(a);
     const bob = await signUp(b);

@@ -713,7 +713,9 @@
   "edit": {
     "label": "Modifier la publication",
     "save": "Enregistrer",
-    "pollReset": "Changer les options ou le type de sondage efface les votes déjà exprimés."
+    "pollReset": "Changer les options ou le type de sondage efface les votes déjà exprimés.",
+    "opening": "Une fois enregistré, tu ne pourras pas revenir en arrière. Les réponses et les noms des j'aime reçus jusqu'ici restent privés. Les personnes qui ont déjà reçu la publication sur d'autres serveurs peuvent continuer à la voir comme privée.",
+    "openingUnlisted": "Une fois enregistré, tu ne pourras pas revenir en arrière."
   },
   "search": {
     "title": "Recherche",

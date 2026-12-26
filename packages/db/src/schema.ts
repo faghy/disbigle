@@ -442,6 +442,11 @@ export const posts = pgTable(
     likesCount: integer('likes_count').notNull().default(0),
     createdAt: createdAt(),
     editedAt: timestamp('edited_at', { withTimezone: true }),
+    /**
+     * When its author opened a followers-only or aspects post to everyone: who had liked it until
+     * then did so in private, and stays unnamed.
+     */
+    audienceWidenedAt: timestamp('audience_widened_at', { withTimezone: true }),
     /** In a group with post approval: seen only by its author and the moderators until approved. */
     pendingApproval: boolean('pending_approval').notNull().default(false),
     /** "Internet": a public post search engines may index, with its own web page. */

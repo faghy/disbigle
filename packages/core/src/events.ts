@@ -50,7 +50,13 @@ export type DomainEvent =
   | { type: 'profile.updated'; actorId: string }
   | { type: 'block.created'; actorId: string; targetActorId: string }
   | { type: 'account.deleted'; actorId: string }
-  | { type: 'post.updated'; postId: string; actorId: string }
+  | {
+      type: 'post.updated';
+      postId: string;
+      actorId: string;
+      /** It was private until now: servers that never got it need the whole post. */
+      widened?: boolean;
+    }
   | { type: 'account.moved'; actorId: string; targetActorId: string }
   | { type: 'poll.voted'; pollId: string; postId: string; actorId: string; voteIds: string[] }
   /** A public group stops federating (deleted, or made private); `actorId` is the group's actor. */

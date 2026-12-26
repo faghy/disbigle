@@ -447,7 +447,14 @@ export async function updateRemotePost(
   ctx: CoreContext,
   authorActorId: string,
   id: string | { diasporaGuid: string },
-  changes: { contentHtml: string; summary?: string; sensitive?: boolean; editedAt?: Date },
+  changes: {
+    contentHtml: string;
+    summary?: string;
+    sensitive?: boolean;
+    editedAt?: Date;
+    /** The post is now for everyone: a private copy opens up (never the other way round). */
+    visibility?: 'public' | 'unlisted';
+  },
 ): Promise<boolean> {
   const updated = await ctx.db
     .update(posts)
@@ -468,6 +475,18 @@ export async function updateRemotePost(
       ),
     )
     .returning({ id: posts.id });
+  if (changes.visibility && updated[0])
+    await ctx.db
+      .update(posts)
+      .set({ visibility: changes.visibility, audienceWidenedAt: new Date() })
+      .where(
+        and(
+          eq(posts.id, updated[0].id),
+          inArray(posts.visibility, ['followers', 'limited']),
+          isNull(posts.inReplyToId),
+          isNull(posts.groupId),
+        ),
+      );
   // Its link may have changed: the preview is made again.
   for (const { id: postId } of updated) await forgetPostCard(ctx, postId);
   return updated.length > 0;

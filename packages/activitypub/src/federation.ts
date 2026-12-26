@@ -771,6 +771,11 @@ export function createDisbigleFederation(options: FederationOptions): Federation
           contentHtml: object.content?.toString() ?? '',
           summary: object.summary?.toString() ?? '',
           sensitive: object.sensitive ?? false,
+          ...(object.toIds.some((to) => to.href === PUBLIC_COLLECTION.href)
+            ? { visibility: 'public' }
+            : object.ccIds.some((cc) => cc.href === PUBLIC_COLLECTION.href)
+              ? { visibility: 'unlisted' }
+              : {}),
         });
       }
       if (object instanceof Question && object.id && object.attributionId?.href === sender.apUri) {

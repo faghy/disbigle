@@ -323,6 +323,34 @@ describe('editing a post', () => {
     });
   });
 
+  it('opens a followers post to more people, after a warning', async () => {
+    const own = makeStatus({
+      account: aliceUser.account,
+      source: 'Hello',
+      visibility: 'followers',
+    });
+    let saved: unknown;
+    const article = await renderHomeWith(own, {
+      [`PUT /statuses/${own.id}`]: (body) => {
+        saved = body;
+        return { body: { ...own, visibility: 'public' } };
+      },
+    });
+    const user = userEvent.setup();
+    await user.click(within(article).getByRole('button', { name: 'More actions' }));
+    await user.click(within(article).getByRole('button', { name: 'Edit' }));
+    await user.click(within(article).getByRole('button', { name: /Share with/ }));
+    // Never narrower than it is.
+    expect(within(article).getAllByRole('radio')).toHaveLength(4);
+    expect(within(article).queryByText(/you can't go back/)).not.toBeInTheDocument();
+    await user.click(within(article).getByRole('radio', { name: /Fediverse/ }));
+    expect(within(article).getByText(/you can't go back/)).toBeInTheDocument();
+    await user.click(within(article).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(saved).toMatchObject({ visibility: 'public', indexable: false, content: 'Hello' }),
+    );
+  });
+
   it('removes an attachment', async () => {
     const image = (id: string, name: string) => ({
       id,

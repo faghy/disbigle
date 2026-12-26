@@ -10,7 +10,7 @@ import {
   type StatusContext,
   type Visibility,
 } from '@disbigle/shared';
-import { and, eq, inArray, isNull, notInArray, or, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull, notInArray, or, sql } from 'drizzle-orm';
 import { type CoreContext, emit } from '../context.ts';
 import { DomainError } from '../errors.ts';
 import { attachKnownCard } from './cards.ts';
@@ -474,9 +474,27 @@ async function clearPendingNotifications(ctx: CoreContext, postId: string) {
 }
 
 /**
- * Edits one of your posts: text, content warning, attachments and poll. The audience and the
- * mentions-based recipients stay as they were; newly mentioned people are linked but not added
- * to a private audience. Attachments taken off the post are left unattached, so the hourly
+ * The audience of an edited post. It only grows: what other servers already show to everyone
+ * could not be hidden again. Replies, messages and group posts belong to their conversation.
+ */
+function widerAudience(
+  post: typeof posts.$inferSelect,
+  wanted: 'public' | 'unlisted' | undefined,
+): { visibility: Visibility; widened: boolean } {
+  if (!wanted || wanted === post.visibility) return { visibility: post.visibility, widened: false };
+  const priv = post.visibility === 'followers' || post.visibility === 'limited';
+  const grows = priv || (post.visibility === 'unlisted' && wanted === 'public');
+  if (!grows || post.inReplyToId || post.groupId)
+    throw new DomainError('validation_failed', 'This post cannot get that audience', [
+      { path: 'visibility', message: 'An edited post can only reach more people' },
+    ]);
+  return { visibility: wanted, widened: priv };
+}
+
+/**
+ * Edits one of your posts: text, content warning, attachments and poll. The audience can only
+ * grow (see `widerAudience`); newly mentioned people are linked but not added to a private
+ * audience. Attachments taken off the post are left unattached, so the hourly
  * cleanup removes them.
  */
 export async function editPost(
@@ -490,6 +508,7 @@ export async function editPost(
   if (!post || post.actorId !== actorId || !post.local || post.reblogOfId) {
     throw new DomainError('not_found', 'Post not found');
   }
+  const { visibility, widened } = widerAudience(post, input.visibility);
   const mediaIds = input.mediaIds ? [...new Set(input.mediaIds)] : undefined;
   if (mediaIds && mediaIds.length > 0) {
     const media = await ctx.db
@@ -542,8 +561,29 @@ export async function editPost(
         summary: input.summary,
         sensitive: input.sensitive || input.summary.length > 0,
         editedAt: new Date(),
+        visibility,
+        indexable: visibility === 'public' && !post.groupId && (input.indexable ?? post.indexable),
+        ...(widened ? { audienceWidenedAt: new Date() } : {}),
       })
       .where(eq(posts.id, post.id));
+    if (widened) {
+      // Who it was shared with stays private: a public post names only the people it mentions.
+      await tx.delete(postAspects).where(eq(postAspects.postId, post.id));
+      await tx
+        .delete(postAudiences)
+        .where(
+          and(
+            eq(postAudiences.postId, post.id),
+            notInArray(
+              postAudiences.actorId,
+              tx
+                .select({ id: mentions.actorId })
+                .from(mentions)
+                .where(eq(mentions.postId, post.id)),
+            ),
+          ),
+        );
+    }
     await tx.delete(postTags).where(eq(postTags.postId, post.id));
     // Its link may have changed: the preview is made again.
     await tx.delete(schema.postCards).where(eq(schema.postCards.postId, post.id));
@@ -613,7 +653,12 @@ export async function editPost(
     }
   });
   await attachKnownCard(ctx, post.id);
-  await emit(ctx, { type: 'post.updated', postId: post.id, actorId });
+  await emit(ctx, {
+    type: 'post.updated',
+    postId: post.id,
+    actorId,
+    ...(widened ? { widened } : {}),
+  });
   return getStatus(ctx, actorId, post.id);
 }
 
@@ -1064,6 +1109,15 @@ export async function unbookmark(
   return getStatus(ctx, actorId, postId);
 }
 
+/** Likes given while a post was private are shown by name to its author only. */
+export const namedLikesFor = (
+  viewerActorId: string | null,
+  post: Pick<typeof posts.$inferSelect, 'actorId' | 'audienceWidenedAt'>,
+) =>
+  post.audienceWidenedAt && post.actorId !== viewerActorId
+    ? gt(likes.createdAt, post.audienceWidenedAt)
+    : undefined;
+
 /**
  * Who liked a post the viewer may see, newest first; `offset` pages through the list. `hug`
  * picks only the hugs or only the hearts.
@@ -1083,6 +1137,7 @@ export async function listLikedBy(
       and(
         eq(likes.postId, post.id),
         isNull(actors.suspendedAt),
+        namedLikesFor(viewerActorId, post),
         options.hug === undefined ? undefined : eq(likes.hug, options.hug),
       ),
     )

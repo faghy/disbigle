@@ -107,6 +107,9 @@ export class ActivityPubPublisher implements EventBus {
       case 'post.created':
         return this.postCreated(ctx, event.postId);
       case 'post.updated':
+        // Opened to everyone: a Create for the servers that never got it, then the Update for
+        // those that did (they skip a Create of a post they have).
+        if (event.widened) await this.postCreated(ctx, event.postId, false, true);
         return this.postCreated(ctx, event.postId, true);
       case 'post.deleted':
         return this.postDeleted(ctx, event);
@@ -376,6 +379,7 @@ export class ActivityPubPublisher implements EventBus {
     ctx: Context<CoreContext>,
     postId: string,
     edited = false,
+    widened = false,
   ): Promise<void> {
     const [post] = await this.core.db
       .select()
@@ -428,7 +432,7 @@ export class ActivityPubPublisher implements EventBus {
         new Activity({
           id: edited
             ? new URL(`${post.apUri}#updates/${Date.now()}`)
-            : new URL(`${post.apUri}/activity`),
+            : new URL(widened ? `${post.apUri}#opened/${Date.now()}` : `${post.apUri}/activity`),
           actor: ctx.getActorUri(author.username),
           object: note,
           tos: note.toIds,

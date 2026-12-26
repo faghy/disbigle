@@ -712,7 +712,9 @@
   "edit": {
     "label": "Editar publicación",
     "save": "Guardar",
-    "pollReset": "Si cambias las opciones o el tipo de encuesta, se borrarán los votos emitidos hasta ahora."
+    "pollReset": "Si cambias las opciones o el tipo de encuesta, se borrarán los votos emitidos hasta ahora.",
+    "opening": "Una vez guardado, no podrás volver atrás. Las respuestas y los nombres de los Me gusta recibidos hasta ahora siguen siendo privados. Quien ya recibió la publicación en otros servidores puede seguir viéndola como privada.",
+    "openingUnlisted": "Una vez guardado, no podrás volver atrás."
   },
   "search": {
     "title": "Buscar",

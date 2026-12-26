@@ -1,0 +1,1 @@
+ALTER TABLE "posts" ADD COLUMN "audience_widened_at" timestamp with time zone;
