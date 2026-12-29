@@ -15,6 +15,7 @@ import {
   MAX_IMAGE_BYTES,
   mute,
   notFilteredFor,
+  notReplyToOthers,
   pinnedStatuses,
   rejectFollowRequest,
   serializeAccount,
@@ -295,9 +296,7 @@ export async function accountRoutes(app: FastifyInstance, deps: Deps) {
           visibleTo(viewer),
           // Mastodon's `account` filter context is folded into `home` (not on your own profile).
           viewer === actor.id ? undefined : notFilteredFor(viewer, 'home'),
-          bool(query.exclude_replies)
-            ? sql`(${posts.inReplyToActorId} is null or ${posts.inReplyToActorId} = ${posts.actorId})`
-            : undefined,
+          bool(query.exclude_replies) ? notReplyToOthers : undefined,
           bool(query.exclude_reblogs) || bool(query.only_media)
             ? isNull(posts.reblogOfId)
             : undefined,

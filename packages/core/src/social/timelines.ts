@@ -29,21 +29,42 @@ const {
 } = schema;
 
 /**
+ * A reply whose parent never reached this server (deleted, private, server down): only the
+ * parent's address is known, so `inReplyToId` is empty although the post is a reply.
+ */
+const orphanReply = sql`(${posts.inReplyToId} is null and ${posts.inReplyToUri} is not null)`;
+
+/** The author continuing their own thread; an unknown parent counts when its address is theirs. */
+const replyToSelf = sql`(
+  ${posts.inReplyToActorId} = ${posts.actorId}
+  or (${orphanReply} and exists (
+    select 1 from ${actors} where ${actors.id} = ${posts.actorId}
+      and starts_with(${posts.inReplyToUri}, ${actors.apUri} || '/')
+  ))
+)`;
+
+/** Posts that are not replies, or that continue the author's own thread. */
+export const notReplyToOthers = sql`(
+  (${posts.inReplyToActorId} is null and not ${orphanReply}) or ${replyToSelf}
+)`;
+
+/**
  * Which replies reach a viewer's home (their `homeReplies` setting). Always: posts that are not
  * replies, the viewer's own replies, and replies addressed to them. With `following` (the
  * default, as on Mastodon) also replies to themselves and to people the viewer follows, so a
- * reply shows only when its context is in the home too; with `all`, every reply.
+ * reply shows only when its context is in the home too (never when the parent is unknown); with
+ * `all`, every reply.
  */
 function homeRepliesFor(viewerActorId: string): SQL {
   const mode = sql`(select ${users.homeReplies} from ${users} where ${users.actorId} = ${viewerActorId})`;
   return sql`(
-    ${posts.inReplyToId} is null
+    (${posts.inReplyToId} is null and not ${orphanReply})
     or ${posts.actorId} = ${viewerActorId}
     or ${posts.inReplyToActorId} = ${viewerActorId}
     or exists (select 1 from ${mentions} where ${mentions.postId} = ${posts.id} and ${mentions.actorId} = ${viewerActorId})
     or ${mode} = 'all'
     or (${mode} = 'following' and (
-      ${posts.inReplyToActorId} = ${posts.actorId}
+      ${replyToSelf}
       or exists (select 1 from ${follows} where ${follows.actorId} = ${viewerActorId} and ${follows.targetActorId} = ${posts.inReplyToActorId})
     ))
   )`;
@@ -93,6 +114,7 @@ export async function streamableTo(
         notFilteredFor(viewerActorId, context),
         notHiddenFor(viewerActorId),
         context === 'public' ? notFromBlockedDomain : undefined,
+        context === 'public' ? notReplyToOthers : undefined,
         context === 'home' && viewerActorId ? homeRepliesFor(viewerActorId) : undefined,
         context === 'home' && viewerActorId ? reblogsWantedBy(viewerActorId) : undefined,
       ),
@@ -171,7 +193,7 @@ export function publicTimeline(
       isNull(posts.reblogOfId),
       isNull(posts.groupId),
       query.local ? eq(posts.local, true) : notFromBlockedDomain,
-      sql`(${posts.inReplyToActorId} is null or ${posts.inReplyToActorId} = ${posts.actorId})`,
+      notReplyToOthers,
     ),
     query,
     'public',
@@ -238,9 +260,7 @@ export function accountTimeline(
       eq(posts.actorId, accountId),
       // Group posts belong to their group, not to the profile.
       isNull(posts.groupId),
-      query.excludeReplies
-        ? sql`(${posts.inReplyToActorId} is null or ${posts.inReplyToActorId} = ${posts.actorId})`
-        : undefined,
+      query.excludeReplies ? notReplyToOthers : undefined,
     ),
     query,
   );

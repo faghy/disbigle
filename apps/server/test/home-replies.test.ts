@@ -1,3 +1,5 @@
+import { ingestRemotePost } from '@disbigle/core';
+import { schema, uuidv7 } from '@disbigle/db';
 import { describe, expect, it } from 'vitest';
 import { Client, newUser, useTestApp } from './helpers.ts';
 
@@ -60,5 +62,56 @@ describe('replies on the home timeline (issue #30)', () => {
     expect((await me.client.patch('/api/v1/me/settings', { homeReplies: 'some' })).statusCode).toBe(
       422,
     );
+  });
+
+  it('treats a reply to a post this server never received as a reply', async () => {
+    const me = await signedIn();
+    const ctx = app.ctx();
+    const author = uuidv7();
+    const apUri = 'https://remote.example/users/fund';
+    await ctx.db.insert(schema.actors).values({
+      id: author,
+      username: 'fund',
+      domain: 'remote.example',
+      apUri,
+      publicKeyPem: 'none',
+    });
+    await me.client.post(`/api/v1/accounts/${author}/follow`);
+    await ctx.db
+      .insert(schema.follows)
+      .values({ id: uuidv7(), actorId: me.account.id, targetActorId: author })
+      .onConflictDoNothing();
+    const receive = async (n: number, inReplyTo?: string) =>
+      (await ingestRemotePost(ctx, {
+        apUri: `${apUri}/statuses/${n}`,
+        authorActorId: author,
+        contentHtml: `<p>${n}</p>`,
+        visibility: 'public',
+        ...(inReplyTo ? { inReplyTo: { uri: inReplyTo } } : {}),
+      })) as string;
+    const top = await receive(1);
+    const toStranger = await receive(2, 'https://elsewhere.example/users/yawn/statuses/9');
+    const toSelf = await receive(3, `${apUri}/statuses/0`);
+
+    const list = async (url: string) =>
+      ((await me.client.get(url)).json() as { id: string }[]).map((s) => s.id);
+    const setting = (homeReplies: string) =>
+      me.client.patch('/api/v1/me/settings', { homeReplies });
+
+    const byDefault = await home(me);
+    expect(byDefault).toEqual(expect.arrayContaining([top, toSelf]));
+    expect(byDefault).not.toContain(toStranger);
+    const everyone = await list('/api/v1/timelines/public');
+    expect(everyone).toEqual(expect.arrayContaining([top, toSelf]));
+    expect(everyone).not.toContain(toStranger);
+
+    await setting('none');
+    const plain = await home(me);
+    expect(plain).toContain(top);
+    expect(plain).not.toContain(toStranger);
+    expect(plain).not.toContain(toSelf);
+
+    await setting('all');
+    expect(await home(me)).toEqual(expect.arrayContaining([top, toStranger, toSelf]));
   });
 });
