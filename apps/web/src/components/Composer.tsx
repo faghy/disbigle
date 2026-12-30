@@ -54,6 +54,13 @@ export interface ComposerProps {
   group?: GroupSummary | Group;
   /** Text to start with, e.g. a link shared from another site. */
   initialText?: string;
+  /**
+   * Where the draft belongs when it isn't a new public post: private messages and aspects keep
+   * their own. `null` keeps no draft, for texts that come from another site's link.
+   */
+  draftPlace?: string | null;
+  /** The restored draft was thrown away (the text is empty again). */
+  onDiscard?: () => void;
   /** Opens with the time picker shown, as on the page of scheduled posts. */
   startScheduling?: boolean;
 }
@@ -74,6 +81,8 @@ export function Composer({
   header,
   group: groupProp,
   initialText = '',
+  draftPlace,
+  onDiscard,
   startScheduling = false,
 }: ComposerProps) {
   const { t, i18n } = useTranslation();
@@ -101,9 +110,14 @@ export function Composer({
     replyTo && replyTo.account.id !== user?.account.id ? `@${replyTo.account.acct} ` : '';
 
   // What was being written here last time, unless the composer opens with a given text.
-  const draftId = user
-    ? draftKey(user.account.id, { replyToId: replyTo?.id, groupId: groupProp?.id })
-    : null;
+  const draftId =
+    user && draftPlace !== null
+      ? draftKey(user.account.id, {
+          replyToId: replyTo?.id,
+          groupId: groupProp?.id,
+          other: draftPlace,
+        })
+      : null;
   const [restored] = useState(() => (draftId && !initialText ? loadDraft(draftId) : null));
   const [draftNotice, setDraftNotice] = useState(restored !== null);
 
@@ -142,13 +156,14 @@ export function Composer({
   const [scheduledFor, setScheduledFor] = useState<string | null>(null);
 
   // Keeps the draft at every change, so closing the page loses nothing; an empty composer
-  // leaves no draft behind.
+  // (or one that only names people) leaves no draft behind.
   useEffect(() => {
     if (!draftId) return;
     const kept = warningOpen ? summary : '';
-    if ((content.trim() === '' || content === mention) && !kept.trim()) removeDraft(draftId);
+    const written = content.split(/\s+/).some((word) => word !== '' && !word.startsWith('@'));
+    if (!written && !kept.trim()) removeDraft(draftId);
     else saveDraft(draftId, { content, summary: kept });
-  }, [draftId, content, summary, warningOpen, mention]);
+  }, [draftId, content, summary, warningOpen]);
 
   if (!user) return null;
 
@@ -345,6 +360,7 @@ export function Composer({
                   setContent(mention);
                   setSummary('');
                   setWarningOpen(false);
+                  onDiscard?.();
                 }}
               >
                 {t('composer.draft.discard')}

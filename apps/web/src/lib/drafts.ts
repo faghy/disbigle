@@ -1,7 +1,8 @@
 /**
  * Drafts of the composer, kept in this browser so a closed tab, a lost connection or a failed
  * send doesn't throw away what was written. One draft per account and per place (a new post, a
- * reply to a given post, a post in a given group). Attachments and polls are not kept.
+ * reply to a given post, a post in a given group, a message to a given person), so what was meant
+ * for some people never turns up in a text for others. Attachments and polls are not kept.
  */
 
 const PREFIX = 'disbigle:draft:';
@@ -16,13 +17,18 @@ export interface Draft {
 
 export function draftKey(
   accountId: string,
-  place: { replyToId?: string | undefined; groupId?: string | undefined },
+  place: {
+    replyToId?: string | undefined;
+    groupId?: string | undefined;
+    /** Any other place with its own draft, e.g. `message:carol@example.org`. */
+    other?: string | undefined;
+  },
 ): string {
   const where = place.replyToId
     ? `reply:${place.replyToId}`
     : place.groupId
       ? `group:${place.groupId}`
-      : 'new';
+      : (place.other ?? 'new');
   return `${PREFIX}${accountId}:${where}`;
 }
 

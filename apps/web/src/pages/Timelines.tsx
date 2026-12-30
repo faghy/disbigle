@@ -149,6 +149,7 @@ export function AspectTimelinePage() {
       />
       <Composer
         key={aspect.id}
+        draftPlace={`aspect:${aspect.id}`}
         initialAudience={{ visibility: 'limited', aspectIds: [aspect.id] }}
       />
       <FeedSection>

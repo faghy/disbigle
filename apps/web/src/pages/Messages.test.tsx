@@ -102,6 +102,50 @@ describe('messages', () => {
     expect(screen.getByRole('button', { name: /Share with/ })).toHaveTextContent('Direct');
   });
 
+  it('keeps the draft of a message for that person only', async () => {
+    const dave = { ...carol, id: '01900000-0000-7000-8000-0000000000da', username: 'dave' };
+    dave.acct = 'dave@diaspo.example';
+    mockApi({
+      'GET /me': { body: aliceUser },
+      'GET /instance': instance(),
+      'GET /timelines/conversations': { body: [] },
+      'GET /timelines/home': { body: [] },
+      'GET /accounts/lookup/carol@diaspo.example': { body: carol },
+      'GET /accounts/lookup/dave@diaspo.example': { body: dave },
+    });
+    // A new public post left half-written stays out of private messages.
+    localStorage.setItem(
+      `disbigle:draft:${aliceUser.account.id}:new`,
+      JSON.stringify({ content: '@bob a public draft', summary: '', savedAt: Date.now() }),
+    );
+    const user = userEvent.setup();
+    const open = async (person: string) => {
+      const page = renderApp(`/messages?to=${person}@diaspo.example`);
+      await screen.findByRole('button', { name: `Remove @${person}@diaspo.example` });
+      return { ...page, textbox: screen.getByRole('textbox', { name: 'New post' }) };
+    };
+
+    const first = await open('carol');
+    expect(first.textbox).toHaveValue('@carol@diaspo.example ');
+    await user.type(first.textbox, 'secret');
+    first.unmount();
+
+    const other = await open('dave');
+    expect(other.textbox).toHaveValue('@dave@diaspo.example ');
+    other.unmount();
+
+    const again = await open('carol');
+    expect(again.textbox).toHaveValue('@carol@diaspo.example secret');
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(again.textbox).toHaveValue('@carol@diaspo.example ');
+    again.unmount();
+
+    renderApp('/');
+    expect(await screen.findByRole('textbox', { name: 'New post' })).toHaveValue(
+      '@bob a public draft',
+    );
+  });
+
   it('lets you choose whether others see your status', async () => {
     let patched: unknown;
     mockApi({

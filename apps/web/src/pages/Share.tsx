@@ -20,6 +20,7 @@ export function SharePage() {
       <FeedSection>
         <Composer
           autoFocus
+          draftPlace={null}
           initialText={text ? `${text.trim()} ` : ''}
           onPosted={(status) => void navigate(statusPath(status))}
           onCancel={() => void navigate({ to: '/' })}

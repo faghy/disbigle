@@ -63,6 +63,7 @@ export function MessagesPage() {
       <PresenceChoice />
       {composing && (
         <NewMessage
+          key={to ?? ''}
           to={to}
           onClose={() => {
             setComposing(false);
@@ -225,7 +226,11 @@ function NewMessage({ to, onClose }: { to?: string | undefined; onClose: () => v
     setRecipients((list) =>
       list.some((r) => r.id === initialAccount.id) ? list : [initialAccount, ...list],
     );
-    editContent.current?.((content) => `@${initialAccount.acct} ${content}`);
+    // A draft kept for them already names them.
+    const name = `@${initialAccount.acct}`;
+    editContent.current?.((content) =>
+      content.split(/\s+/).includes(name) ? content : `${name} ${content}`,
+    );
     textarea.current?.focus();
   }, [initialAccount]);
 
@@ -241,6 +246,8 @@ function NewMessage({ to, onClose }: { to?: string | undefined; onClose: () => v
     <section aria-label={t('messages.new')} className="space-y-2">
       <Composer
         initialAudience={{ visibility: 'direct', aspectIds: [] }}
+        draftPlace={to ? `message:${to}` : 'message'}
+        onDiscard={() => editContent.current?.(() => recipients.map((r) => `@${r.acct} `).join(''))}
         editContentRef={editContent}
         textareaRef={textarea}
         header={<RecipientPicker recipients={recipients} onAdd={add} onRemove={remove} />}
