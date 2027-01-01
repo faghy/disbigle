@@ -36,7 +36,53 @@ async function photoWithGps(width: number, height: number) {
     .toBuffer();
 }
 
+/** A GIF with one plain colour per frame. */
+async function animatedGif(frames: number, side: number) {
+  const pixels = Buffer.alloc(side * side * frames * 3);
+  for (let i = 0; i < frames; i++)
+    pixels.fill((i * 50) % 256, side * side * 3 * i, side * side * 3 * (i + 1));
+  return sharp(pixels, {
+    raw: { width: side, height: side * frames, channels: 3, pageHeight: side },
+    limitInputPixels: false,
+  })
+    .gif({ effort: 1 })
+    .toBuffer();
+}
+
+async function storedMetadata(url: string | null) {
+  return sharp(await readFile(join(dir, url?.split('/media/')[1] ?? ''))).metadata();
+}
+
 describe('media uploads', () => {
+  it('keeps animated GIFs moving, in the file and in the preview', async () => {
+    const { actorId } = await registerUser(base(), uniqueUser());
+    const media = await uploadMedia(ctx(), actorId, {
+      data: await animatedGif(4, 800),
+      mimeType: 'image/gif',
+    });
+    expect(media).toMatchObject({ type: 'image', width: 800, height: 800 });
+    expect(media.url).toMatch(/\.gif$/);
+    expect(await storedMetadata(media.url)).toMatchObject({ format: 'gif', pages: 4 });
+    expect(await storedMetadata(media.previewUrl)).toMatchObject({
+      format: 'webp',
+      pages: 4,
+      width: 640,
+      height: 640,
+    });
+  });
+
+  it('accepts long GIFs, up to a limit on the pixels of all frames', async () => {
+    const { actorId } = await registerUser(base(), uniqueUser());
+    const long = await uploadMedia(ctx(), actorId, {
+      data: await animatedGif(110, 500),
+      mimeType: 'image/gif',
+    });
+    expect(await storedMetadata(long.url)).toMatchObject({ pages: 110 });
+    await expect(
+      uploadMedia(ctx(), actorId, { data: await animatedGif(110, 1000), mimeType: 'image/gif' }),
+    ).rejects.toMatchObject({ code: 'bad_request' });
+  }, 30_000);
+
   it('re-encodes images, strips metadata, resizes and makes a preview', async () => {
     const { actorId } = await registerUser(base(), uniqueUser());
     const original = await photoWithGps(4000, 3000);
@@ -148,6 +194,14 @@ describe('remote media cache', () => {
     expect(
       await storeCachedRemoteImage(ctx(), pending?.id ?? '', Buffer.from('not an image')),
     ).toBe(false);
+    // An animation from another server keeps moving too.
+    expect(await storeCachedRemoteImage(ctx(), pending?.id ?? '', await animatedGif(3, 200))).toBe(
+      true,
+    );
+    const animation = (await getStatus(base(), null, postId ?? '')).media[0];
+    expect(animation).toMatchObject({ width: 200, height: 200 });
+    expect(await storedMetadata(animation?.url ?? null)).toMatchObject({ pages: 3 });
+    expect(await storedMetadata(animation?.previewUrl ?? null)).toMatchObject({ pages: 3 });
   });
 });
 

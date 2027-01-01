@@ -207,15 +207,15 @@ fun ComposeScreen(target: ComposeTarget, onClose: () -> Unit) {
   val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, maxMedia))) { uris ->
     for (uri in uris.take(maxMedia - media.size)) {
       scope.launch {
-        val image = withContext(Dispatchers.IO) { runCatching { readImage(context, uri) }.getOrNull() }
-        val attachment = Attachment(preview = image?.first)
+        val image = withContext(Dispatchers.IO) { runCatching { readAttachment(context, uri) }.getOrNull() }
+        val attachment = Attachment(preview = image?.preview)
         media.add(attachment)
         if (image == null) {
           attachment.failed = context.getString(R.string.image_unreadable)
           return@launch
         }
         try {
-          attachment.uploaded = client!!.upload(image.second, "photo.jpg", "image/jpeg")
+          attachment.uploaded = client!!.upload(image.data, image.filename, image.mimeType)
         } catch (e: Exception) {
           attachment.failed = context.messageOf(e)
         }
@@ -521,10 +521,32 @@ private fun AudiencePicker(
   }
 }
 
+/** A picture ready to upload, with a still preview for the form. */
+class PickedImage(val preview: Bitmap, val data: ByteArray, val filename: String, val mimeType: String)
+
+/**
+ * An animated GIF or WebP goes out as it is, or it would stop moving (the server strips its
+ * metadata); any other picture as a JPEG.
+ */
+fun readAttachment(context: Context, uri: Uri): PickedImage {
+  var animatedType: String? = null
+  val (preview, jpeg) = readImage(context, uri) { info ->
+    if (info.isAnimated) animatedType = info.mimeType
+  }
+  val extension = when (animatedType) {
+    "image/gif" -> "gif"
+    "image/webp" -> "webp"
+    else -> return PickedImage(preview, jpeg, "photo.jpg", "image/jpeg")
+  }
+  val original = context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+  return PickedImage(preview, original, "animation.$extension", "image/$extension")
+}
+
 /** A picked image as a preview and a JPEG (travels everywhere, drops location metadata), at most 2560 px. */
-fun readImage(context: Context, uri: Uri): Pair<Bitmap, ByteArray> {
+fun readImage(context: Context, uri: Uri, onInfo: (ImageDecoder.ImageInfo) -> Unit = {}): Pair<Bitmap, ByteArray> {
   val source = ImageDecoder.createSource(context.contentResolver, uri)
   val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+    onInfo(info)
     val longest = maxOf(info.size.width, info.size.height)
     if (longest > 2560) {
       val scale = 2560f / longest

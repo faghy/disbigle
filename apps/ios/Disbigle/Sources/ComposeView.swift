@@ -498,10 +498,14 @@ struct ComposeView: View {
     }
     attachment.preview = Image(uiImage: image)
     media.append(attachment)
-    // JPEG travels everywhere (HEIC does not), and drops the location metadata.
-    let jpeg = image.jpegData(compressionQuality: 0.85) ?? data
+    // An animation goes out as it is, or it would stop moving (the server strips its metadata).
+    // Otherwise JPEG: it travels everywhere (HEIC does not), and drops the location metadata.
+    let animated = animatedImageType(data)
+    let file = animated == nil ? image.jpegData(compressionQuality: 0.85) ?? data : data
+    let filename = animated.map { $0 == .gif ? "animation.gif" : "animation.webp" } ?? "photo.jpg"
+    let mimeType = animated.map { $0 == .gif ? "image/gif" : "image/webp" } ?? "image/jpeg"
     do {
-      let uploaded = try await client.upload(jpeg, filename: "photo.jpg", mimeType: "image/jpeg")
+      let uploaded = try await client.upload(file, filename: filename, mimeType: mimeType)
       if let index = media.firstIndex(where: { $0.id == id }) { media[index].uploaded = uploaded }
     } catch {
       if let index = media.firstIndex(where: { $0.id == id }) {

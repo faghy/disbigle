@@ -70,6 +70,7 @@ dependencies {
   implementation(libs.lifecycle.viewmodel.compose)
   implementation(libs.lifecycle.runtime.compose)
   implementation(libs.coil.compose)
+  implementation(libs.coil.gif)
   implementation(libs.coil.okhttp)
   implementation(libs.browser)
   implementation(libs.work.runtime)

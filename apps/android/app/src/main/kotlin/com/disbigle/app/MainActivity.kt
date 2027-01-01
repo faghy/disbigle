@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import coil3.gif.AnimatedImageDecoder
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.disbigle.app.ui.DisbigleRoot
 import com.disbigle.kit.Client
@@ -20,7 +21,10 @@ import kotlinx.coroutines.launch
 
 class DisbigleApplication : Application(), SingletonImageLoader.Factory {
   override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
-    .components { add(OkHttpNetworkFetcherFactory(callFactory = { Client.defaultHttp })) }
+    .components {
+      add(OkHttpNetworkFetcherFactory(callFactory = { Client.defaultHttp }))
+      add(AnimatedImageDecoder.Factory())
+    }
     .build()
 }
 

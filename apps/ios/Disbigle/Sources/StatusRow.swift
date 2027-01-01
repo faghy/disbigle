@@ -666,9 +666,7 @@ struct MediaGrid: View {
         Button {
           if sensitive && !revealed { revealed = true } else { viewing = item }
         } label: {
-          AsyncImage(url: URL(string: item.previewUrl ?? item.url)) { image in
-            image.resizable().scaledToFill()
-          } placeholder: {
+          PostPicture(item: item, preview: true, contentMode: .fill) {
             Color.secondary.opacity(0.15)
           }
           .frame(minHeight: 120, maxHeight: media.count == 1 ? 320 : 160)
@@ -715,9 +713,7 @@ struct MediaViewer: View {
         ForEach(media) { item in
           Group {
             if item.type == .image || item.type == .gifv {
-              AsyncImage(url: URL(string: item.url)) { image in
-                image.resizable().scaledToFit()
-              } placeholder: {
+              PostPicture(item: item, contentMode: .fit) {
                 ProgressView()
               }
             } else if let url = URL(string: item.url) {

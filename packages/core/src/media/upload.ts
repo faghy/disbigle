@@ -1,7 +1,7 @@
 import { schema, uuidv7 } from '@disbigle/db';
 import type { MediaAttachment } from '@disbigle/shared';
 import { and, desc, eq, isNull, lt, notInArray, sql } from 'drizzle-orm';
-import sharp, { type Metadata, type Sharp } from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 import { type CoreContext, emit } from '../context.ts';
 import { DomainError } from '../errors.ts';
 import { serializeMedia } from '../social/statuses.ts';
@@ -25,6 +25,8 @@ const MAX_IMAGE_SIDE = 2560;
 const PREVIEW_SIDE = 640;
 /** Decoding bigger images (a few KB of PNG can claim gigapixels) is refused outright. */
 export const MAX_INPUT_PIXELS = 25_000_000;
+/** The same limit for animations, where the pixels of every frame count. */
+const MAX_ANIMATED_PIXELS = 100_000_000;
 
 const imageFormats: Record<string, 'jpeg' | 'png' | 'webp' | 'gif' | 'avif'> = {
   'image/jpeg': 'jpeg',
@@ -58,6 +60,19 @@ export function datedPath(id: string, extension: string, suffix = ''): string {
   return `${now.getUTCFullYear()}/${month}/${id}${suffix}.${extension}`;
 }
 
+/** How to open an image: animated GIF and WebP files keep all their frames. */
+async function inputOptions(data: Buffer) {
+  const still = { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS } as const;
+  const meta = await sharp(data, still).metadata();
+  const animated = (meta.format === 'gif' || meta.format === 'webp') && (meta.pages ?? 1) > 1;
+  return animated ? { ...still, animated, limitInputPixels: MAX_ANIMATED_PIXELS } : still;
+}
+
+/** Height of the picture: sharp stacks the frames of an animation in one tall image. */
+function frameHeight(info: { height: number; pageHeight?: number }): number {
+  return info.pageHeight ?? info.height;
+}
+
 /**
  * Stores an uploaded file for a later post. Images are re-encoded: this applies the EXIF
  * orientation and strips every metadata block (including GPS position) before anything is saved.
@@ -75,12 +90,13 @@ export async function uploadMedia(
   if (format) {
     if (input.data.length > MAX_IMAGE_BYTES)
       throw new DomainError('bad_request', 'Image is too large');
-    const animated = format === 'gif' || format === 'webp';
+    let options: Awaited<ReturnType<typeof inputOptions>>;
     let image: Sharp;
-    let meta: Metadata;
     try {
-      image = sharp(input.data, { animated, failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS });
-      meta = await image.metadata();
+      options = await inputOptions(input.data);
+      image = sharp(input.data, options);
+      // Too many pixels, counting every frame, is found out here.
+      await image.metadata();
     } catch {
       throw new DomainError('bad_request', 'The file is not a valid image');
     }
@@ -100,7 +116,8 @@ export async function uploadMedia(
             ? resized.avif()
             : resized.webp({ quality: 85 })
     ).toBuffer({ resolveWithObject: true });
-    const preview = await sharp(input.data, { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS })
+    // The preview is what timelines show, so an animation moves there too.
+    const preview = await sharp(input.data, options)
       .rotate()
       .resize({
         width: PREVIEW_SIDE,
@@ -115,8 +132,6 @@ export async function uploadMedia(
     const previewPath = datedPath(id, 'webp', '_preview');
     await ctx.storage.put(filePath, output.data);
     await ctx.storage.put(previewPath, preview);
-    const pageHeight =
-      meta.pageHeight && meta.pages && meta.pages > 1 ? meta.pageHeight : undefined;
     row = {
       id,
       actorId,
@@ -125,7 +140,7 @@ export async function uploadMedia(
       filePath,
       previewPath,
       width: output.info.width,
-      height: pageHeight ?? output.info.height,
+      height: frameHeight(output.info),
       description,
     };
   } else if (/^(video\/(mp4|webm)|audio\/(mpeg|ogg|mp4))$/.test(input.mimeType)) {
@@ -290,10 +305,11 @@ export async function storeCachedRemoteImage(
   mediaId: string,
   data: Buffer,
 ): Promise<boolean> {
-  let output: { data: Buffer; info: { width: number; height: number } };
+  let output: { data: Buffer; info: { width: number; height: number; pageHeight?: number } };
   let preview: Buffer;
   try {
-    output = await sharp(data, { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS })
+    const options = await inputOptions(data);
+    output = await sharp(data, options)
       .rotate()
       .resize({
         width: MAX_IMAGE_SIDE,
@@ -303,7 +319,7 @@ export async function storeCachedRemoteImage(
       })
       .webp({ quality: 85 })
       .toBuffer({ resolveWithObject: true });
-    preview = await sharp(data, { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS })
+    preview = await sharp(data, options)
       .rotate()
       .resize({
         width: PREVIEW_SIDE,
@@ -327,7 +343,7 @@ export async function storeCachedRemoteImage(
       previewPath,
       mimeType: 'image/webp',
       width: output.info.width,
-      height: output.info.height,
+      height: frameHeight(output.info),
     })
     .where(eq(schema.mediaAttachments.id, mediaId));
   return true;
